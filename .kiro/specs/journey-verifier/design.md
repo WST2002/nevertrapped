@@ -832,3 +832,44 @@ read-only Playwright calls (a fake `Page` that throws on `click`, `fill`,
 `focus`, and `dispatchEvent`). These are the only tests that open a real headless browser;
 everything else is covered by the properties above against fakes, keeping
 the suite fast.
+
+## Review Changes
+
+These decisions were made in review, after the first design. The code is the
+source of truth for each.
+
+### Failure reason precedence
+
+`FAILURE_PRECEDENCE` in `src/runner/decideFailureReason.ts` replaces the
+earlier order. The first matching row wins. Faults in the screen rank above
+the press budget, because fixing the screen is the real repair.
+
+| Rank | Condition | Reason |
+|---|---|---|
+| 1 | Target not in the current tree, and the screen has no route home | focus lost / no route back |
+| 2 | Target not in the current tree | not in any scan group |
+| 3 | Target in the tree but hidden or disabled | hidden or disabled |
+| 4 | The screen has no route home | focus lost / no route back |
+| 5 | The next press would exceed `maxPresses` | press budget exceeded |
+| 6 | Otherwise (the highlight stalled before reaching a usable target) | focus lost / no route back |
+
+Rank 1 sits above "not in any scan group" so that a trap dialog (Requirement
+9.1) reports "no route back" even though the target is still on the page.
+All 90 combinations are tested in `test/unit/failurePrecedence.test.ts`.
+
+### Other changes
+
+- `press()` always sends keyup in a `finally` block, retries a failed keyup
+  once, and counts one press per sent keydown.
+- The runner takes `timing: { scanSpeedMs, highlightTimeoutMs, expectTimeoutMs, hookTimeoutMs }`.
+  Integration tests use short timeouts; one smoke test uses the defaults.
+  scan-core clamps the scan speed to 600-3000 ms, so 600 ms is the shortest speed.
+- A dedicated `speaks` fixture covers spoken expectations.
+- The autopsy text has one labeled line per field. Values with quotes, line
+  breaks or other control characters are written as JSON strings.
+- Changed files include new untracked files (`git ls-files --others --exclude-standard`),
+  merged with `git diff --name-only`, sorted, with no duplicates.
+- scan-core gained one export, `ScanEngine.isDialogOpen()`, with its own test
+  (Requirement 9.7). The runner uses it to tell a real dialog (Back closes
+  it) from a screen swapped in with `setTree`.
+- The CLI takes `--apps-dir <path>`. A run with it never updates `last-pass`.
