@@ -1,0 +1,300 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create root workspace files": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193892957
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193904528
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193942950
+      }
+    ],
+    "1.2 Create the `packages/scan-core` package skeleton": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193894600
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193946267
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195053163
+      }
+    ],
+    "2.1 Implement tree types, builder, validation, eligibility, and reachCost": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193894728
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195057285
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195258362
+      }
+    ],
+    "2.2 Write unit tests for the tree module": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193894898
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195314889
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195423488
+      }
+    ],
+    "3.1 Implement the Scheduler and a fake Scheduler test helper": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193894978
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195267726
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195310468
+      }
+    ],
+    "3.2 Write unit tests for the scheduler": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193895151
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195423934
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195467590
+      }
+    ],
+    "4.1 Implement the press handler": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193895231
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195468011
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195515414
+      }
+    ],
+    "4.2 Write unit tests for the press handler": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193895359
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195592630
+      }
+    ],
+    "5.1 Implement the core FSM, config, event log, and pause/resume": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193895440
+      }
+    ],
+    "5.2 Implement scan speed changes, live rebuilds, dialogs, and destroy": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193895548
+      }
+    ],
+    "5.3 Write unit tests for the engine": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193895667
+      }
+    ],
+    "6.1 Implement the focus manager, Highlight overlay, and live region": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193895833
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195519876
+      },
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195589104
+      }
+    ],
+    "6.2 Write unit tests for the accessibility module": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193895934
+      }
+    ],
+    "7.1 Export the public API and wire the modules together": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193896004
+      }
+    ],
+    "7.2 Write unit tests for the public API wiring": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193896129
+      }
+    ],
+    "8.1 Create the shared harness in `test/helpers/`": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193896214
+      }
+    ],
+    "8.2 Create the fast-check arbitraries in `test/helpers/arbitraries.ts`": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193896300
+      }
+    ],
+    "8.3 Write sanity tests for the generators": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193896426
+      }
+    ],
+    "9.1 Write property test for Property 1: Reachable (maxReachCost within budget)": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193896538
+      }
+    ],
+    "9.2 Write property test for Property 2: No Dead Ends": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193896663
+      }
+    ],
+    "10.1 Write property test for Property 3: Hidden or Disabled Safe": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193896779
+      }
+    ],
+    "10.2 Write property test for Property 7: Valid Focus": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193896863
+      }
+    ],
+    "11.1 Write property test for Property 4: One Press, One Action": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193896982
+      }
+    ],
+    "11.2 Write property test for Property 8: Event Log Integrity": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193897051
+      }
+    ],
+    "12.1 Write property test for Property 5: Speed Does Not Change Order": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193897129
+      }
+    ],
+    "12.2 Write property test for Property 6: Dialog Focus": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193897217
+      }
+    ],
+    "13. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796193897327
+      }
+    ],
+    "1. Set up workspace and scan-core package": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195053485
+      }
+    ],
+    "2. Implement scan tree module (`src/tree.ts`)": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195423584
+      }
+    ],
+    "3. Implement scheduler module (`src/scheduler.ts`)": [
+      {
+        "executionId": "c1c46071-9872-463c-8ed1-2e6ae17d45aa",
+        "chatSessionId": "sess_641f1da6-ea11-44e9-b3a1-a3df044630d7",
+        "timestamp": 1796195467738
+      }
+    ]
+  }
+}
