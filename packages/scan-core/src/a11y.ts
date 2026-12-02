@@ -1,0 +1,222 @@
+// Focus manager, Highlight overlay and live region (Requirement 10).
+// Everything here is vanilla DOM. The overlay and live region are appended to
+// `document.body`, outside the app root, so they never trigger rebuilds.
+
+/** Minimum Highlight outline width in px (Requirement 10.1). */
+export const MIN_OUTLINE_PX = 4;
+/** Minimum contrast between outline and the item's own background. */
+export const MIN_CONTRAST = 3;
+
+const OUTLINE_PX = 6;
+const OUTLINE_OFFSET_PX = 2;
+const LABEL_MAX = 80;
+
+type Rgba = { r: number; g: number; b: number; a: number };
+
+const BLACK = '#000000';
+const WHITE = '#ffffff';
+
+/** Parses `rgb()`, `rgba()` and `#rgb`/`#rrggbb`. Returns null otherwise. */
+export function parseColor(input: string): Rgba | null {
+  const s = input.trim().toLowerCase();
+  if (s === 'transparent') return { r: 0, g: 0, b: 0, a: 0 };
+  let m = /^#([0-9a-f]{3})$/.exec(s);
+  if (m) {
+    const [r, g, b] = m[1].split('').map((c) => parseInt(c + c, 16));
+    return { r, g, b, a: 1 };
+  }
+  m = /^#([0-9a-f]{6})$/.exec(s);
+  if (m) {
+    const n = parseInt(m[1], 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255, a: 1 };
+  }
+  m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/.exec(s);
+  if (m) {
+    let a = 1;
+    if (m[4] !== undefined) a = m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
+    return { r: +m[1], g: +m[2], b: +m[3], a };
+  }
+  return null;
+}
+
+function luminance({ r, g, b }: Rgba): number {
+  const f = (v: number): number => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+}
+
+/** WCAG contrast ratio between two CSS colours. Returns 1 when unparseable. */
+export function contrastRatio(a: string, b: string): number {
+  const ca = parseColor(a);
+  const cb = parseColor(b);
+  if (!ca || !cb) return 1;
+  const la = luminance(ca);
+  const lb = luminance(cb);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+/** Background colour the item sits on: first non-transparent ancestor, else white. */
+export function effectiveBackground(el: Element | null, win: Window): string {
+  for (let node: Element | null = el; node; node = node.parentElement) {
+    const c = parseColor(win.getComputedStyle(node).backgroundColor);
+    if (c && c.a > 0) return `rgb(${c.r}, ${c.g}, ${c.b})`;
+  }
+  return WHITE;
+}
+
+/** Black or white, whichever contrasts more with the background (always ≥ 4.5:1). */
+export function pickOutlineColor(background: string): string {
+  return contrastRatio(BLACK, background) >= contrastRatio(WHITE, background) ? BLACK : WHITE;
+}
+
+/** What the Highlight is on. Synthetic Back and Pause have no element. */
+export interface HighlightTarget {
+  element: HTMLElement | null;
+  /** Used for the overlay when `element` is null. */
+  groupElement: HTMLElement | null;
+}
+
+export interface A11yOptions {
+  doc?: Document;
+  win?: Window;
+}
+
+function labelOf(el: HTMLElement | null | undefined): string {
+  if (!el) return '';
+  const text = (el.getAttribute('aria-label') ?? el.textContent ?? '').replace(/\s+/g, ' ').trim();
+  return text.length > LABEL_MAX ? `${text.slice(0, LABEL_MAX - 1)}…` : text;
+}
+
+export class A11yManager {
+  private readonly doc: Document;
+  private readonly win: Window;
+  private overlay: HTMLElement | null;
+  private liveRegion: HTMLElement | null;
+  private current: HTMLElement | null = null;
+  private destroyed = false;
+
+  constructor(opts: A11yOptions = {}) {
+    this.doc = opts.doc ?? document;
+    this.win = opts.win ?? this.doc.defaultView ?? window;
+
+    const overlay = this.doc.createElement('div');
+    overlay.setAttribute('data-scan-highlight', '');
+    overlay.setAttribute('aria-hidden', 'true');
+    const s = overlay.style;
+    s.position = 'fixed';
+    s.boxSizing = 'border-box';
+    s.pointerEvents = 'none';
+    s.zIndex = '2147483647';
+    s.display = 'none';
+    s.outlineStyle = 'solid';
+    s.outlineWidth = `${OUTLINE_PX}px`;
+    s.outlineOffset = `${OUTLINE_OFFSET_PX}px`;
+    s.transition = this.prefersReducedMotion() ? 'none' : 'top 120ms, left 120ms, width 120ms, height 120ms';
+    this.overlay = overlay;
+
+    const live = this.doc.createElement('div');
+    live.setAttribute('data-scan-live', '');
+    live.setAttribute('role', 'status');
+    live.setAttribute('aria-live', 'polite');
+    live.setAttribute('aria-atomic', 'true');
+    const l = live.style;
+    l.position = 'absolute';
+    l.width = '1px';
+    l.height = '1px';
+    l.overflow = 'hidden';
+    l.clip = 'rect(0 0 0 0)';
+    l.whiteSpace = 'nowrap';
+    this.liveRegion = live;
+
+    this.doc.body.appendChild(overlay);
+    this.doc.body.appendChild(live);
+    this.win.addEventListener('resize', this.reposition);
+    this.win.addEventListener('scroll', this.reposition, true);
+  }
+
+  private prefersReducedMotion(): boolean {
+    return typeof this.win.matchMedia === 'function' &&
+      this.win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  /** Moves real focus (without scrolling) and the overlay to the target. */
+  highlight(target: HighlightTarget): void {
+    if (this.destroyed || !this.overlay) return;
+    if (target.element) {
+      target.element.focus({ preventScroll: true });
+    }
+    this.current = target.element ?? target.groupElement;
+    this.reposition();
+  }
+
+  /** Hides the Highlight (for example when nothing is eligible). */
+  clearHighlight(): void {
+    this.current = null;
+    if (this.overlay) this.overlay.style.display = 'none';
+  }
+
+  /** The element the overlay currently surrounds, if any. */
+  getHighlightedElement(): HTMLElement | null {
+    return this.current;
+  }
+
+  private readonly reposition = (): void => {
+    const overlay = this.overlay;
+    if (!overlay) return;
+    const el = this.current;
+    if (!el || !el.isConnected) {
+      overlay.style.display = 'none';
+      return;
+    }
+    const rect = el.getBoundingClientRect();
+    const s = overlay.style;
+    s.display = 'block';
+    s.top = `${rect.top}px`;
+    s.left = `${rect.left}px`;
+    s.width = `${rect.width}px`;
+    s.height = `${rect.height}px`;
+    s.outlineColor = pickOutlineColor(effectiveBackground(el, this.win));
+    s.transition = this.prefersReducedMotion() ? 'none' : 'top 120ms, left 120ms, width 120ms, height 120ms';
+  };
+
+  /** Announces that a group was entered. */
+  announceEnter(groupElement?: HTMLElement | null): void {
+    const label = labelOf(groupElement);
+    this.say(label ? `Opened ${label}.` : 'Opened a group of choices.');
+  }
+
+  /** Announces that an item was chosen. */
+  announceActivate(itemElement?: HTMLElement | null): void {
+    const label = labelOf(itemElement);
+    this.say(label ? `Chose ${label}.` : 'Chosen.');
+  }
+
+  private say(text: string): void {
+    if (this.destroyed || !this.liveRegion) return;
+    this.liveRegion.textContent = text;
+  }
+
+  /** Removes the overlay and live region and stops listening. */
+  destroy(): void {
+    if (this.destroyed) return;
+    this.destroyed = true;
+    this.win.removeEventListener('resize', this.reposition);
+    this.win.removeEventListener('scroll', this.reposition, true);
+    this.overlay?.remove();
+    this.liveRegion?.remove();
+    this.overlay = null;
+    this.liveRegion = null;
+    this.current = null;
+  }
+
+  /** Test and integration access to the created elements. */
+  getOverlayElement(): HTMLElement | null {
+    return this.overlay;
+  }
+
+  getLiveRegionElement(): HTMLElement | null {
+    return this.liveRegion;
+  }
+}
