@@ -187,6 +187,11 @@ export class ScanEngine {
     return this.tree;
   }
 
+  /** True while a dialog opened with `openDialog` is showing. Its Back item closes it. */
+  isDialogOpen(): boolean {
+    return this.snapshot !== null;
+  }
+
   /**
    * Builds and validates the whole candidate before installing it. On any
    * error the previous tree stays in place. Resets to Paused on the first
