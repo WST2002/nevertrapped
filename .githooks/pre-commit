@@ -1,0 +1,5 @@
+#!/bin/sh
+# Journey gate: build, then run the journeys. A failure blocks the commit.
+root="$(git rev-parse --show-toplevel)" || exit 1
+node "$root/scripts/journey-gate.mjs"
+exit $?
