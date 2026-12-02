@@ -1,0 +1,12 @@
+{
+  "name": "Say: I am thirsty",
+  "app": "clean-pass",
+  "maxPresses": 12,
+  "steps": [
+    { "select": "I am thirsty" },
+    { "expect": { "testId": "sentence" } },
+    { "select": "Speak" },
+    { "expect": { "spoken": "I am thirsty" } },
+    { "expect": { "text": "Said: I am thirsty" } }
+  ]
+}

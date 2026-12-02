@@ -1,0 +1,11 @@
+{
+  "name": "Say hello, then ask for help",
+  "app": "outside-group",
+  "maxPresses": 12,
+  "steps": [
+    { "select": "Hello" },
+    { "expect": { "text": "Hello" } },
+    { "select": "Help" },
+    { "expect": { "text": "Help is on the way" } }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Choose the third word",
+  "app": "budget-too-low",
+  "maxPresses": 2,
+  "steps": [{ "select": "Third" }, { "expect": { "text": "Third" } }]
+}

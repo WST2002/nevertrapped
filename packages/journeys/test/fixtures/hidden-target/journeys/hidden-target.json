@@ -1,0 +1,6 @@
+{
+  "name": "Say goodbye",
+  "app": "hidden-target",
+  "maxPresses": 12,
+  "steps": [{ "select": "Goodbye" }, { "expect": { "text": "Goodbye" } }]
+}

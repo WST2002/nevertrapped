@@ -1,0 +1,11 @@
+{
+  "name": "Open the note, then say hello",
+  "app": "dialog-trap",
+  "maxPresses": 12,
+  "steps": [
+    { "select": "Open note" },
+    { "expect": { "text": "Your note is saved." } },
+    { "select": "Say hello" },
+    { "expect": { "testId": "greeting" } }
+  ]
+}

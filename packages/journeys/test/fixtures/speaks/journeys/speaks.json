@@ -1,0 +1,6 @@
+{
+  "name": "Say hello aloud",
+  "app": "speaks",
+  "maxPresses": 6,
+  "steps": [{ "select": "Say hello" }, { "expect": { "spoken": "Hello, how are you?" } }]
+}

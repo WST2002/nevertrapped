@@ -1,0 +1,6 @@
+{
+  "name": "Start from paused",
+  "app": "paused-start",
+  "maxPresses": 3,
+  "steps": [{ "select": "Start" }, { "expect": { "testId": "status" } }]
+}
