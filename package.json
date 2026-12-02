@@ -6,6 +6,7 @@
     "apps/*"
   ],
   "scripts": {
-    "test": "npm test --workspaces --if-present -- --run"
+    "test": "npm test --workspaces --if-present -- --run",
+    "journeys": "tsx packages/journeys/src/cli/index.ts"
   }
 }

@@ -1,0 +1,32 @@
+{
+  "name": "@nevertrapped/journeys",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./page-hook": "./src/pageHook.ts"
+  },
+  "bin": {
+    "nevertrapped-journeys": "src/cli/index.ts"
+  },
+  "scripts": {
+    "test": "vitest",
+    "journeys": "tsx src/cli/index.ts"
+  },
+  "dependencies": {
+    "@nevertrapped/scan-core": "*",
+    "playwright": "^1.65.2",
+    "tsx": "^4.19.0",
+    "vite": "^5.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "fast-check": "^3.23.0",
+    "jsdom": "^25.0.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
