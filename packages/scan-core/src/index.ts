@@ -91,7 +91,12 @@ export class ScanEngine extends CoreScanEngine {
   }
 }
 
-export { DialogAlreadyOpenError } from './engine';
+export {
+  DialogAlreadyOpenError,
+  DEFAULT_SCAN_SPEED_MS,
+  MIN_SCAN_SPEED_MS,
+  MAX_SCAN_SPEED_MS,
+} from './engine';
 export type {
   ResolvedConfig,
   ScanEngineOptions,
