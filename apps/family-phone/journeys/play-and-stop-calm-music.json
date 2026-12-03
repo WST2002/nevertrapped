@@ -1,0 +1,13 @@
+{
+  "name": "Play and stop calm music",
+  "app": "family-phone",
+  "maxPresses": 12,
+  "steps": [
+    { "select": "Calm music" },
+    { "expect": { "text": "Music playing" } },
+    { "select": "Stop" },
+    { "expect": { "text": "Music stopped" } },
+    { "select": "Home" },
+    { "expect": { "text": "Video call family" } }
+  ]
+}

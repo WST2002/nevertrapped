@@ -1,0 +1,11 @@
+{
+  "name": "Show emergency contact and go home",
+  "app": "family-phone",
+  "maxPresses": 12,
+  "steps": [
+    { "select": "Emergency contact" },
+    { "expect": { "text": "No phone number yet. Ask your family to add one in Settings." } },
+    { "select": "Home" },
+    { "expect": { "text": "Video call family" } }
+  ]
+}
