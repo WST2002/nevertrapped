@@ -192,22 +192,17 @@ body,
   font-weight: bold;
 }
 
-.ghost-cursor {
-  display: inline-block;
-  margin: 0 0 8px;
-  padding: 4px 12px;
-  font-size: 22px;
-  font-weight: bold;
-  color: var(--ghost-text);
-  background: var(--ghost);
-  border-radius: 8px;
+/* Room above the task for the "Ghost user" label (GHOST_LABEL_ROOM_PX), so it never covers the press counter. */
+.task-copy-panel [data-testid='task-copy'] {
+  padding-top: 40px;
 }
 
 /*
- * The ghost user's box around the element the Ghost_Cursor is on (drawn by its
- * engine). The Lab highlight stays solid white; the ghost box is dashed, in the
- * ghost colour, and labelled, so the two differ by shape and text, not colour
- * alone. Dashed also tells it apart from "Chosen". !important beats the inline style.
+ * The Ghost_Cursor: the ghost user's box around the element its engine
+ * highlights. It is dashed, in the ghost colour, and labelled with a ghost
+ * symbol and "Ghost user", so it differs from the Lab highlight by shape and
+ * text, not colour alone. Dashed also tells it apart from "Chosen".
+ * !important beats the inline style.
  */
 [data-scan-highlight][data-ghost-highlight] {
   outline-style: dashed !important;
@@ -215,7 +210,7 @@ body,
 }
 
 [data-scan-highlight][data-ghost-highlight]::after {
-  content: 'Ghost user';
+  content: '👻 Ghost user';
   position: absolute;
   right: -8px;
   bottom: calc(100% + 8px);
@@ -227,6 +222,11 @@ body,
   color: var(--ghost-text);
   background: var(--ghost);
   border-radius: 6px 6px 0 0;
+}
+
+/* During a run the Lab waits, so its own highlight is hidden: only the ghost box moves. */
+body[data-ghost-run] [data-scan-highlight]:not([data-ghost-highlight]) {
+  visibility: hidden !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

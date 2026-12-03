@@ -58,13 +58,15 @@ describe('release and ghost run (Req 2.1, 2.3, 3.4, 3.5)', () => {
   it('labels the release action and shows in-progress text and the ghost cursor text', async () => {
     render(<App />);
     expect(screen.getByText('Release the ghost user')).toBeInTheDocument();
-    expect(screen.queryByTestId('ghost-cursor')).toBeNull();
     fireEvent.click(screen.getByText('Hidden button'));
     fireEvent.click(screen.getByText('Release the ghost user'));
     expect(screen.getByText('The ghost user is trying the task')).toBeInTheDocument();
-    expect(screen.getByTestId('ghost-cursor')).toHaveTextContent('Ghost');
-    await until(() => !!screen.queryByText(/USER TRAPPED/));
+    // The labelled dashed box marks the ghost; no separate pill that could overlap its label.
     expect(screen.queryByTestId('ghost-cursor')).toBeNull();
+    expect(document.querySelector('[data-scan-highlight][data-ghost-highlight]')).not.toBeNull();
+    expect(document.querySelector('[data-ghost-cursor="true"]')).not.toBeNull();
+    await until(() => !!screen.queryByText(/USER TRAPPED/));
+    expect(document.querySelector('[data-ghost-cursor]')).toBeNull();
     expect(screen.queryByText('The ghost user is trying the task')).toBeNull();
   });
 

@@ -22,7 +22,7 @@ describe('result cards', () => {
         (r) => `${r.querySelector('dt')!.textContent}: ${r.querySelector('dd')!.textContent}`,
       );
     expect(rows('.report:not(.report--details)')).toEqual([
-      'Reason: hidden or disabled',
+      'Reason: The button is switched off',
       'Step: Choose "Speak"',
       'Hint: Show the Speak button. While it is hidden, the highlight skips it.',
       'Presses: 2 of 12',
@@ -30,6 +30,7 @@ describe('result cards', () => {
     ]);
     expect(container.querySelector('.report__details-label')!.textContent).toBe('Details');
     expect(rows('.report--details')).toEqual([
+      'Check: hidden or disabled',
       'Screen: Phrase screen',
       'Last highlighted group: Action buttons',
       'Journey: Say I am thirsty',

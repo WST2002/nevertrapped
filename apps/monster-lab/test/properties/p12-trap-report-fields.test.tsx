@@ -2,7 +2,7 @@ import { cleanup, render } from '@testing-library/react';
 import fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AUTOPSY_LABELS, buildAutopsy, showValue, type AutopsyObservations } from '@nevertrapped/journeys/shared-core';
-import { PLAIN_HINTS, TrapReportCard, describeStep } from '../../src/components/TrapReportCard';
+import { PLAIN_HINTS, PLAIN_REASONS, TrapReportCard, describeStep } from '../../src/components/TrapReportCard';
 
 afterEach(() => cleanup());
 
@@ -54,6 +54,7 @@ describe('Feature: monster-lab, Property 12: Trap_Report shows exactly its obser
           ...(o.note !== undefined ? ['note'] : []),
         ];
         const details = [
+          ...(sf ? ['check'] : []),
           ...(o.screenId !== undefined ? ['screenId'] : []),
           ...(o.lastHighlightedGroupId !== undefined ? ['lastHighlightedGroupId'] : []),
           ...(o.lastHighlightedItemId !== undefined ? ['lastHighlightedItemId'] : []),
@@ -73,7 +74,10 @@ describe('Feature: monster-lab, Property 12: Trap_Report shows exactly its obser
         if (o.note !== undefined) expect(value('note')).toBe(showValue(o.note));
         if (sf) {
           expect(label('failureReason')).toBe(AUTOPSY_LABELS.failureReason);
-          expect(value('failureReason')).toBe(sf.reason);
+          // Plain words in the Reason row; the Shared_Core term stays under Details as "Check".
+          expect(value('failureReason')).toBe(PLAIN_REASONS[sf.reason]);
+          expect(label('check')).toBe('Check');
+          expect(value('check')).toBe(sf.reason);
           expect(value('repairHint')).toBe(PLAIN_HINTS[sf.reason](showValue(sf.target)));
           expect(value('pressesUsed')).toBe(`${sf.pressesUsed} of ${sf.pressBudget}`);
           expect(value('target')).toBe(showValue(sf.target));

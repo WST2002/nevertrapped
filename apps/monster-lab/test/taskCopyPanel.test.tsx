@@ -28,7 +28,8 @@ describe('TaskCopyPanel', () => {
       <TaskCopyPanel container={container} pressesUsed={3} highlightId="actions/speak" running />,
     );
     expect(screen.getByText('Presses: 3 of 12')).toBeTruthy();
-    expect(screen.getByText('Ghost')).toBeTruthy();
+    // The ghost box label marks the ghost; the panel adds no separate pill.
+    expect(screen.queryByText('Ghost')).toBeNull();
     expect(document.querySelector('[data-testid="task-copy"]')?.contains(container)).toBe(true);
     expect(container.querySelector('[data-ghost-cursor="true"]')?.textContent).toBe('Speak');
     rerender(<TaskCopyPanel container={container} pressesUsed={4} highlightId="actions" running />);

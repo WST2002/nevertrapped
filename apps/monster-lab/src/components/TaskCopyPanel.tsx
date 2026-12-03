@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { GhostCursor } from './GhostCursor';
 
 export const PRESS_BUDGET_SHOWN = 12;
 
@@ -10,7 +9,7 @@ export interface TaskCopyPanelProps {
   pressesUsed: number;
   /** Id of the group or item the Task_Engine highlights, or null. */
   highlightId: string | null;
-  /** Shows the Ghost_Cursor while a run is in progress. */
+  /** Marks the Ghost_Cursor target while a run is in progress. */
   running: boolean;
 }
 
@@ -21,7 +20,11 @@ function findTarget(root: HTMLElement, id: string): HTMLElement | null {
   return null;
 }
 
-/** Hosts the Task_Engine tree, the Ghost_Cursor and the Press_Counter. */
+/**
+ * Hosts the Task_Engine tree and the Press_Counter. The Ghost_Cursor is the
+ * ghost engine's dashed box with its "Ghost user" label; the panel also marks
+ * the highlighted element itself with `data-ghost-cursor`.
+ */
 export function TaskCopyPanel({ container, pressesUsed, highlightId, running }: TaskCopyPanelProps) {
   const hostRef = useRef<HTMLDivElement>(null);
 
@@ -49,7 +52,6 @@ export function TaskCopyPanel({ container, pressesUsed, highlightId, running }: 
       <p className="press-counter" data-testid="press-counter">
         {`Presses: ${pressesUsed} of ${PRESS_BUDGET_SHOWN}`}
       </p>
-      {running ? <GhostCursor targetId={highlightId} /> : null}
       <div ref={hostRef} data-testid="task-copy" />
     </section>
   );

@@ -62,9 +62,7 @@ describe('Feature: monster-lab, Property 20: Lab_Engine waits during a Ghost_Run
             await waitFocus('monsters');
             await press();
             await waitFocus(`monsters/${id}`);
-            await press(); // pick the card
-            await waitFocus('release');
-            await press();
+            await press(); // pick the card: the scan moves on to the release action
             await waitFocus('release/release');
             await press(); // release the ghost user
             await advance(2 * LAB_SCAN_MS); // let the post-select pause finish

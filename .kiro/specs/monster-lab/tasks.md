@@ -104,7 +104,7 @@ Test sub-tasks are optional (marked `*`). Each Correctness Property from the des
 
 - [x] 6. Build the UI and wire it together
   - [x] 6.1 Build the Task_Copy panel components
-    - `components/MonsterCard.tsx` (title, description, thick outline plus the text "Chosen"), `components/GhostCursor.tsx` (ghost symbol and the text "Ghost"), `components/TaskCopyPanel.tsx` (hosts the Task_Engine tree, the cursor and "Presses: N of 12")
+    - `components/MonsterCard.tsx` (title, description, thick outline plus the text "Chosen"), `components/TaskCopyPanel.tsx` (hosts the Task_Engine tree, the cursor and "Presses: N of 12")
     - Add the Halloween styling to `theme.css`, with contrast of at least 4.5:1 for text and 3:1 for highlight outlines, and no cursor movement under reduced motion
     - _Requirements: 1.2, 1.3, 3.1, 3.3, 3.4, 11.5, 11.6, 12.1_
 

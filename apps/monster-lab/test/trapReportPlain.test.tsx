@@ -53,15 +53,16 @@ const API_WORDS = /ScanGroup|ScanItem|openDialog|Home item|scan order|journey/i;
 
 describe('The trap card reads as plain English', () => {
   it.each([
-    [surprisePopup, 'Add a Back button to the popup that returns to the phrase list.', 'Popup'],
-    [hiddenButton, null, 'Phrase screen'],
-    [focusThief, 'Put the Speak button in a scan group so the highlight can land on it.', 'Phrase screen'],
-    [endlessList, null, 'Phrase screen'],
-  ] as const)('%s: Reason, Step and Hint first, presses as "N of 12", plain names', async (monster, hint, screenName) => {
+    [surprisePopup, 'The popup has no way back', 'Add a Back button to the popup that returns to the phrase list.', 'Popup'],
+    [hiddenButton, 'The button is switched off', null, 'Phrase screen'],
+    [focusThief, 'The scan never lands on the button', 'Put the Speak button in a scan group so the highlight can land on it.', 'Phrase screen'],
+    [endlessList, 'Too many presses needed', null, 'Phrase screen'],
+  ] as const)('%s: Reason, Step and Hint first, presses as "N of 12", plain names', async (monster, reason, hint, screenName) => {
     const result = await brokenRun(monster);
     const { container, keys, field } = showCard(result);
     expect(keys.slice(0, 3)).toEqual(['failureReason', 'step', 'repairHint']);
-    expect(field('failureReason')).toBe(monster.expectedFailureReason);
+    expect(field('failureReason')).toBe(reason);
+    expect(field('check')).toBe(monster.expectedFailureReason);
     expect(field('pressesUsed')).toBe(`${result.pressesUsed} of 12`);
     expect(keys).not.toContain('pressBudget');
     expect(keys).not.toContain('app');

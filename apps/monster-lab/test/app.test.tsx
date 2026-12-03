@@ -85,9 +85,7 @@ describe('Monster Lab app', () => {
     await waitFocus('monsters');
     await press(); // enter the group
     await waitFocus('monsters/no-monster');
-    await press(); // choose
-    await waitFocus('release');
-    await press();
+    await press(); // choose: the scan moves on to the release action
     await waitFocus('release/release');
     await press();
     await until(() => !!screen.queryByText(/ESCAPED/));

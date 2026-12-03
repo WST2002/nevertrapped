@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ScanEngine } from '@nevertrapped/scan-core';
 import { createTaskEngine } from '../src/ghost/ghostUser';
 import { noMonster } from '../src/monsters/control';
+import { GHOST_LABEL_ROOM_PX } from '../src/keepInArea';
 
 const theme = readFileSync(resolve(__dirname, '../src/theme.css'), 'utf8');
 
@@ -41,10 +42,31 @@ describe('The ghost user box differs from the Lab highlight', () => {
     expect(box).toMatch(/outline-color:\s*var\(--ghost\)\s*!important/);
 
     const label = rule('[data-scan-highlight][data-ghost-highlight]::after');
-    expect(label).toMatch(/content:\s*'Ghost user'/);
+    // The label carries the ghost symbol and the word, so it is the only ghost marker (no separate pill).
+    expect(label).toMatch(/content:\s*'\u{1F47B} Ghost user'/u);
     expect(label).toMatch(/color:\s*var\(--ghost-text\)/);
     expect(label).toMatch(/background:\s*var\(--ghost\)/);
     const size = Number(/font-size:\s*(\d+)px/.exec(label)?.[1]);
     expect(size).toBeGreaterThanOrEqual(14);
+  });
+
+  it('leaves room above the task for the "Ghost user" label, so it never covers the press counter', () => {
+    const room = rule(".task-copy-panel [data-testid='task-copy']");
+    expect(Number(/padding-top:\s*(\d+)px/.exec(room)?.[1])).toBeGreaterThanOrEqual(GHOST_LABEL_ROOM_PX);
+  });
+
+  it('hides the Lab highlight while the ghost user runs, so only the ghost box moves', () => {
+    const hide = rule('body[data-ghost-run] [data-scan-highlight]:not([data-ghost-highlight])');
+    expect(hide).toMatch(/visibility:\s*hidden\s*!important/);
+  });
+});
+
+describe('Trap report on a phone', () => {
+  it('gives the values more room below 480 px', () => {
+    const cards = readFileSync(resolve(__dirname, '../src/cards.css'), 'utf8');
+    const phone = cards.slice(cards.indexOf('@media (max-width: 480px)'));
+    const dt = phone.slice(phone.indexOf('.report__row dt {'));
+    expect(dt.length).toBeGreaterThan(0);
+    expect(dt.slice(0, dt.indexOf('}'))).toMatch(/min-width:\s*9ch/);
   });
 });
