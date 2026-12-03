@@ -95,7 +95,7 @@ export function arbScanTree(opts: ArbTreeOptions = {}): fc.Arbitrary<GenTree> {
   return fc
     .tuple(arbIsHome, fc.array(arbRawGroup(maxItems), { minLength: 1, maxLength: maxGroups }))
     .map(([isHome, raw]) => assemble(raw, isHome, opts.screenId ?? (isHome ? 'home' : 'screen')))
-    .filter((tree) => referenceMaxReachCost(tree) <= budget);
+    .filter((tree) => referenceMaxReachCost(tree, budget) <= budget);
 }
 
 /**
@@ -109,7 +109,7 @@ export function arbOversizedTree(budget: number = DEFAULT_BUDGET): fc.Arbitrary<
       const first: RawItem[] = Array.from({ length: budget + extra }, () => ({}));
       return assemble([first, ...rest], true, 'home');
     })
-    .filter((tree) => referenceMaxReachCost(tree) > budget);
+    .filter((tree) => referenceMaxReachCost(tree, budget) > budget);
 }
 
 // ---------------------------------------------------------------------------
@@ -267,5 +267,5 @@ export function arbDialogTree(opts: ArbTreeOptions = {}): fc.Arbitrary<DialogCas
         invalidatePrior,
       };
     })
-    .filter((c) => referenceMaxReachCost(c.tree) <= budget);
+    .filter((c) => referenceMaxReachCost(c.tree, budget) <= budget);
 }

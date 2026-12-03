@@ -196,19 +196,21 @@ export function buildEngine(tree: GenTree, opts: BuildEngineOptions = {}): Engin
  * Highest reach cost, computed from the generated description only. It does
  * not use tree.ts and never calls `getMaxReachCost()`.
  *
- * Scan order in a group: eligible real items, then Pause (first group only),
- * then Back. A group that has no eligible real item is skipped unless it is
- * the first group (it still holds Pause). Cost of the item at position `p`
- * in the `i`-th scanned group is `i + p + 3`.
+ * Scan order in a group: eligible real items, then Pause, then Back. A group
+ * that has no eligible real item is skipped unless it is the first group.
+ * The first group always has Pause; a later group has it only when its Back
+ * still costs no more than `budget` with it. Cost of the item at position
+ * `p` in the `i`-th scanned group is `i + p + 3`.
  */
-export function referenceMaxReachCost(tree: GenTree): number {
+export function referenceMaxReachCost(tree: GenTree, budget = Infinity): number {
   let best = 0;
   let scannedBefore = 0;
   tree.groups.forEach((group, index) => {
     const real = group.items.filter((item) => item.fault === undefined).length;
-    const pause = index === 0 ? 1 : 0;
-    if (real + pause === 0) return; // only Back is eligible: skipped
-    const positions = real + pause + 1; // plus Back
+    if (real === 0 && index !== 0) return; // only Pause and Back are eligible: skipped
+    const withPause = real + 2;
+    const pauseFits = index === 0 || scannedBefore + (withPause - 1) + 3 <= budget;
+    const positions = pauseFits ? withPause : real + 1;
     best = Math.max(best, scannedBefore + (positions - 1) + 3);
     scannedBefore += 1;
   });

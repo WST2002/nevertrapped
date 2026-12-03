@@ -24,7 +24,7 @@ This document defines the engine's core behavior and seven invariants that must 
 - **debounceMs**: Minimum interval between accepted Presses; default 250 ms, configurable 0–1000 ms.
 - **postSelectDelayMs**: Delay after an activation before resuming scanning; default equals one scan interval.
 - **Scan speed**: Highlight dwell time per target; configurable 0.6–3 s.
-- **Pause**: A scan state where the Highlight is stopped on the current Scan focus, entered only by activating the Pause item, which is engine-owned and synthetic.
+- **Pause**: A scan state where the Highlight is stopped on the current Scan focus, entered only by activating a Pause item, which is engine-owned and synthetic and sits just before Back in every group (Requirement 5.1).
 - **Eligible**: A target that is visible, enabled, and present in the current scan tree.
 - **Stable id**: An identifier assigned by the Scan_Engine that persists across scan-tree rebuilds.
 - **maxReachCost**: The maximum, over all enabled ScanItems, of `reachCost`, where `reachCost(item)` is the number of Highlight advances plus accepted Presses from the start state to activating the item; the Scan_Engine exposes this value.
@@ -56,7 +56,7 @@ This document defines the engine's core behavior and seven invariants that must 
 
 1. WHILE scanning, THE Scan_Engine SHALL advance the Highlight from one ScanGroup to the next in scan-tree order once per scan-speed interval, wrapping last to first.
 2. WHEN a ScanGroup is entered, THE Scan_Engine SHALL advance the Highlight from one ScanItem to the next within that ScanGroup in scan-tree order once per scan-speed interval, wrapping last to first.
-3. WHILE scanning at group level, THE Scan_Engine SHALL skip any ScanGroup whose only eligible item is the Back item.
+3. WHILE scanning at group level, THE Scan_Engine SHALL skip any ScanGroup, other than the first group of the screen, whose only eligible items are the engine-owned Pause and Back items.
 
 ### Requirement 3: Input and Press
 
@@ -90,10 +90,10 @@ This document defines the engine's core behavior and seven invariants that must 
 
 #### Acceptance Criteria
 
-1. THE Scan_Engine SHALL place an engine-owned synthetic Pause item in the first group of every screen and SHALL keep the Pause item visible, enabled, and present regardless of app code.
+1. THE Scan_Engine SHALL place an engine-owned synthetic Pause item just before the Back item in every group of every screen and SHALL keep each Pause item visible, enabled, and present regardless of app code. The one exception: a group other than the first whose Back item would then cost more than the Budget has no Pause item; the first group always has one.
 2. WHEN the Pause item is activated, THE Scan_Engine SHALL emit only a `pause` event without calling `element.click()`.
 3. WHILE scanning is paused, THE Scan_Engine SHALL stop moving the Highlight and keep it on the current Scan focus.
-4. WHILE scanning is paused, WHEN an accepted Press occurs, THE Scan_Engine SHALL resume scanning, emit only a `resume` event, and do nothing else.
+4. WHILE scanning is paused, WHEN an accepted Press occurs, THE Scan_Engine SHALL resume scanning and emit a `resume` event without activating anything. IF the Highlight was on the Pause or Back item, THEN THE Scan_Engine SHALL move it to the first eligible real ScanItem of that group (a `highlight` event after `resume`); otherwise it SHALL keep the Highlight where it is.
 5. THE Scan_Engine SHALL enter Pause only by activating the Pause item.
 6. WHEN the page loads, THE Scan_Engine SHALL start paused with the Highlight on the first eligible ScanGroup, and SHALL start scanning on the first accepted Press without activating anything.
 7. WHILE in the PostActivate wait after an activation, WHEN an accepted Press occurs, THE Scan_Engine SHALL keep the Highlight on the current Scan focus and keep the Event log unchanged until the wait completes.

@@ -23,16 +23,16 @@ function sample<T>(arb: fc.Arbitrary<T>, n = N): T[] {
 describe('arbScanTree', () => {
   it('produces trees that pass setTree validation within budget', () => {
     for (const tree of sample(arbScanTree())) {
-      expect(referenceMaxReachCost(tree)).toBeLessThanOrEqual(DEFAULT_BUDGET);
+      expect(referenceMaxReachCost(tree, DEFAULT_BUDGET)).toBeLessThanOrEqual(DEFAULT_BUDGET);
       const { engine } = buildEngine(tree, { budget: DEFAULT_BUDGET });
-      expect(engine.getMaxReachCost()).toBe(referenceMaxReachCost(tree));
+      expect(engine.getMaxReachCost()).toBe(referenceMaxReachCost(tree, DEFAULT_BUDGET));
     }
   });
 
   it('respects a smaller budget and size bounds', () => {
     for (const tree of sample(arbScanTree({ budget: 8, maxGroups: 2, maxItemsPerGroup: 2 }), 100)) {
       expect(tree.groups.length).toBeLessThanOrEqual(2);
-      expect(referenceMaxReachCost(tree)).toBeLessThanOrEqual(8);
+      expect(referenceMaxReachCost(tree, 8)).toBeLessThanOrEqual(8);
       buildEngine(tree, { budget: 8 });
     }
   });
@@ -95,7 +95,7 @@ describe('arbScanTree', () => {
 describe('arbOversizedTree', () => {
   it('produces trees over budget that setTree rejects', () => {
     for (const tree of sample(arbOversizedTree(), 50)) {
-      expect(referenceMaxReachCost(tree)).toBeGreaterThan(DEFAULT_BUDGET);
+      expect(referenceMaxReachCost(tree, DEFAULT_BUDGET)).toBeGreaterThan(DEFAULT_BUDGET);
       expect(() => buildEngine(tree, { budget: DEFAULT_BUDGET })).toThrow(BudgetExceededError);
     }
   });
