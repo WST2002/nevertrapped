@@ -23,7 +23,7 @@ Every screen and dialog includes a Switch_Area, a wide bar at the bottom of the 
 - **Start_Screen**: The first screen, which shows "Press SPACE to start".
 - **Home_Screen**: The screen with the main choices: Video call family, Calm music, Emergency contact, and Settings.
 - **Call_Dialog**: The dialog opened by the Video call item, which asks whether to call or tells the user that no call link exists.
-- **Call_Screen**: The screen shown after Call now, with the text "Calling <Contact_Name>...".
+- **Call_Screen**: The screen shown after Call now, with the text "Opening video call with <Contact_Name>...".
 - **Music_Screen**: The screen that plays Calm_Music and shows "Music playing".
 - **Calm_Music**: A soft steady chord of a few gentle sine tones, generated with the Web Audio API, fading in over 1 second and fading out over 1 second, using no audio files.
 - **Emergency_Screen**: The screen that shows the Contact_Name and Phone_Number.
@@ -88,7 +88,8 @@ Every screen and dialog includes a Switch_Area, a wide bar at the bottom of the 
 
 1. WHEN the user selects the Video call family item, THE Family_Phone SHALL open the Call_Dialog and move scan focus into the Call_Dialog.
 2. WHERE a Call_Link is stored, THE Call_Dialog SHALL show the question "Call <Contact_Name> now?" with the items "Call now" and "Back".
-3. WHEN the user selects "Call now", THE Family_Phone SHALL open the Call_Link with `window.open` in a new browser tab and show the Call_Screen with the text "Calling <Contact_Name>..." and a Back item.
+3. WHEN the user selects "Call now", THE Family_Phone SHALL open the Call_Link with `window.open` in a new browser tab (for a meet.jit.si link, with the link settings that skip the pre-join page and set the display name "Family Phone"; every other link unchanged) and show the Call_Screen with the text "Opening video call with <Contact_Name>..." and a Back item.
+3a. THE Settings_Screen SHALL show, under the Call_Link field, the hint "Use a link that joins straight away. <Contact_Name> must open the same link."
 4. IF no Call_Link is stored, THEN THE Call_Dialog SHALL show the text "No call link yet. Ask your family to add one in Settings." with only the Back item.
 5. WHEN the user selects Back in the Call_Dialog or the Call_Screen, THE Family_Phone SHALL return to the Home_Screen.
 6. WHEN the Call_Dialog closes, THE Scan_Engine SHALL return scan focus to the Video call family item.
@@ -102,6 +103,7 @@ Every screen and dialog includes a Switch_Area, a wide bar at the bottom of the 
 1. WHEN the user selects the Calm music item, THE Family_Phone SHALL show the Music_Screen and start Calm_Music.
 2. WHILE Calm_Music plays, THE Music_Screen SHALL show the text "Music playing" and the items Stop first and Back second.
 3. WHEN the user selects Stop, THE Family_Phone SHALL stop all sound.
+3a. WHEN the user selects Stop, THE Music_Screen SHALL show the text "Music stopped" and turn the Stop item into a Play item in the same place; WHEN the user selects Play, THE Family_Phone SHALL start Calm_Music again and show "Music playing" with the Stop item.
 4. WHEN the user leaves the Music_Screen by any route, THE Family_Phone SHALL stop all sound.
 5. IF the Web Audio API is unavailable, THEN THE Music_Screen SHALL show the text "Sound is not available on this device." with a Back item.
 6. THE Family_Phone SHALL generate Calm_Music without audio files, and the build output SHALL contain no audio files.
@@ -114,6 +116,7 @@ Every screen and dialog includes a Switch_Area, a wide bar at the bottom of the 
 
 1. WHEN the user selects the Emergency contact item, THE Family_Phone SHALL show the Emergency_Screen with the Contact_Name and Phone_Number in text of at least 64 px.
 2. WHERE a Phone_Number is stored, THE Emergency_Screen SHALL offer a `tel:` link for the Phone_Number as a Scan_Item.
+2a. WHEN the user selects the `tel:` link, THE Emergency_Screen SHALL show the text "Opening your phone app to call <Contact_Name>..." so that a device without a phone app still gives feedback; the link and the Home item SHALL use the same text size.
 3. IF no Phone_Number is stored, THEN THE Emergency_Screen SHALL show the text "No phone number yet. Ask your family to add one in Settings."
 4. WHEN the user selects Back on the Emergency_Screen, THE Family_Phone SHALL return to the Home_Screen.
 5. THE Family_Phone SHALL place calls to emergency services only through the device's own handling of the `tel:` link and SHALL not dial emergency services itself.

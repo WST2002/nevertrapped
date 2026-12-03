@@ -52,8 +52,32 @@ export function callQuestion(contactName: string): string {
   return `Call ${contactName} now?`;
 }
 
+/** The new tab may still need a moment, so the screen says the call is opening. */
 export function callingText(contactName: string): string {
-  return `Calling ${contactName}...`;
+  const name = contactName.trim();
+  return name ? `Opening video call with ${name}...` : 'Opening video call...';
+}
+
+/** The name the other person sees for this phone in a Jitsi call. */
+export const CALLER_DISPLAY_NAME = 'Family Phone';
+
+/**
+ * Jitsi (meet.jit.si) shows a pre-join page with a name box and a join button
+ * that a switch user cannot reach in the new tab. These link settings skip it.
+ * Every other link is opened exactly as saved.
+ */
+export function callLinkToOpen(link: string, displayName: string): string {
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    return link;
+  }
+  if (url.hostname !== 'meet.jit.si' || !/^https?:$/.test(url.protocol)) return link;
+  const extra = `config.prejoinConfig.enabled=false&userInfo.displayName=${encodeURIComponent(JSON.stringify(displayName))}`;
+  const hashAt = link.indexOf('#');
+  if (hashAt < 0) return `${link}#${extra}`;
+  return hashAt === link.length - 1 ? `${link}${extra}` : `${link}&${extra}`;
 }
 
 /** Reads the dialog's controls into a dialog tree spec. */
@@ -90,8 +114,10 @@ function CallDialog({
     : [{ id: 'go-back', label: 'Go back', onSelect: onClose }];
   return (
     <div className="dialog" role="dialog" aria-modal="true" data-screen="call-dialog" ref={dialogRef}>
-      <p className="dialog-text">{hasLink ? callQuestion(contactName) : NO_CALL_LINK_TEXT}</p>
-      <ScanGroupView id="main" items={items} />
+      <div className="dialog-content">
+        <p className="dialog-text">{hasLink ? callQuestion(contactName) : NO_CALL_LINK_TEXT}</p>
+        <ScanGroupView id="main" items={items} />
+      </div>
       <SwitchArea engine={engine} />
     </div>
   );
@@ -100,7 +126,7 @@ function CallDialog({
 export const NEW_TAB_TEXT = 'The call opens in a new tab. A helper can close it.';
 
 /**
- * The Call_Screen: opens the call link once and says who is being called.
+ * The Call_Screen: opens the call link once and says whose call is opening.
  * The new tab takes the keyboard, so the screen says a helper closes it;
  * Home stays here for when the switch works on this page again.
  */
@@ -108,7 +134,7 @@ function CallScreen({ contactName, callLink, goHome }: { contactName: string; ca
   const text = callingText(contactName);
   useEffect(() => {
     appEventLog.record(text);
-    if (callLink) window.open(callLink, '_blank', 'noopener');
+    if (callLink) window.open(callLinkToOpen(callLink, CALLER_DISPLAY_NAME), '_blank', 'noopener');
     // Runs once, when the screen shows.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -127,8 +153,10 @@ export const MUSIC_STOPPED_TEXT = 'Music stopped';
 export const NO_SOUND_TEXT = 'Sound is not available on this device.';
 
 /**
- * The Music_Screen. Scan order is Stop, Home, then the engine's Pause and Back,
- * so Stop comes before Back. Sound stops on Stop and on any unmount.
+ * The Music_Screen. Scan order is Play/Stop, Home, then the engine's Pause and
+ * Back, so Stop comes before Back. The first item is one control that says
+ * Stop while the music plays and Play when it is stopped, so the music can be
+ * started again. Sound stops on Stop and on any unmount.
  */
 function MusicScreen({ goHome }: { goHome: () => void }) {
   const [available] = useState(() => isWebAudioAvailable());
@@ -141,11 +169,7 @@ function MusicScreen({ goHome }: { goHome: () => void }) {
     if (handle) handle.stop();
   }, []);
 
-  useEffect(() => {
-    if (!available) {
-      appEventLog.record(NO_SOUND_TEXT);
-      return undefined;
-    }
+  const play = useCallback(() => {
     try {
       handleRef.current = startCalmMusic();
       setPlaying(true);
@@ -154,8 +178,16 @@ function MusicScreen({ goHome }: { goHome: () => void }) {
       console.error('Family Phone: the music could not start.', err);
       appEventLog.record(NO_SOUND_TEXT);
     }
+  }, []);
+
+  useEffect(() => {
+    if (!available) {
+      appEventLog.record(NO_SOUND_TEXT);
+      return undefined;
+    }
+    play();
     return stopSound;
-  }, [available, stopSound]);
+  }, [available, play, stopSound]);
 
   const onStop = () => {
     stopSound();
@@ -164,7 +196,13 @@ function MusicScreen({ goHome }: { goHome: () => void }) {
   };
 
   const items: ScanItemView[] = [];
-  if (available) items.push({ id: 'stop', label: 'Stop', onSelect: onStop });
+  if (available) {
+    items.push(
+      playing
+        ? { id: 'play-stop', label: 'Stop', onSelect: onStop }
+        : { id: 'play-stop', label: 'Play', onSelect: play },
+    );
+  }
   items.push({ id: 'home', label: 'Home', onSelect: () => goHome() });
 
   let text = NO_SOUND_TEXT;
@@ -191,6 +229,12 @@ function callPrefix(contactName: string): string {
   return name ? `Call ${name}: ` : 'Call ';
 }
 
+/** Shown after the number is chosen: a desktop may open nothing, so say what should happen. */
+export function phoneOpeningText(contactName: string, phoneNumber: string): string {
+  const who = contactName.trim() || phoneNumber.trim();
+  return `Opening your phone app to call ${who}...`;
+}
+
 /**
  * The Emergency_Screen. Shows the contact in large text. The phone number is a
  * real `tel:` link, so the device decides how to place the call.
@@ -201,6 +245,13 @@ function EmergencyScreen({ goHome }: { goHome: () => void }) {
     return { contactName: s.contactName, phoneNumber: s.phoneNumber.trim() };
   });
   const href = telHref(info.phoneNumber);
+  const [opening, setOpening] = useState(false);
+  const openingRef = useRef<HTMLParagraphElement | null>(null);
+  const openingText = phoneOpeningText(info.contactName, info.phoneNumber);
+  // The line sits below the buttons: keep it above the switch bar.
+  useEffect(() => {
+    if (opening) openingRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [opening]);
   useEffect(() => {
     appEventLog.record(href ? `${info.contactName} ${info.phoneNumber}` : NO_PHONE_TEXT);
     // Runs once, when the screen shows.
@@ -216,7 +267,10 @@ function EmergencyScreen({ goHome }: { goHome: () => void }) {
           <span className="emergency-number">{info.phoneNumber}</span>
         </>
       ),
-      onSelect: () => undefined,
+      onSelect: () => {
+        setOpening(true);
+        appEventLog.record(openingText);
+      },
       href,
       className: 'emergency-text emergency-call',
     });
@@ -228,6 +282,9 @@ function EmergencyScreen({ goHome }: { goHome: () => void }) {
       <p className="emergency-text">{info.contactName}</p>
       {href ? null : <p className="emergency-text">{NO_PHONE_TEXT}</p>}
       <ScanGroupView id="main" items={items} />
+      <p className="screen-note" data-testid="phone-opening" aria-live="polite" ref={openingRef}>
+        {opening ? openingText : ''}
+      </p>
     </>
   );
 }
@@ -270,8 +327,9 @@ export function App({ engine, onSwitchKeyChange }: AppProps) {
     [engine],
   );
 
-  // New screen: install its tree. Scanning stays paused on first load only.
+  // New screen: start at the top, then install its tree. Scanning stays paused on first load only.
   useLayoutEffect(() => {
+    document.documentElement.scrollTop = 0;
     const first = !shownRef.current;
     shownRef.current = true;
     installTree(!first);

@@ -113,10 +113,10 @@ describe('Call_Dialog and Call_Screen', () => {
     open('Call now');
     expect(openSpy).toHaveBeenCalledTimes(1);
     expect(openSpy).toHaveBeenCalledWith(LINK, '_blank', 'noopener');
-    expect(screen.getByText('Calling Asha...')).toBeTruthy();
+    expect(screen.getByText('Opening video call with Asha...')).toBeTruthy();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(ids()).toContain('main/home');
-    expect(events()).toContain('Calling Asha...');
+    expect(events()).toContain('Opening video call with Asha...');
   });
 
   it('without a link: fallback text, no Call now, nothing opened', () => {
@@ -173,7 +173,7 @@ describe('Music_Screen', () => {
     expect(contexts).toHaveLength(1);
     expect(contexts[0].oscillators.length).toBeGreaterThan(0);
     expect(lastRamp(contexts[0])?.[0]).not.toBe(0);
-    expect(ids()).toContain('main/stop');
+    expect(ids()).toContain('main/play-stop');
     expect(ids()).toContain('main/home');
     expect(events()).toContain('Music playing');
   });
