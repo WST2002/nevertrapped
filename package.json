@@ -8,6 +8,7 @@
   "scripts": {
     "test": "npm test --workspaces --if-present -- --run && npm run test:scripts",
     "test:scripts": "vitest --run",
+    "test:visual": "tsx packages/visual-check/src/run.ts",
     "journeys": "tsx packages/journeys/src/cli/index.ts",
     "hooks:install": "git config core.hooksPath .githooks"
   },

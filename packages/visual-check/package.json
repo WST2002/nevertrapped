@@ -1,0 +1,19 @@
+{
+  "name": "@nevertrapped/visual-check",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "visual": "tsx src/run.ts"
+  },
+  "dependencies": {
+    "@nevertrapped/journeys": "*",
+    "@nevertrapped/ui-theme": "*",
+    "playwright": "^1.65.2",
+    "tsx": "^4.19.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^5.6.0"
+  }
+}
