@@ -60,9 +60,9 @@ function choose(group: string, item: string): void {
 }
 
 describe('Settings screen', () => {
-  it('shows Home, Slower, Faster, both key choices and Pause scanning', () => {
+  it('shows Home, Slower, Faster, both key choices and Pause scanning now', () => {
     renderSettings();
-    for (const name of ['Home', 'Slower', 'Faster', 'Pause scanning']) {
+    for (const name of ['Home', 'Slower', 'Faster', 'Pause scanning now']) {
       expect(screen.getByRole('button', { name })).toBeVisible();
     }
     expect(screen.getByRole('button', { name: /^Space/ })).toBeVisible();

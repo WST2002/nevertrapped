@@ -30,7 +30,7 @@ afterEach(() => {
 });
 
 const SCREENS: TalkBoardScreen[] = ['start', 'home', 'settings'];
-const EXPECTED_MAX_COST: Record<TalkBoardScreen, number> = { start: 5, home: 11, settings: 7 };
+const EXPECTED_MAX_COST: Record<TalkBoardScreen, number> = { start: 5, home: 12, settings: 7 };
 
 describe('Back, Home and reachability', () => {
   describe.each(SCREENS)('the %s screen', (name) => {

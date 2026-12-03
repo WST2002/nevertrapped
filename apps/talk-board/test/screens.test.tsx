@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/App';
-import { PHRASE_GROUPS } from '../src/data/phrases';
+import { PHRASE_GROUPS, tileLabel } from '../src/data/phrases';
 import { CHOOSE_PHRASE_FIRST, SENTENCE_PLACEHOLDER } from '../src/data/text';
 import {
   advance,
@@ -155,7 +155,7 @@ describe('Home screen', () => {
     for (const group of PHRASE_GROUPS) {
       const el = document.querySelector<HTMLElement>(`[data-scan-group="${group.id}"]`)!;
       const labels = Array.from(el.querySelectorAll('button')).map((b) => b.getAttribute('aria-label'));
-      expect(labels).toEqual(group.phrases);
+      expect(labels).toEqual(group.phrases.map(tileLabel));
     }
     const actions = document.querySelector<HTMLElement>('[data-scan-group="actions"]')!;
     expect(Array.from(actions.querySelectorAll('button')).map((b) => b.textContent)).toEqual([
@@ -296,7 +296,7 @@ describe('Home screen', () => {
       expect(probe.events('resume')).toHaveLength(resumed + 1);
       expect(probe.events('activate')).toHaveLength(0);
       expect(engine.getState()).toBe('ScanningItems');
-      expect(engine.getFocusId()).toBe('needs/__pause');
+      expect(engine.getFocusId()).toBe('needs/i-am-thirsty');
       expect(sentence()).toHaveTextContent(SENTENCE_PLACEHOLDER);
     });
   });
@@ -326,9 +326,12 @@ describe('Home screen', () => {
     it('on an empty sentence changes nothing: no error, same caption, tree untouched', () => {
       const engine = renderHome();
       const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+      // Speak, then undo the only phrase: the sentence is empty and the caption still holds the spoken words.
+      selectByScanning(engine, 'needs', 'i-am-thirsty');
       selectByScanning(engine, 'actions', 'speak');
+      selectByScanning(engine, 'actions', 'undo');
       const captionBefore = caption().textContent;
-      expect(captionBefore).toBe(CHOOSE_PHRASE_FIRST);
+      expect(captionBefore).toContain('I am thirsty');
       const setTree = vi.spyOn(engine, 'setTree');
 
       selectByScanning(engine, 'actions', 'undo');

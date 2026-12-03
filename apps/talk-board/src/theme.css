@@ -73,6 +73,10 @@ body,
   min-width: 0;
 }
 
+.scan-items {
+  display: contents;
+}
+
 .scan-group-label {
   flex-basis: 100%;
   margin: 0;
@@ -148,7 +152,9 @@ body,
   font-size: var(--base-size);
 }
 
-.scan-group:focus-within {
+/* The open group. On a Back or Pause step nothing has focus, so the step row marks it too. */
+.scan-group:focus-within,
+.scan-group:has(> [data-scan-steps]) {
   outline: var(--outline-width) solid var(--accent);
   outline-offset: 2px;
   background: color-mix(in srgb, var(--accent) 14%, transparent);
@@ -227,11 +233,28 @@ body,
   gap: 0 16px;
 }
 
-/* Room on the right so the enlarged first tile never covers the group name. */
+/*
+ * Phrase groups: the name on its own row, then an even grid of tiles. On wide
+ * screens the name sits in a column on the left instead. The tiles take the
+ * rest of the line, so the Back and Pause steps the highlight adds to a group
+ * always wrap onto a row of their own below the tiles.
+ */
+.phrase-grid .scan-group {
+  --label-col: 0px;
+  align-items: stretch;
+  margin-bottom: 4px;
+}
+
 .phrase-grid .scan-group-label {
-  flex: 0 0 auto;
-  align-self: center;
-  margin-right: 16px;
+  flex: 0 0 100%;
+}
+
+.phrase-grid .scan-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
+  gap: 8px;
+  flex: 1 1 calc(100% - var(--label-col));
+  min-width: 0;
 }
 
 .sentence-dock .caption {
@@ -247,8 +270,44 @@ body,
 }
 
 .start-who,
-.start-note {
+.start-how {
   margin: 0 0 8px;
+}
+
+/* Clear of the Start highlight below it. */
+.start-note {
+  margin: 0 0 24px;
+}
+
+/* The start text sits in the middle of the space above the bar, not at its top. */
+.shell[data-screen='start'] .content {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+}
+
+/* On a phone the start text and the Start button fit above the bar without scrolling. */
+@media (max-width: 600px) {
+  .shell[data-screen='start'] .content {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .shell[data-screen='start'] h1 {
+    margin: 0 0 4px;
+    font-size: 36px;
+    line-height: 1.2;
+  }
+
+  .start-who,
+  .start-how,
+  .start-note {
+    line-height: 1.2;
+  }
+
+  .start-note {
+    margin-bottom: 16px;
+  }
 }
 
 @media (min-width: 1001px) {
@@ -260,13 +319,70 @@ body,
   .home-top .scan-item {
     flex: 0 1 auto;
   }
+
+  /* Room for one caption line is always kept, so the rows below never jump mid-scan. */
+  .sentence-dock {
+    display: grid;
+    grid-template-rows: auto minmax(calc(var(--caption-size) * 1.3 + 16px), auto);
+  }
+
+  .sentence-dock .sentence-bar {
+    margin-bottom: 0;
+  }
+
+  /* One spoken line at caption size fits without the bar growing. */
+  .sentence-bar {
+    min-height: calc(var(--caption-size) * 1.3 + 24px);
+  }
+
+  .sentence-bar.is-spoken {
+    font-size: var(--caption-size);
+  }
+
+  .phrase-grid .scan-group {
+    --label-col: 212px;
+  }
+
+  .phrase-grid .scan-group-label {
+    flex: 0 0 180px;
+    align-self: center;
+    margin-right: 16px;
+  }
 }
 
 
+/* Icon above the words; at most two even lines of words. */
 .phrase-grid .scan-item {
-  flex: 1 1 130px;
-  gap: 8px;
-  padding: 16px 12px;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 4px 10px;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* The spoken sentence shows in the bar itself, so the words never show twice. */
+.sentence-bar.is-spoken {
+  background: var(--caption-bg);
+}
+
+.sentence-bar.is-spoken::before {
+  content: '🔊' / '';
+  margin-right: 12px;
+}
+
+/* Kept for screen readers, not drawn. */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
 }
 
 /* ---------- Phones and tablets: the sentence stays in sight ---------- */
@@ -291,6 +407,10 @@ body,
     margin-bottom: 0;
   }
 
+  .caption {
+    font-size: var(--base-size);
+  }
+
   .home-top .scan-item {
     flex: 1 1 140px;
   }
@@ -302,5 +422,12 @@ body,
     margin: 0 0 8px;
     padding: 16px 0 8px;
     background: var(--bg);
+  }
+}
+
+/* Tablets: three tiles a row, so groups of five and six break evenly. */
+@media (min-width: 601px) and (max-width: 1000px) {
+  .phrase-grid .scan-items {
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
   }
 }

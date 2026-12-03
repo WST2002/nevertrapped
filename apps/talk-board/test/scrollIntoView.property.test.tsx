@@ -44,7 +44,7 @@ describe('scrolling the highlight into view (Talk Board)', () => {
    * Feature: ui-polish-pass, Property 5.
    * **Validates: Requirements 4.1, 4.2, 4.4, 4.5**
    */
-  it('scrolls each highlighted element with block nearest and the motion-preference behavior', () => {
+  it('scrolls each highlighted element with block nearest and no smooth motion, whatever the motion preference', () => {
     fc.assert(
       fc.property(fc.boolean(), fc.integer({ min: 1, max: 12 }), (reduce, steps) => {
         reduced = reduce;
@@ -70,7 +70,7 @@ describe('scrolling the highlight into view (Talk Board)', () => {
           expect(calls).toHaveLength(seen.length);
           calls.forEach((c, i) => {
             expect(c.el).toBe(seen[i]);
-            expect(c.arg).toEqual({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+            expect(c.arg).toEqual({ block: 'nearest', behavior: 'auto' });
           });
         } finally {
           unmount();
@@ -91,7 +91,7 @@ describe('scrolling the highlight into view (Talk Board)', () => {
     expect(window.scrollY).toBe(before);
   });
 
-  it('still works when matchMedia is missing (uses smooth)', () => {
+  it('still works when matchMedia is missing', () => {
     (window as { matchMedia?: unknown }).matchMedia = undefined;
     render(<App />);
     const engine = probe.engine();
@@ -99,6 +99,6 @@ describe('scrolling the highlight into view (Talk Board)', () => {
     calls = [];
     act(() => engine.advance());
     expect(calls.length).toBeGreaterThan(0);
-    expect(calls[0].arg).toEqual({ block: 'nearest', behavior: 'smooth' });
+    expect(calls[0].arg).toEqual({ block: 'nearest', behavior: 'auto' });
   });
 });

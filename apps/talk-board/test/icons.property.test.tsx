@@ -2,7 +2,7 @@ import { cleanup, render } from '@testing-library/react';
 import fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ScanGroupView } from '../src/components/ScanGroupView';
-import { PHRASE_GROUPS, slugify } from '../src/data/phrases';
+import { PHRASE_GROUPS, slugify, tileLabel } from '../src/data/phrases';
 
 afterEach(cleanup);
 
@@ -15,7 +15,7 @@ describe('phrase group icons', () => {
           id={g.id}
           label={g.label}
           icon={g.icon}
-          items={g.phrases.map((text) => ({ id: slugify(text), label: text, icon: g.phraseIcons[text], onSelect: () => {} }))}
+          items={g.phrases.map((text) => ({ id: slugify(text), label: tileLabel(text), icon: g.phraseIcons[tileLabel(text)], onSelect: () => {} }))}
         />,
       );
       const buttons = container.querySelectorAll('button.scan-item');
@@ -23,10 +23,10 @@ describe('phrase group icons', () => {
       buttons.forEach((button, i) => {
         const icons = button.querySelectorAll('.item-icon');
         expect(icons).toHaveLength(1);
-        expect(icons[0].textContent).toBe(g.phraseIcons[g.phrases[i]]);
+        expect(icons[0].textContent).toBe(g.phraseIcons[tileLabel(g.phrases[i])]);
         expect(icons[0].getAttribute('aria-hidden')).toBe('true');
         expect(button.getAttribute('data-scan-id')).toBe(`${g.id}/${slugify(g.phrases[i])}`);
-        expect(button.getAttribute('aria-label')).toBe(g.phrases[i]);
+        expect(button.getAttribute('aria-label')).toBe(tileLabel(g.phrases[i]));
       });
       cleanup();
     }
@@ -34,10 +34,10 @@ describe('phrase group icons', () => {
 
   it('gives every shipped phrase its own non-empty icon within its group', () => {
     for (const g of PHRASE_GROUPS) {
-      const icons = g.phrases.map((p) => g.phraseIcons[p]);
+      const icons = g.phrases.map((p) => g.phraseIcons[tileLabel(p)]);
       expect(icons.every((i) => typeof i === 'string' && i.length > 0)).toBe(true);
       expect(new Set(icons).size).toBe(icons.length);
-      expect(Object.keys(g.phraseIcons).sort()).toEqual([...g.phrases].sort());
+      expect(Object.keys(g.phraseIcons).sort()).toEqual(g.phrases.map(tileLabel).sort());
     }
   });
 

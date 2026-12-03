@@ -25,11 +25,12 @@ Talk Board is not a medical device, therapy or treatment, and makes no medical, 
 - **Home_Screen**: The main screen. It holds the phrase groups, the Sentence_Bar and the actions.
 - **Settings_Screen**: The screen where the user changes scan speed, Switch_Key and pause.
 - **Phrase_Group**: One of Needs, Feelings, People and Quick replies.
-- **Phrase**: A ready-made piece of text inside a Phrase_Group.
+- **Phrase**: A ready-made piece of text inside a Phrase_Group. Its text is what is added to the Sentence. Its tile shows the Tile_Label.
+- **Tile_Label**: The label on a Phrase tile: the Phrase text with a capital first letter, for example "Happy" for the Phrase "happy". It is also the tile's accessible name.
 - **Sentence_Bar**: The large area that shows the Phrases chosen so far, in the order chosen.
 - **Sentence**: The text in the Sentence_Bar. It is the chosen Phrases joined in order with one space between them.
 - **Speak_Action**, **Undo_Action**, **Clear_Action**, **Settings_Action**: The Scan_Items named "Speak", "Undo", "Clear" and "Settings" on the Home_Screen.
-- **Caption**: The large on-screen text that shows the spoken Sentence after the Speak_Action.
+- **Caption**: The on-screen text that shows the spoken Sentence after the Speak_Action, and short messages such as "Choose a phrase first". While the spoken Sentence is still the Sentence in the Sentence_Bar, the Sentence_Bar itself shows it as spoken, so the words are not drawn twice.
 - **Sound_Note**: The calm message "Sound is not available on this device." shown in the Caption area when no speech voice exists after the Voice_Wait.
 - **Voice_Wait**: The time the Speech_Service has to report voices before Talk_Board decides there is none. It ends at the first `voiceschanged` event that still leaves an empty list, or 1.5 s after Talk_Board loads, whichever comes first.
 - **Speech_Service**: The browser `speechSynthesis` API.
@@ -51,7 +52,7 @@ Talk Board is not a medical device, therapy or treatment, and makes no medical, 
 1. WHEN Talk_Board loads, THE Talk_Board SHALL show the Start_Screen with the text "Press SPACE to start".
 2. WHEN Talk_Board loads, THE Scan_Engine SHALL start in the Paused state.
 3. WHEN the Switch is pressed on the Start_Screen while the Scan_Engine is Paused, THE Scan_Engine SHALL use that press to resume scanning, and THE Talk_Board SHALL show the Home_Screen with the highlight on its first Scan_Group.
-4. WHEN the user taps or clicks the Switch_Area, THE Talk_Board SHALL treat the tap or click as exactly one press of the Switch, handled by the same press handler as the Switch_Key.
+4. WHEN the user taps or clicks the Switch_Area, THE Talk_Board SHALL treat the tap or click as exactly one press of the Switch, handled by the same press handler as the Switch_Key, with the same debounce, so two taps, or a key press and a tap, closer together than the debounce count as one press.
 5. THE Talk_Board SHALL make the Switch_Area on the Start_Screen fill at least 50 percent of the viewport height and the full viewport width.
 6. WHEN the Space key is pressed on any screen, THE Talk_Board SHALL prevent the page from scrolling.
 7. WHILE a key is held down and repeats, THE Talk_Board SHALL count the hold as one press.
@@ -60,7 +61,8 @@ Talk Board is not a medical device, therapy or treatment, and makes no medical, 
 10. THE Talk_Board SHALL keep the Switch_Area outside every Scan_Group, so that the Switch_Area is never a Scan_Item and never highlighted.
 11. THE Talk_Board SHALL place every Scan_Item and every text of a screen in the Content_Area, so that the Switch_Area never covers any of them.
 12. WHEN the Content_Area is taller than the space above the Switch_Area, THE Talk_Board SHALL let the Content_Area scroll vertically and keep the Switch_Area visible.
-13. WHEN the highlight moves to a target that is outside the visible part of the Content_Area, THE Talk_Board SHALL scroll the Content_Area until that target is fully visible.
+13. WHEN the highlight moves to a target that is outside the visible part of the Content_Area, THE Talk_Board SHALL scroll the Content_Area at once, without smooth motion, until that target and its whole highlight outline are fully visible.
+14. THE Start_Screen SHALL show the line "A highlight moves by itself. Press when it is on what you want."
 
 ### Requirement 2: Home screen layout
 
@@ -69,13 +71,14 @@ Talk Board is not a medical device, therapy or treatment, and makes no medical, 
 #### Acceptance Criteria
 
 1. THE Home_Screen SHALL show the Phrase_Group "Needs" with the Phrases "I am thirsty", "I am hungry", "I need the toilet", "I am in pain", "I am cold" and "I am hot", in that order.
-2. THE Home_Screen SHALL show the Phrase_Group "Feelings" with the Phrases "happy", "tired", "scared", "bored" and "thank you", in that order.
-3. THE Home_Screen SHALL show the Phrase_Group "People" with the Phrases "Mum", "Dad", "nurse", "doctor" and "my friend", in that order.
+2. THE Home_Screen SHALL show the Phrase_Group "Feelings" with the Phrases "happy", "tired", "scared", "bored" and "thank you", in that order, on tiles labelled "Happy", "Tired", "Scared", "Bored" and "Thank you".
+3. THE Home_Screen SHALL show the Phrase_Group "People" with the Phrases "Mum", "Dad", "nurse", "doctor" and "my friend", in that order, on tiles labelled "Mum", "Dad", "Nurse", "Doctor" and "My friend".
 4. THE Home_Screen SHALL show the Phrase_Group "Quick replies" with the Phrases "Yes", "No", "Wait", "I need help" and "Please repeat", in that order.
 5. THE Home_Screen SHALL show the Sentence_Bar.
 6. THE Home_Screen SHALL show a Scan_Group of actions that holds the Speak_Action, the Undo_Action, the Clear_Action and the Settings_Action, in that order.
 7. THE Talk_Board SHALL scan the Scan_Groups on the Home_Screen in this order: Needs, Feelings, People, Quick replies, actions.
 8. THE Talk_Board SHALL place every Phrase, the Speak_Action, the Undo_Action, the Clear_Action and the Settings_Action in a Scan_Group as a Scan_Item.
+9. THE Talk_Board SHALL show every Phrase tile with its Tile_Label.
 
 ### Requirement 3: Building a sentence
 
@@ -89,7 +92,7 @@ Talk Board is not a medical device, therapy or treatment, and makes no medical, 
 4. WHEN the user selects the Clear_Action, THE Talk_Board SHALL empty the Sentence and clear the Caption.
 5. WHILE the Sentence is empty, THE Sentence_Bar SHALL show the text "Your sentence will show here".
 6. WHILE the Sentence is empty, THE Speak_Action SHALL stay visible and selectable.
-7. IF the user selects the Speak_Action while the Sentence is empty, THEN THE Talk_Board SHALL show the Caption "Choose a phrase first" and speak nothing.
+7. IF the user selects the Speak_Action while the Sentence is empty, THEN THE Talk_Board SHALL show the Caption "Choose a phrase first" for about 3 seconds, then clear it, and speak nothing.
 8. THE Talk_Board SHALL keep the Sentence in the Sentence_Bar after the Speak_Action until the user selects the Clear_Action or the Undo_Action.
 9. WHEN the user selects the Undo_Action while the Sentence holds at least one Phrase, THE Talk_Board SHALL remove only the last Phrase from the Sentence and show the updated Sentence in the Sentence_Bar.
 10. WHEN the user selects the Undo_Action again, THE Talk_Board SHALL remove one more Phrase each time, last first, until the Sentence is empty.
@@ -106,7 +109,7 @@ Talk Board is not a medical device, therapy or treatment, and makes no medical, 
 #### Acceptance Criteria
 
 1. WHEN the user selects the Speak_Action while the Sentence is not empty, THE Talk_Board SHALL pass the whole Sentence to the Speech_Service as one utterance.
-2. WHEN the user selects the Speak_Action while the Sentence is not empty, THE Talk_Board SHALL show the Sentence in the Caption in text of at least 40 px.
+2. WHEN the user selects the Speak_Action while the Sentence is not empty, THE Talk_Board SHALL show the spoken Sentence once, in the Sentence_Bar marked as spoken by a background and a speaker sign, in text of at least 40 px on screens wider than 1000 px and at least 36 px on narrower screens, and keep the Sentence in the Caption for screen readers.
 3. WHEN the user selects the Speak_Action while the Sentence is not empty, THE Talk_Board SHALL record the Sentence as Last_Spoken.
 4. WHILE the Speech_Service is speaking, THE Scan_Engine SHALL keep scanning.
 5. WHEN the user selects the Speak_Action while the Speech_Service is already speaking, THE Talk_Board SHALL cancel the current speech and speak the Sentence again from the start.
@@ -114,7 +117,7 @@ Talk Board is not a medical device, therapy or treatment, and makes no medical, 
 7. IF the Speech_Service is missing, or still reports no voice when the Voice_Wait ends, THEN THE Talk_Board SHALL record the Sentence as Last_Spoken.
 8. IF the Speech_Service raises an error while speaking, THEN THE Talk_Board SHALL keep the Caption visible, show the Sound_Note and keep scanning.
 9. THE Talk_Board SHALL keep the Speak_Action visible and enabled whether or not a voice is available.
-10. THE Talk_Board SHALL keep the Caption visible until the user selects the Clear_Action or selects the Speak_Action again.
+10. THE Talk_Board SHALL keep the spoken Sentence on screen until the user selects the Clear_Action or selects the Speak_Action again: in the Sentence_Bar while the Sentence is unchanged, and in the Caption once the Sentence changes.
 11. WHILE the Voice_Wait has not ended and the Speech_Service has reported no voice so far, THE Talk_Board SHALL treat the voice list as not yet known and not as "no voice".
 12. WHEN the Speech_Service fires `voiceschanged`, THE Talk_Board SHALL read the voice list again.
 13. WHERE the voice list holds a voice whose language starts with "en", THE Talk_Board SHALL speak with the first such voice.
@@ -137,11 +140,11 @@ Talk Board is not a medical device, therapy or treatment, and makes no medical, 
 8. IF Scan_Speed is already 0.6 s and the user selects "Faster", THEN THE Talk_Board SHALL keep Scan_Speed at 0.6 s and show the text "This is the fastest speed".
 9. THE Settings_Screen SHALL offer the Switch_Key choices "Space" and "Enter", with the current choice marked by text and not by color alone.
 10. WHEN the user selects a Switch_Key choice, THE Talk_Board SHALL make that key the only keyboard key that counts as a press.
-11. THE Settings_Screen SHALL show a "Pause scanning" Scan_Item.
-12. WHEN the user selects "Pause scanning", THE Talk_Board SHALL pause scanning and show the text "Scanning is paused. Press to start again."
+11. THE Settings_Screen SHALL show a "Pause scanning now" Scan_Item. (Its name differs from the engine's own "Pause scanning" step inside each group.)
+12. WHEN the user selects "Pause scanning now", THE Talk_Board SHALL pause scanning and show the text "Scanning is paused. Press to start again."
 13. WHEN the Switch is pressed while the Scan_Engine is Paused, THE Scan_Engine SHALL use that Resume_Press only to resume scanning and select no Scan_Item.
 14. THE Scan_Engine SHALL scan the items of every screen in the same order at every Scan_Speed.
-15. WHEN scanning resumes after the user selected "Pause scanning", THE Scan_Engine SHALL start the highlight on the first Scan_Group of the Settings_Screen.
+15. WHEN scanning resumes after the user selected "Pause scanning now", THE Scan_Engine SHALL start the highlight on the first Scan_Group of the Settings_Screen.
 
 ### Requirement 6: Saving settings
 
@@ -194,6 +197,9 @@ Talk Board is not a medical device, therapy or treatment, and makes no medical, 
 12. THE Talk_Board SHALL use short plain-English labels and show no developer terms such as "scan group", "ScanItem", "ScanRoot", "invariant", "journey" or "autopsy".
 13. THE Talk_Board SHALL show no text that claims medical, legal or certification value.
 14. WHERE the Talk_Board shows an about line, THE Talk_Board SHALL call itself a "communication aid prototype".
+15. WHILE the viewport is wider than 1000 px, THE Talk_Board SHALL keep room for one Caption line under the Sentence_Bar, so the Scan_Groups below never move when a Caption appears or clears.
+16. WHILE the viewport is 1000 px wide or less, THE Talk_Board SHALL show the Caption at the base text size.
+17. THE Talk_Board SHALL lay out the Phrase tiles of each Phrase_Group as an even grid, with the icon above the Tile_Label, and SHALL show each Tile_Label on at most two lines at viewport widths of 390 px, 768 px and 1440 px.
 
 ### Requirement 9: Static app and packaging
 
