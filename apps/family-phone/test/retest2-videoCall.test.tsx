@@ -39,7 +39,7 @@ describe('Video call opens straight into the call', () => {
     saveSettings({ ...DEFAULT_SETTINGS, contactName: 'Riya' });
     goHome();
     open('Settings');
-    const hint = screen.getByText('Use a link that joins straight away. Riya must open the same link.');
+    const hint = screen.getByText('Use a link that joins straight away. Riya opens the same link first and signs in, so the call can start.');
     const input = document.querySelector<HTMLInputElement>('input[name=callLink]')!;
     expect(input.getAttribute('aria-describedby')).toBe(hint.id);
   });

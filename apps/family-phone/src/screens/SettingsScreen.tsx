@@ -14,11 +14,10 @@ export function formatSeconds(ms: number): string {
   return `${(ms / 1000).toFixed(1)} seconds`;
 }
 
-/** Under the call link: which link works with one switch, and who must open it. */
+/** Under the call link: which link works with one switch, and that the other person opens it first to start the call. */
 export function callLinkHint(contactName: string): string {
-  const name = contactName.trim();
-  const who = name ? `${name} must` : 'The other person must';
-  return `Use a link that joins straight away. ${who} open the same link.`;
+  const who = contactName.trim() || 'The other person';
+  return `Use a link that joins straight away. ${who} opens the same link first and signs in, so the call can start.`;
 }
 
 function clampSpeed(ms: number): number {
