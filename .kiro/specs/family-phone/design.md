@@ -183,7 +183,7 @@ Call_Screen               screenId: "call", isHome: false
 Music_Screen               screenId: "music", isHome: false
   group "main"
     item "home"     (kind: "home")
-    item "stop"     (action) "Stop"            -- before Back, per Requirement 5.2
+    item "play-stop" (action) "Stop" / "Play" -- before Back, per Requirement 5.2 and 5.3a
 
 Emergency_Screen            screenId: "emergency", isHome: false
   group "main"
