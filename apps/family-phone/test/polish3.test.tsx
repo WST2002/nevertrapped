@@ -60,6 +60,11 @@ describe('Single buttons are big and every screen lines up the same way', () => 
     expect(px(declared(item.body, 'min-width'))).toBeGreaterThanOrEqual(280);
   });
 
+  it('Home tiles drop the button minimum width so three tiles fit a tablet grid', () => {
+    const tile = rules.find((r) => r.selectors.includes('.scan-group-tiles .scan-item') && r.media.length === 0)!;
+    expect(declared(tile.body, 'min-width')).toBe('0');
+  });
+
   it('a group with one button uses big bold 40px text', () => {
     const single = find('.scan-group-single .scan-item')!;
     expect(px(declared(single.body, 'font-size'))).toBeGreaterThanOrEqual(40);

@@ -184,6 +184,7 @@ input:focus-visible {
 
 .scan-group-tiles .scan-item {
   flex-direction: column;
+  min-width: 0;
   gap: 12px;
   min-height: 220px;
   padding: 20px 12px;
