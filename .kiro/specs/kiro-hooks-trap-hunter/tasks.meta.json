@@ -1,0 +1,375 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "2.1 Implement path helpers": [
+      {
+        "executionId": "d3c7b1ce-2aa9-4682-ab8c-642e15625724",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215155514
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215472348
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796216124626
+      }
+    ],
+    "2.4 Implement git commit detection": [
+      {
+        "executionId": "d3c7b1ce-2aa9-4682-ab8c-642e15625724",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215158816
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215484264
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796216137222
+      }
+    ],
+    "3.1 Implement the Journey_Gate script": [
+      {
+        "executionId": "d3c7b1ce-2aa9-4682-ab8c-642e15625724",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215161279
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796216176263
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217193213
+      }
+    ],
+    "3.2 Write Gate_Test with a real child process": [
+      {
+        "executionId": "d3c7b1ce-2aa9-4682-ab8c-642e15625724",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215167494
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217597487
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217809860
+      }
+    ],
+    "3.3 Add pre-commit hook and install script": [
+      {
+        "executionId": "d3c7b1ce-2aa9-4682-ab8c-642e15625724",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215174739
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217598577
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217810880
+      }
+    ],
+    "4.1 Implement the run-tests-on-save script": [
+      {
+        "executionId": "d3c7b1ce-2aa9-4682-ab8c-642e15625724",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215178016
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796216180135
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217196516
+      }
+    ],
+    "4.2 Implement the ghost-user-check script": [
+      {
+        "executionId": "d3c7b1ce-2aa9-4682-ab8c-642e15625724",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215207491
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217600993
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217813186
+      }
+    ],
+    "4.4 Implement the journey-gate hook script": [
+      {
+        "executionId": "d3c7b1ce-2aa9-4682-ab8c-642e15625724",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215210480
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217602227
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217817928
+      }
+    ],
+    "5.1 Create the three Kiro v1 hook files": [
+      {
+        "executionId": "d3c7b1ce-2aa9-4682-ab8c-642e15625724",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215213943
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217825604
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796218188989
+      }
+    ],
+    "5.2 Create the Trap_Hunter custom agent": [
+      {
+        "executionId": "d3c7b1ce-2aa9-4682-ab8c-642e15625724",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215225922
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217213823
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217588199
+      }
+    ],
+    "5.3 Write `docs/HOOKS.md`": [
+      {
+        "executionId": "d3c7b1ce-2aa9-4682-ab8c-642e15625724",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215233842
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217216342
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217591942
+      }
+    ],
+    "6. Final checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "d3c7b1ce-2aa9-4682-ab8c-642e15625724",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215236878
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796218396086
+      }
+    ],
+    "1.1 Add root Vitest config and test script": [
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215239164
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215316720
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796216060114
+      }
+    ],
+    "2.2 Write property test for watched-path scope": [
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215251140
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796216150813
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796216705743
+      }
+    ],
+    "2.3 Write property test for owning-package resolution": [
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215254636
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796216154773
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217185555
+      }
+    ],
+    "2.5 Write property test for git commit detection": [
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215259673
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796216175444
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217189072
+      }
+    ],
+    "3.4 Write tests for pre-commit hook and install script": [
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215267256
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217830581
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796218184919
+      }
+    ],
+    "4.3 Write tests for ghost-user-check": [
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215282578
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217829276
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796218186690
+      }
+    ],
+    "4.5 Write property test for the journey-gate hook": [
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215289026
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217826991
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796218187560
+      }
+    ],
+    "5.4 Write configuration verification tests": [
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796215294179
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796218194939
+      },
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796218388192
+      }
+    ],
+    "1. Set up root test setup": [
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796216087567
+      }
+    ],
+    "2. Implement pure helper modules": [
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796217190705
+      }
+    ],
+    "3. Implement Journey_Gate and git pre-commit hook": [
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796218185879
+      }
+    ],
+    "4. Implement Kiro hook action scripts": [
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796218188281
+      }
+    ],
+    "5. Create Kiro hooks, agent, and docs": [
+      {
+        "executionId": "bb89d316-722e-4883-8a3b-8bd1337fc51f",
+        "chatSessionId": "sess_fce4bfe5-e7fb-428e-9a0c-1bcf7032d7b6",
+        "timestamp": 1796218388793
+      }
+    ]
+  }
+}
