@@ -92,7 +92,8 @@ describe('Property 15: No horizontal scroll and a working Switch_Area at any vie
           }
           const screenRule = rule(place === 'call-dialog' ? '.dialog' : '.screen');
           expect(screenRule).toMatch(/overflow-x:\s*hidden/);
-          expect(screenRule).toMatch(/max-width:\s*100%/);
+          // Never wider than the viewport; a screen may also cap its column width.
+          expect(screenRule).toMatch(/max-width:\s*(100%|min\(100%,\s*\d+px\))/);
           // Long text wraps instead of widening the page.
           expect(rule('p')).toMatch(/overflow-wrap:\s*anywhere/);
           expect(rule('h1')).toMatch(/overflow-wrap:\s*anywhere/);

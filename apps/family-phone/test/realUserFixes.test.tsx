@@ -111,7 +111,7 @@ describe('Wording', () => {
 
   it('on a touch screen the bar just says Tap here', () => {
     expect(barLabel(' ', false, true)).toBe('Tap here');
-    expect(barLabel(' ', false, false)).toBe('Tap here or press SPACE');
+    expect(barLabel(' ', false, false)).toBe('Press SPACE or tap here');
     expect(startLabel(' ', true)).toBe('Tap here to start');
     expect(startLabel(' ', false)).toBe('Press SPACE or tap here to start');
   });

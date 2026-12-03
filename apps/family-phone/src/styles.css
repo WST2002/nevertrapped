@@ -67,9 +67,11 @@ a {
   max-width: 100%;
 }
 
-/* Bottom padding keeps the fixed Switch_Area from hiding any content. */
+/* One centred column on every screen. Bottom padding keeps the fixed Switch_Area from hiding any content. */
 .screen {
-  max-width: 100%;
+  width: 100%;
+  max-width: min(100%, 960px);
+  margin: 0 auto;
   min-width: 0;
   padding: 16px 16px calc(20vh + 32px);
   overflow-x: hidden;
@@ -154,6 +156,12 @@ input:focus-visible {
   overflow-x: hidden;
   overflow-y: auto;
   scroll-padding-bottom: var(--switch-area-height);
+}
+
+/* The dialog's content sits in the same column as a screen's content. */
+.dialog-content {
+  max-width: 928px;
+  margin: 0 auto;
 }
 
 /* Screens with only a few choices: big buttons in the middle. */
@@ -309,4 +317,11 @@ input:focus-visible {
 .settings-hint {
   margin: -8px 0 0;
   font-size: 28px;
+}
+
+/* Short phones: a smaller help line so all four Home buttons show above the bar. */
+@media (max-width: 480px) and (max-height: 900px) {
+  .how-it-works {
+    font-size: 24px;
+  }
 }

@@ -114,8 +114,10 @@ function CallDialog({
     : [{ id: 'go-back', label: 'Go back', onSelect: onClose }];
   return (
     <div className="dialog" role="dialog" aria-modal="true" data-screen="call-dialog" ref={dialogRef}>
-      <p className="dialog-text">{hasLink ? callQuestion(contactName) : NO_CALL_LINK_TEXT}</p>
-      <ScanGroupView id="main" items={items} />
+      <div className="dialog-content">
+        <p className="dialog-text">{hasLink ? callQuestion(contactName) : NO_CALL_LINK_TEXT}</p>
+        <ScanGroupView id="main" items={items} />
+      </div>
       <SwitchArea engine={engine} />
     </div>
   );

@@ -67,7 +67,7 @@ describe('switch bar (Family Phone)', () => {
         expect(areas).toHaveLength(1);
         const text = areas[0].textContent;
         if (place === 'start') expect(text).toBe(`Press ${nameOf(key)} or tap here to start`);
-        else expect(text).toBe(`Tap here or press ${nameOf(key)}`);
+        else expect(text).toBe(`Press ${nameOf(key)} or tap here`);
         cleanup();
         engine.destroy();
       }),
