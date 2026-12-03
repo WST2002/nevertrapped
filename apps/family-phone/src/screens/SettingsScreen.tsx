@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { MAX_SCAN_SPEED_MS, MIN_SCAN_SPEED_MS, type ScanEngine } from '@nevertrapped/scan-core';
 import { ScanGroupView, type ScanItemView } from '../components/ScanGroupView';
@@ -48,6 +48,12 @@ export function SettingsScreen({ engine, goHome, onSwitchKeyChange, onPauseScann
   const [speedMs, setSpeedMs] = useState(initial.scanSpeedMs);
   const [switchKey, setSwitchKey] = useState<SwitchKeyChoice>(initial.switchKey);
   const [saved, setSaved] = useState(false);
+  const savedRef = useRef<HTMLParagraphElement | null>(null);
+
+  // The note sits below Save, which is the last control: scroll it above the switch bar.
+  useEffect(() => {
+    if (saved) savedRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [saved]);
 
   const change = <T,>(set: (v: T) => void) => (v: T) => {
     set(v);
@@ -120,11 +126,14 @@ export function SettingsScreen({ engine, goHome, onSwitchKeyChange, onPauseScann
           />
         </label>
       </div>
-      <p data-testid="scan-speed-text">Scan speed: {formatSeconds(speedMs)}</p>
-      <ScanGroupView id="speed" label="Scan speed" items={speedItems} />
+      <ScanGroupView id="speed" label={`Scan speed: ${formatSeconds(speedMs)}`} items={speedItems} />
       <ScanGroupView id="options" label="Switch key and pause" items={keyItems} />
       <ScanGroupView id="save" items={saveItems} />
-      {saved ? <p data-testid="saved-note">{SAVED_TEXT}</p> : null}
+      {saved ? (
+        <p data-testid="saved-note" ref={savedRef}>
+          {SAVED_TEXT}
+        </p>
+      ) : null}
     </>
   );
 }
