@@ -1,0 +1,14 @@
+{
+  "name": "Start a video call",
+  "app": "family-phone",
+  "maxPresses": 12,
+  "storage": {
+    "family-phone:settings": "{\"contactName\":\"Family\",\"callLink\":\"https://example.com/call\"}"
+  },
+  "steps": [
+    { "select": "Video call family" },
+    { "expect": { "text": "Call Family now?" } },
+    { "select": "Call now" },
+    { "expect": { "text": "Calling Family..." } }
+  ]
+}

@@ -130,6 +130,15 @@ async function runOne(browser: Browser, url: string, input: JourneyInput, opts: 
   const counter: PressCounter = { used: 0, budget: journey.maxPresses };
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   try {
+    if (journey.storage && Object.keys(journey.storage).length > 0) {
+      await context.addInitScript((entries: Record<string, string>) => {
+        try {
+          for (const [k, v] of Object.entries(entries)) window.localStorage.setItem(k, v);
+        } catch {
+          // Storage not available: the journey will show it.
+        }
+      }, journey.storage);
+    }
     const page = await context.newPage();
     const evaluate = (js: string) => page.evaluate(js);
     const driver = createDriver({

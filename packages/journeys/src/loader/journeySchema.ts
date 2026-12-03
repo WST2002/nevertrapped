@@ -17,6 +17,8 @@ export interface Journey {
   app: string;
   maxPresses: number;
   steps: Step[];
+  /** Optional. localStorage entries (key to string value) set before the page loads. */
+  storage?: Record<string, string>;
 }
 
 export type FieldPath = string;
@@ -73,6 +75,12 @@ export function validateJourney(value: unknown): ValidationResult {
   for (let i = 0; i < value.steps.length; i++) {
     const r = validateStep(value.steps[i], i);
     if (!r.valid) return r;
+  }
+  if (value.storage !== undefined) {
+    if (!isPlainObject(value.storage)) return bad('storage');
+    for (const [k, v] of Object.entries(value.storage)) {
+      if (typeof v !== 'string') return bad(`storage.${k}`);
+    }
   }
   return ok;
 }
