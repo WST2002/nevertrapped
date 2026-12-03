@@ -97,7 +97,14 @@ describe('Feature: monster-lab, Property 18: Lab_Engine key handling matches sca
           expect(screen.getByText('The ghost user is trying the task')).toBeInTheDocument();
         }
         // Counts presses per engine, told apart by switch key (Lab: Space, Task: F24).
-        const spy = vi.spyOn(ScanEngine.prototype, 'press');
+        // The Lab's own move onto "Release the ghost user" after a pick (focusRelease) is
+        // not a switch press, so it is left out of the count.
+        const realPress = ScanEngine.prototype.press;
+        const appPressIdx = new Set<number>();
+        const spy = vi.spyOn(ScanEngine.prototype, 'press').mockImplementation(function (this: ScanEngine) {
+          if (new Error().stack?.includes('focusRelease')) appPressIdx.add(spy.mock.calls.length - 1);
+          return realPress.call(this);
+        });
         let otherKeysUntouched = true;
         for (const { gap, step } of steps) {
           advance(gap);
@@ -114,7 +121,7 @@ describe('Feature: monster-lab, Property 18: Lab_Engine key handling matches sca
           } else fireEvent.blur(window);
         }
         const keyOf = (self: unknown) => (self as ScanEngine).getConfig().switchKey;
-        const got = spy.mock.contexts.filter((c) => keyOf(c) === ' ').length;
+        const got = spy.mock.contexts.filter((c, i) => keyOf(c) === ' ' && !appPressIdx.has(i)).length;
         const taskPresses = spy.mock.contexts.filter((c) => keyOf(c) === 'F24').length;
         const f24Downs = steps.filter(({ step }) => step.kind === 'other' && step.type === 'keydown' && step.key === 'F24').length;
         spy.mockRestore();
