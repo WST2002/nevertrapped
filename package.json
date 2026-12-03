@@ -6,7 +6,13 @@
     "apps/*"
   ],
   "scripts": {
-    "test": "npm test --workspaces --if-present -- --run",
-    "journeys": "tsx packages/journeys/src/cli/index.ts"
+    "test": "npm test --workspaces --if-present -- --run && npm run test:scripts",
+    "test:scripts": "vitest --run",
+    "journeys": "tsx packages/journeys/src/cli/index.ts",
+    "hooks:install": "git config core.hooksPath .githooks"
+  },
+  "devDependencies": {
+    "fast-check": "^3.23.0",
+    "vitest": "^2.1.0"
   }
 }
