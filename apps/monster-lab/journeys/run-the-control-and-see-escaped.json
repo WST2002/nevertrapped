@@ -1,0 +1,10 @@
+{
+  "name": "Run the control and see ESCAPED",
+  "app": "monster-lab",
+  "maxPresses": 12,
+  "steps": [
+    { "select": "No monster" },
+    { "select": "Release the ghost user" },
+    { "expect": { "text": "ESCAPED" } }
+  ]
+}

@@ -8,7 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./page-hook": "./src/pageHook.ts",
-    "./serve": "./src/runner/serve.ts"
+    "./serve": "./src/runner/serve.ts",
+    "./shared-core": "./src/shared/index.ts"
   },
   "bin": {
     "nevertrapped-journeys": "src/cli/index.ts"

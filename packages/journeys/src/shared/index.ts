@@ -1,0 +1,13 @@
+export type { SelectDriver } from './driverContract';
+export { factsOf, runSelectStep, scannableGroupCount } from './selectLogic';
+export type { FailureFacts, SelectOptions, StepResult } from './selectLogic';
+export { PressBudgetExceededError, wouldExceed } from '../runner/press';
+export type { PressCounter } from '../runner/press';
+export type { EngineView, PageLookup, SnapGroup, SnapItem, TreeSnapshot } from '../runner/types';
+export type { PageState } from '../runner/expect';
+export { decideFailureReason, FAILURE_PRECEDENCE, hasRouteHome } from './failureDecision';
+export type { DecisionInput, PrecedenceRow } from './failureDecision';
+export { AUTOPSY_LABELS, renderAutopsyText, showValue } from '../autopsy/renderText';
+export { REPAIR_HINTS } from '../autopsy/repairHints';
+export { buildAutopsy } from '../autopsy/autopsyBuilder';
+export type { Autopsy, AutopsyObservations, ChangedFiles } from '../autopsy/autopsyBuilder';
