@@ -77,7 +77,8 @@ describe('Property 10: Emergency_Screen renders the stored contact at readable s
             const expected = `tel:${trimmed.replace(/[^\d+*#,;]/g, '')}`;
             expect(link).not.toBeNull();
             expect(link!.getAttribute('href')).toBe(expected);
-            expect(link!.textContent).toBe(trimmed);
+            const prefix = name.trim() ? `Call ${name.trim()}: ` : 'Call ';
+            expect(link!.textContent).toBe(`${prefix}${trimmed}`);
             expect(link!.hasAttribute('data-scan-id')).toBe(true);
             expect(link!.classList.contains('emergency-text')).toBe(true);
             expect(root.textContent).not.toContain(NO_PHONE_TEXT);
