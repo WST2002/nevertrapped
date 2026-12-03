@@ -25,7 +25,7 @@ Built on the same skeleton:
 |---|---|---|
 | Talk Board | People who cannot speak: build a sentence by scanning phrase groups, then speak it aloud with one switch | https://nevertrapped-talk-board.vercel.app |
 | Family Phone | People who find small buttons hard to use: video-call family, play calm music, show the emergency contact | https://nevertrapped-family-phone.vercel.app |
-| Monster Lab | Developers: release a monster into the app, watch the ghost user get trapped, read the autopsy, load the fix | LIVE_LINK |
+| Monster Lab | Developers: release a monster into the app, watch the ghost user get trapped, read the autopsy, load the fix | https://nevertrapped-monster-lab.vercel.app |
 
 These apps are prototypes of communication aids. They are not medical devices.
 
@@ -38,7 +38,7 @@ These apps are prototypes of communication aids. They are not medical devices.
 
 ## How Kiro was used
 
-- **Specs** for every part (`.kiro/specs`): scan-core, the journey verifier, Talk Board, Family Phone, and the hooks with the Trap Hunter agent. Each has requirements in EARS form, a design and a task list.
+- **Specs** for every part (`.kiro/specs`): scan-core, the journey verifier, Talk Board, Family Phone, Monster Lab, the UI polish pass, and the hooks with the Trap Hunter agent. Each has requirements in EARS form, a design and a task list.
 - **Steering** (`.kiro/steering`): the one-switch rules as hard rules, the product, the tech stack, and plain-English writing for every screen.
 - **Agent hooks** (`.kiro/hooks`):
   - *Run tests on save*: runs the tests of the package that owns the saved file.
@@ -64,17 +64,19 @@ npm run hooks:install                       # optional: journey gate before ever
 
 ## Numbers
 
-- **738 tests** in 107 test files, unit and property-based, all passing (`npm test`):
+- **901 tests** in 156 test files, unit and property-based, all passing (`npm test`):
 
   | Part | Test files | Tests |
   |---|---|---|
   | scan-core | 21 | 186 |
-  | journeys (ghost user and autopsy) | 35 | 239 |
-  | Talk Board | 20 | 173 |
-  | Family Phone | 23 | 87 |
-  | Hook scripts | 8 | 53 |
+  | journeys (ghost user and autopsy) | 38 | 246 |
+  | Talk Board | 26 | 197 |
+  | Family Phone | 28 | 108 |
+  | Monster Lab | 33 | 101 |
+  | Visual check | 1 | 5 |
+  | Hook scripts | 9 | 58 |
 
-- **8 switch-only journeys**, all passing (`npm run journeys`). Every journey has a budget of 12 presses, counting the first press that starts scanning:
+- **9 switch-only journeys**, all passing (`npm run journeys`). Every journey has a budget of 12 presses, counting the first press that starts scanning:
 
   | App | Journey | Presses |
   |---|---|---|
@@ -86,6 +88,7 @@ npm run hooks:install                       # optional: journey gate before ever
   | Family Phone | Start a video call | 5 of 12 |
   | Family Phone | Play and stop calm music | 7 of 12 |
   | Family Phone | Show emergency contact and go home | 5 of 12 |
+  | Monster Lab | Run the control and see ESCAPED | 5 of 12 |
 
 ## License
 
