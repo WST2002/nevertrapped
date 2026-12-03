@@ -8,7 +8,7 @@ import { surprisePopup } from '../src/monsters/surprisePopup';
 import { hiddenButton } from '../src/monsters/hiddenButton';
 import { focusThief } from '../src/monsters/focusThief';
 import { endlessList } from '../src/monsters/endlessList';
-import { TrapReportCard } from '../src/components/TrapReportCard';
+import { TrapReportCard, describeStep } from '../src/components/TrapReportCard';
 
 const realRect = HTMLElement.prototype.getBoundingClientRect;
 beforeAll(() => {
@@ -42,7 +42,7 @@ async function brokenAutopsy(monster: MonsterDef) {
   return result.autopsy!;
 }
 
-describe('Trap_Report wording matches renderAutopsyText', () => {
+describe('Trap_Report wording matches renderAutopsyText (Step as a sentence)', () => {
   it.each([surprisePopup, hiddenButton, focusThief, endlessList].map((m) => [m.id, m] as const))(
     '%s: card rows equal the autopsy text lines, in order',
     async (_id, monster) => {
@@ -57,7 +57,9 @@ describe('Trap_Report wording matches renderAutopsyText', () => {
       const lines = renderAutopsyText(autopsy).split('\n').slice(1).map((l) => l.trim());
       const expected = [{ label: 'Journey', value: autopsy.journeyName }, ...lines.map((l) => {
         const i = l.indexOf(': ');
-        return { label: l.slice(0, i), value: l.slice(i + 2) };
+        const label = l.slice(0, i);
+        // The card shows the step as a plain sentence instead of raw data.
+        return { label, value: label === 'Step' ? describeStep(autopsy.step) : l.slice(i + 2) };
       })];
       expect(shown).toEqual(expected);
 

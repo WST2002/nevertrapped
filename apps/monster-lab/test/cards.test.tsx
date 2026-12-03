@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
 import { buildAutopsy, renderAutopsyText } from '@nevertrapped/journeys/shared-core';
-import { TrapReportCard } from '../src/components/TrapReportCard';
+import { TrapReportCard, describeStep } from '../src/components/TrapReportCard';
 import { EscapedCard } from '../src/components/EscapedCard';
 
 describe('result cards', () => {
-  it('TrapReportCard shows the same rows and wording as renderAutopsyText', () => {
+  it('TrapReportCard shows the same rows and wording as renderAutopsyText, with the step as a sentence', () => {
     const autopsy = buildAutopsy({
       journeyName: 'Say I am thirsty',
       app: 'monster-lab',
@@ -23,7 +23,8 @@ describe('result cards', () => {
     const expected = renderAutopsyText(autopsy)
       .split('\n')
       .slice(1)
-      .map((l) => l.trim());
+      .map((l) => l.trim())
+      .map((l) => (l.startsWith('Step: ') ? `Step: ${describeStep(autopsy.step)}` : l));
     const journey = `Journey: ${autopsy.journeyName}`;
     expect([journey, ...expected]).toEqual(shown);
     expect(container.querySelector('[data-field="lastHighlightedItemId"]')).toBeNull();

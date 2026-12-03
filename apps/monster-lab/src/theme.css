@@ -63,6 +63,8 @@ body,
   overflow-x: hidden;
   padding: 16px;
   min-width: 0;
+  /* A scrolled-to item keeps its outline (and the ghost label above it) clear of the edges and the tap bar. */
+  scroll-padding: 48px 0 16px;
 }
 
 .disclaimer {
@@ -187,10 +189,30 @@ body,
   border-radius: 8px;
 }
 
-/* The element the Ghost_Cursor is on. Dashed, so it differs from "Chosen" without colour. */
-[data-ghost-cursor='true'] {
-  outline: var(--outline-width) dashed var(--ghost);
-  outline-offset: 2px;
+/*
+ * The ghost user's box around the element the Ghost_Cursor is on (drawn by its
+ * engine). The Lab highlight stays solid white; the ghost box is dashed, in the
+ * ghost colour, and labelled, so the two differ by shape and text, not colour
+ * alone. Dashed also tells it apart from "Chosen". !important beats the inline style.
+ */
+[data-scan-highlight][data-ghost-highlight] {
+  outline-style: dashed !important;
+  outline-color: var(--ghost) !important;
+}
+
+[data-scan-highlight][data-ghost-highlight]::after {
+  content: 'Ghost user';
+  position: absolute;
+  right: -8px;
+  bottom: calc(100% + 8px);
+  padding: 2px 8px;
+  font-size: 16px;
+  font-weight: bold;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--ghost-text);
+  background: var(--ghost);
+  border-radius: 6px 6px 0 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

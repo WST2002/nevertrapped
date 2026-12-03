@@ -38,7 +38,12 @@ export function createTaskEngine(build: VariantBuild): ScanEngine {
   const engine = new ScanEngine({ root: build.container, scanSpeedMs: GHOST_SPEED_MS, switchKey: 'F24' });
   engine.setTree(build.spec);
   build.attach?.(engine);
+  const earlier = new Set(document.querySelectorAll('[data-scan-highlight]'));
   engine.start();
+  // The box this engine draws is the ghost user's: mark it so it looks different from the Lab highlight.
+  document.querySelectorAll('[data-scan-highlight]').forEach((box) => {
+    if (!earlier.has(box)) box.setAttribute('data-ghost-highlight', '');
+  });
   return engine;
 }
 

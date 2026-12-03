@@ -8,7 +8,7 @@ import {
   renderAutopsyText,
   type AutopsyObservations,
 } from '@nevertrapped/journeys/shared-core';
-import { TrapReportCard } from '../../src/components/TrapReportCard';
+import { TrapReportCard, describeStep } from '../../src/components/TrapReportCard';
 
 afterEach(() => cleanup());
 
@@ -63,7 +63,9 @@ describe('Feature: monster-lab, Property 12: Trap_Report shows exactly its obser
           { label: AUTOPSY_LABELS.journeyName, value: autopsy.journeyName },
           ...lines.map((l) => {
             const i = l.indexOf(': ');
-            return { label: l.slice(0, i), value: l.slice(i + 2) };
+            const label = l.slice(0, i);
+            // The card shows the step as a plain sentence instead of raw data.
+            return { label, value: label === AUTOPSY_LABELS.step ? describeStep(autopsy.step) : l.slice(i + 2) };
           }),
         ];
         // Journey value is shown via showValue in both places; compare text-for-text.
