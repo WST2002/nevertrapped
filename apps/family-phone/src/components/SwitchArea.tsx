@@ -24,6 +24,10 @@ export function startLabel(key: string, touch = false): string {
   return touch ? 'Tap here to start' : `Press ${switchKeyName(key)} or tap here to start`;
 }
 
+function keepFocus(e: { preventDefault: () => void }): void {
+  e.preventDefault();
+}
+
 function isTouchScreen(): boolean {
   return window.matchMedia?.('(pointer: coarse)').matches ?? false;
 }
@@ -33,6 +37,8 @@ function isTouchScreen(): boolean {
  * It is not a scan item: no tabIndex, no data-scan-id, and it is never
  * placed inside a scan group. A click calls engine.press(), the same
  * Press_Handler the Switch_Key uses. Height (min-height: 20vh) is set in CSS.
+ * Pressing down on the bar never moves focus, so a tap keeps the highlighted
+ * button's fill instead of leaving only its ring.
  */
 export function SwitchArea({ engine, start = false }: SwitchAreaProps) {
   const key = engine.getConfig().switchKey;
@@ -75,6 +81,8 @@ export function SwitchArea({ engine, start = false }: SwitchAreaProps) {
       role="button"
       aria-label="Press"
       data-testid="switch-area"
+      onPointerDown={keepFocus}
+      onMouseDown={keepFocus}
       onClick={() => {
         flash();
         engine.press();

@@ -116,7 +116,7 @@ function CallDialog({
     <div className="dialog" role="dialog" aria-modal="true" data-screen="call-dialog" ref={dialogRef}>
       <div className="dialog-content">
         <p className="dialog-text">{hasLink ? callQuestion(contactName) : NO_CALL_LINK_TEXT}</p>
-        <ScanGroupView id="main" items={items} />
+        <ScanGroupView id="main" items={items} big />
       </div>
       <SwitchArea engine={engine} />
     </div>

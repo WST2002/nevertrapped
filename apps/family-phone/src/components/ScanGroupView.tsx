@@ -26,9 +26,10 @@ export interface ScanGroupViewProps {
   tiles?: boolean;
 }
 
-function groupClass(big: boolean, tiles: boolean): string {
+function groupClass(big: boolean, tiles: boolean, single: boolean): string {
   if (tiles) return 'scan-group scan-group-tiles';
-  return big ? 'scan-group scan-group-big' : 'scan-group';
+  if (big) return 'scan-group scan-group-big';
+  return single ? 'scan-group scan-group-single' : 'scan-group';
 }
 
 function itemContent(item: ScanItemView): ReactNode {
@@ -51,7 +52,7 @@ function nameOf(item: ScanItemView): string | undefined {
 /** One group of controls. Each control carries `data-scan-id="group/item"`. */
 export function ScanGroupView({ id, label, items, big = false, tiles = false }: ScanGroupViewProps) {
   return (
-    <div className={groupClass(big, tiles)} data-scan-group={id} role="group" aria-label={label ?? id}>
+    <div className={groupClass(big, tiles, items.length === 1)} data-scan-group={id} role="group" aria-label={label ?? id}>
       {label ? <p className="scan-group-label">{label}</p> : null}
       {items.map((item) =>
         item.href ? (

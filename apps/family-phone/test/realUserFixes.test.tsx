@@ -140,10 +140,10 @@ describe('Calling screen', () => {
     expect(screen.getByRole('button', { name: 'Home' })).toBeTruthy();
   });
 
-  it('music and calling buttons are big and centred', () => {
+  it('music and calling buttons are big and line up with the heading on the left', () => {
     const big = find('.scan-group-big .scan-item')!;
     expect(declared(big.body, 'min-height')).toBe('calc(2 * var(--item-min-size))');
-    expect(declared(find('.scan-group-big')!.body, 'justify-content')).toBe('center');
+    expect(declared(find('.scan-group-big')!.body, 'justify-content')).toBe('flex-start');
   });
 });
 

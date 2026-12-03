@@ -10,7 +10,7 @@
   --switch-text: #ffffff;
   --base-size: 32px;
   --emergency-size: 64px;
-  --item-min-size: 80px;
+  --item-min-size: 88px;
   --tile-radius: 16px;
   --switch-area-height: 20vh;
 }
@@ -96,7 +96,7 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--item-min-size);
+  min-width: 280px;
   min-height: var(--item-min-size);
   max-width: 100%;
   padding: 16px 24px;
@@ -164,14 +164,9 @@ input:focus-visible {
   margin: 0 auto;
 }
 
-/* Screens with only a few choices: big buttons in the middle. */
-.shell[data-screen='music'] .screen,
-.shell[data-screen='call-screen'] .screen {
-  text-align: center;
-}
-
+/* Screens with only a few choices: big buttons, left-aligned under the heading like every screen. */
 .scan-group-big {
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 .scan-group-big .scan-item {
@@ -189,11 +184,17 @@ input:focus-visible {
 
 .scan-group-tiles .scan-item {
   flex-direction: column;
+  min-width: 0;
   gap: 12px;
   min-height: 220px;
   padding: 20px 12px;
   font-size: 40px;
   line-height: 1.15;
+}
+
+/* A group with one button (Start, Settings, Home, Save): big bold text. */
+.scan-group-single .scan-item {
+  font-size: 40px;
 }
 
 .scan-item-icon {
