@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { matchesAgentScopePath } from '../lib/matchesWatchedPath.mjs';
+import { runBuildStep } from '../lib/runBuildStep.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -40,6 +41,20 @@ function getChangedFiles() {
 const changed = getChangedFiles();
 if (!changed.some((p) => matchesAgentScopePath(p))) {
   process.exit(0);
+}
+
+// Build first so journeys never run against stale or missing dist output.
+const build = runBuildStep({ cwd: root });
+if (build.error || build.status !== 0) {
+  const buildDetails = build.error
+    ? `Failed to run the build: ${build.error.message}`
+    : build.output.trim();
+  const buildReason =
+    'Ghost user check could not build the apps, so no journey was run. Build output:\n\n' +
+    buildDetails +
+    '\n\nFix the build error. Do not weaken, skip or delete any journey or test.';
+  process.stdout.write(JSON.stringify({ decision: 'block', reason: buildReason }));
+  process.exit(1);
 }
 
 const run = spawnSync('npm', ['run', 'journeys'], {

@@ -4,6 +4,7 @@
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runBuildStep } from './lib/runBuildStep.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -34,8 +35,20 @@ function blocked(code) {
 }
 
 console.error('journey-gate: building workspaces');
-const buildStatus = runNpm(['run', 'build', '--workspaces', '--if-present']);
-if (buildStatus !== 0) blocked(buildStatus);
+const build = runBuildStep({ cwd: root, stdio: 'inherit' });
+if (build.error) {
+  console.error(
+    `journey-gate: failed to run npm run build --workspaces --if-present: ${build.error.message}`,
+  );
+  process.exit(1);
+}
+if (build.signal) {
+  console.error(
+    `journey-gate: npm run build --workspaces --if-present was terminated by signal ${build.signal}`,
+  );
+  process.exit(1);
+}
+if (build.status !== 0) blocked(build.status);
 
 console.error('journey-gate: running journeys');
 const journeysStatus = runNpm(['run', 'journeys']);
