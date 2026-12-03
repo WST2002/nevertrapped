@@ -325,8 +325,9 @@ export function App({ engine, onSwitchKeyChange }: AppProps) {
     [engine],
   );
 
-  // New screen: install its tree. Scanning stays paused on first load only.
+  // New screen: start at the top, then install its tree. Scanning stays paused on first load only.
   useLayoutEffect(() => {
+    document.documentElement.scrollTop = 0;
     const first = !shownRef.current;
     shownRef.current = true;
     installTree(!first);

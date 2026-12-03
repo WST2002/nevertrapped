@@ -112,6 +112,7 @@ a {
 
 .scan-item,
 .scan-group {
+  scroll-margin-top: 24px;
   scroll-margin-bottom: 24px;
 }
 
