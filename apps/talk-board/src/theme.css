@@ -67,7 +67,7 @@ body,
 .scan-group {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 12px;
   margin: 0 0 8px;
   padding: 4px;
   min-width: 0;
@@ -185,6 +185,28 @@ body,
   }
 }
 
+/* Wide tiles grow less, so the ring never covers the next tile. */
+@media (prefers-reduced-motion: no-preference) {
+  .shell[data-screen='settings'] .scan-item:focus,
+  .shell[data-screen='settings'] .scan-item:focus-visible {
+    transform: scale(1.01);
+  }
+}
+
+@media (min-width: 1001px) and (prefers-reduced-motion: no-preference) {
+  .phrase-grid .scan-item:focus,
+  .phrase-grid .scan-item:focus-visible {
+    transform: scale(1.03);
+  }
+}
+
+@media (max-width: 1000px) and (prefers-reduced-motion: no-preference) {
+  .scan-item:focus,
+  .scan-item:focus-visible {
+    transform: scale(1.02);
+  }
+}
+
 /* The start bar is at least three tiles tall. */
 .switch-area.switch-area-start {
   min-height: max(var(--switch-area-height), calc(3 * var(--item-min-size)));
@@ -252,7 +274,7 @@ body,
 .phrase-grid .scan-items {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
-  gap: 8px;
+  gap: 12px;
   flex: 1 1 calc(100% - var(--label-col));
   min-width: 0;
 }
@@ -308,16 +330,54 @@ body,
   .start-note {
     margin-bottom: 16px;
   }
+
+  /* Two tiles a row still fit beside the wider gap. */
+  .phrase-grid .scan-items {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  }
 }
 
 @media (min-width: 1001px) {
+  /*
+   * Tall enough for the Actions with its Back and Pause row open (two tile rows
+   * and their gaps), so the phrases below never move when it opens.
+   */
   .home-top {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
+    min-height: calc(2 * var(--item-min-size) + 32px);
+  }
+
+  /* The tiles keep their own gap, so the added row costs no extra width. */
+  .home-top .scan-group {
+    column-gap: 0;
+  }
+
+  .home-top .scan-items {
+    display: flex;
+    gap: 12px;
+  }
+
+  /* That room comes out of the space around the header and the footer line. */
+  .home-header {
+    margin-bottom: 8px;
+  }
+
+  .shell[data-screen='home'] .content {
+    padding-bottom: 8px;
+  }
+
+  .footer-note {
+    margin-top: 0;
   }
 
   .home-top .scan-item {
     flex: 0 1 auto;
+  }
+
+  /* The Back and Pause row fills the Actions width but never widens it, so nothing moves when it opens. */
+  .home-top [data-scan-steps] {
+    contain: inline-size;
   }
 
   /* Room for one caption line is always kept, so the rows below never jump mid-scan. */
@@ -356,7 +416,7 @@ body,
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  padding: 4px 10px;
+  padding: 4px 6px;
   line-height: 1.2;
   text-align: center;
   text-wrap: balance;
