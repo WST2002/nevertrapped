@@ -54,6 +54,20 @@ body,
   max-width: 100%;
 }
 
+/* With a mouse and keyboard the bar can be smaller, so the first screen shows the release action. */
+@media (pointer: fine) {
+  :root {
+    --switch-area-height: 120px;
+  }
+  h1 {
+    margin: 0 0 8px;
+  }
+}
+
+.intro {
+  font-weight: bold;
+}
+
 .shell[data-screen='start'] {
   --switch-area-height: 50dvh;
 }

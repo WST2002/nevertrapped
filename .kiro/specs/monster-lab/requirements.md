@@ -133,7 +133,7 @@ Monster Lab is a communication aid prototype demo. It makes no medical, legal or
 3. THE USER_TRAPPED_Card SHALL take its field labels and the Failure_Reason text from the Shared_Core, and SHALL show a plain-English Hint per Failure_Reason with no developer or API names, for example "Add a Back button to the popup that returns to the phrase list."
 4. THE Monster_Lab SHALL fill each Trap_Report field only from facts observed during the Ghost_Run, and SHALL omit a field that was not observed.
 5. THE USER_TRAPPED_Card SHALL show the Press_Budget as the number 12 and the presses used as the number of presses the Ghost_User sent.
-6. WHEN the USER_TRAPPED_Card appears, THE Monster_Lab SHALL move the Lab_Engine focus to the "Show the fix" item.
+6. WHEN the USER_TRAPPED_Card appears, THE Monster_Lab SHALL move the Lab_Engine focus to the "Show the fix" item, and SHALL keep the card heading and the next action on screen until the visitor presses the switch.
 7. THE USER_TRAPPED_Card SHALL convey the trapped state with the heading text and a symbol, not with colour alone.
 8. WHILE the viewport is the Small_Viewport, THE Monster_Lab SHALL show the Reason row together with the next action, without scrolling, as soon as the USER_TRAPPED_Card appears.
 
@@ -162,7 +162,7 @@ Monster Lab is a communication aid prototype demo. It makes no medical, legal or
 1. WHEN a Ghost_Run finishes the Task_Goal, THE Monster_Lab SHALL show the ESCAPED_Card with the heading "ESCAPED".
 2. THE ESCAPED_Card SHALL show the text "Presses used: N of 12", where N is the number of presses the Ghost_User sent.
 3. THE ESCAPED_Card SHALL convey the escaped state with the heading text and a symbol, not with colour alone.
-4. WHEN the ESCAPED_Card appears, THE Monster_Lab SHALL show an action labelled "Try another monster", which returns the app to the state of Requirement 1 with no Monster_Card chosen.
+4. WHEN the ESCAPED_Card appears, THE Monster_Lab SHALL show an action labelled "Try another monster" with the Lab_Engine focus on it, and SHALL keep the card heading and that action on screen until the visitor presses the switch. Selecting it returns the app to the state of Requirement 1 with no Monster_Card chosen, and the scan starts on the Monsters group.
 5. WHEN the visitor selects No_Monster and releases the Ghost_User, THE Monster_Lab SHALL show the ESCAPED_Card without showing the USER_TRAPPED_Card.
 
 ### Requirement 9: Repeatable runs
@@ -189,7 +189,8 @@ Monster Lab is a communication aid prototype demo. It makes no medical, legal or
 4. WHEN the visitor presses Space, THE Monster_Lab SHALL keep the page from scrolling.
 5. THE Monster_Lab SHALL install the Page_Hook on the Lab_Engine, so that the Journey_Runner can read it.
 6. THE Monster_Lab SHALL show a Switch_Area that counts a tap or click as one press of the Lab_Engine, as Talk_Board does.
-7. WHILE a Ghost_Run is in progress, THE Monster_Lab SHALL keep the Lab_Engine scanning, so that the visitor is never left without a highlight.
+7. WHILE a Ghost_Run is in progress, THE Monster_Lab SHALL keep the Lab_Engine paused and SHALL ignore presses, so that a press can never cancel the run. Every Ghost_Run ends by itself (finish, trap, or the 60-second stop of 9.5), and THE Monster_Lab SHALL resume the Lab_Engine scanning when it ends.
+8. THE Switch_Area SHALL say "Press Space or tap here" on a device with a fine pointer and "Tap here" on a touch device, SHALL add "to start" while the Lab_Engine is paused, and SHALL ask the visitor to wait while a Ghost_Run is in progress.
 
 ### Requirement 11: Fits phone and desktop
 
@@ -204,6 +205,8 @@ Monster Lab is a communication aid prototype demo. It makes no medical, legal or
 5. THE Monster_Lab SHALL give every text and its background a contrast ratio of at least 4.5:1, and every highlight outline and its background a contrast ratio of at least 3:1.
 6. WHERE the visitor's system sets `prefers-reduced-motion: reduce`, THE Monster_Lab SHALL show no animation or transition, and SHALL move the Ghost_Cursor from one target to the next without movement.
 7. THE Monster_Lab SHALL write all visible text in plain English, in short sentences, with no developer words such as "ScanItem", "ScanGroup", "invariant" or "property-based". The Trap_Report field labels from the Shared_Core are the one exception.
+9. THE Monster_Lab SHALL show, under the title, the line "The ghost user tries to say 'I am thirsty'. If it gets stuck, you see why, then the fix."
+10. WHILE the viewport is the Large_Viewport, THE Monster_Lab SHALL show "Release the ghost user" on the first screen without scrolling.
 8. THE Monster_Lab SHALL show the sentence "Monster Lab is a communication aid prototype demo." on the page.
 
 ### Requirement 12: Halloween kept inside the app

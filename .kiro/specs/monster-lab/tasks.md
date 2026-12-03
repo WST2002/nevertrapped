@@ -119,7 +119,7 @@ Test sub-tasks are optional (marked `*`). Each Correctness Property from the des
     - Messages: "Pick a monster first"; "The ghost user is trying the task" (ignore a second release); card selection resets the result card and Press_Counter
     - "Show the fix" swaps in the Fixed_Variant, shows the Fix_Note, clears the card, resets the counter and starts a new run; "Try another monster" returns to no card chosen
     - Move Lab_Engine focus to "Show the fix" when trapped
-    - Space is one press with key repeat ignored and no page scroll; Switch_Area; install the Page_Hook on the Lab_Engine; keep the Lab_Engine scanning during a run
+    - Space is one press with key repeat ignored and no page scroll; Switch_Area; install the Page_Hook on the Lab_Engine; pause the Lab_Engine during a run and resume it on the result
     - 60-second guard that destroys the Task_Engine and shows "The ghost user stopped. Try again." with a "Try again" action
     - Install trees with the try/catch pattern from Talk Board's `installTree`
     - _Requirements: 1.3, 1.4, 1.5, 1.6, 2.1, 2.2, 2.3, 2.4, 2.5, 3.2, 6.1, 6.6, 7.1, 7.2, 7.3, 7.8, 8.1, 8.4, 8.5, 9.5, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 11.1, 11.2, 11.7_

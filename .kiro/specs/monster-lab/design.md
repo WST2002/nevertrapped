@@ -198,7 +198,7 @@ Transitions:
 - select "Show the fix" while `trapped` → Task_Copy swapped to that Monster's `fixed` Variant, Fix_Note shown, Press_Counter = 0, result card cleared, immediately re-enters `running` with a new `runGhost` call.
 - select "Try another monster" while `escaped` → `picking`, chosen = none.
 
-The Lab_Engine (one `ScanEngine` instance for the whole app's controls: 5 Monster_Cards, release, show-the-fix, try-another, try-again, each inside one group with a visible Back item) is rebuilt via `setTree` whenever the visible control set changes, following the same `installTree`-after-layout pattern Talk Board's `App.tsx` uses. It keeps scanning continuously; it is never torn down mid-run (Requirement 10.7), so the visitor's own input is never starved while the Ghost_User runs on its separate Task_Engine.
+The Lab_Engine (one `ScanEngine` instance for the whole app's controls: 5 Monster_Cards, release, show-the-fix, try-another, try-again, each inside one group with a visible Back item) is rebuilt via `setTree` whenever the visible control set changes, following the same `installTree`-after-layout pattern Talk Board's `App.tsx` uses. It is paused while a Ghost_Run is in progress and a press then does nothing (Requirement 10.7); every run ends by itself (finish, trap, or the 60 s stop), and the Lab_Engine resumes on the result. On a result it enters the Next group, and group-level highlights do not scroll the page until the visitor presses, so the result card stays in view.
 
 ### USER_TRAPPED_Card / ESCAPED_Card
 
@@ -350,9 +350,9 @@ For any number of taps or clicks on the Switch_Area, the Lab_Engine registers ex
 
 **Validates: Requirements 10.6**
 
-### Property 20: Lab_Engine never stops scanning during a Ghost_Run
+### Property 20: Lab_Engine waits during a Ghost_Run, and the run always ends by itself
 
-For any point in time while a Ghost_Run is in progress, the Lab_Engine's state is one of its active scanning states, never a state with no current highlight.
+For any sequence of waits and presses while a Ghost_Run is in progress, the Lab_Engine stays paused, the run is not cancelled and the chosen card stays chosen; when the run ends (here by the 60 s stop) the Lab_Engine scans again.
 
 **Validates: Requirements 10.7**
 
