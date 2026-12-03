@@ -1,0 +1,132 @@
+:root {
+  --bg: #ffffff;
+  --text: #000000;
+  --item-bg: #f1f1f1;
+  --item-border: #000000;
+  --outline: #000000;
+  --outline-width: 6px;
+  --switch-bg: #00306e;
+  --switch-text: #ffffff;
+  --caption-bg: #fff3b0;
+  --base-size: 28px;
+  --caption-size: 44px;
+  --item-min-size: 64px;
+  --switch-area-height: 22dvh;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #000000;
+    --text: #ffffff;
+    --item-bg: #1c1c1c;
+    --item-border: #ffffff;
+    --outline: #ffffff;
+    --switch-bg: #ffd54a;
+    --switch-text: #000000;
+    --caption-bg: #3a3000;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  font-size: var(--base-size);
+}
+
+.shell {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) var(--switch-area-height);
+  height: 100dvh;
+  max-width: 100%;
+}
+
+.shell[data-screen='start'] {
+  --switch-area-height: 50dvh;
+}
+
+.content {
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px;
+  min-width: 0;
+}
+
+.scan-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 8px;
+  min-width: 0;
+}
+
+.scan-group-label {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--base-size);
+  font-weight: bold;
+}
+
+.scan-item {
+  min-width: var(--item-min-size);
+  min-height: var(--item-min-size);
+  max-width: 100%;
+  padding: 8px 20px;
+  font: inherit;
+  font-size: var(--base-size);
+  color: var(--text);
+  background: var(--item-bg);
+  border: 3px solid var(--item-border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.sentence-bar {
+  min-height: var(--item-min-size);
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  font-size: var(--base-size);
+  border: 3px solid var(--item-border);
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+
+.caption {
+  min-height: 1em;
+  margin: 0 0 16px;
+  padding: 8px 16px;
+  font-size: var(--caption-size);
+  background: var(--caption-bg);
+  overflow-wrap: anywhere;
+}
+
+.caption:empty {
+  display: none;
+}
+
+.switch-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--switch-area-height);
+  padding: 8px;
+  font-size: var(--base-size);
+  font-weight: bold;
+  text-align: center;
+  color: var(--switch-text);
+  background: var(--switch-bg);
+  border: var(--outline-width) solid var(--outline);
+  user-select: none;
+  touch-action: manipulation;
+}
