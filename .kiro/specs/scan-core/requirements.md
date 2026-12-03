@@ -146,7 +146,8 @@ This document defines the engine's core behavior and seven invariants that must 
 
 #### Acceptance Criteria
 
-1. THE Scan_Engine SHALL render the Highlight with an outline at least 4 px wide and a contrast ratio of at least 3:1 against the item's own background.
+1. THE Scan_Engine SHALL render the Highlight with an outline at least 4 px wide and a contrast ratio of at least 3:1 against the item's own background; for the engine's own Back and Pause markers, against the background of the group they sit in. The outline SHALL follow the rounded corners of the highlighted element.
+6. WHILE a ScanGroup is entered, THE Scan_Engine SHALL show its Pause and Back items as visible markers in one row of their own at the end of the group, so the app's items keep their size. A marker SHALL be at least as tall as the group's first item (at least 48 px) and use its text size. A marker that is not highlighted SHALL take the group's own text colour on a see-through background, with a dashed border of at least 3:1 contrast against the background; the highlighted marker SHALL be clearly different (solid fill).
 2. THE Scan_Engine SHALL document a minimum ScanItem size of 44×44 px as an app-integration requirement and SHALL leave ScanGroup size to the integrating app.
 3. WHERE `prefers-reduced-motion` is set, THE Scan_Engine SHALL move the Highlight without animation.
 4. THE Scan_Engine SHALL move real DOM focus to the highlighted item.
