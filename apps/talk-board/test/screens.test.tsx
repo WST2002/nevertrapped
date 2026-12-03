@@ -296,7 +296,7 @@ describe('Home screen', () => {
       expect(probe.events('resume')).toHaveLength(resumed + 1);
       expect(probe.events('activate')).toHaveLength(0);
       expect(engine.getState()).toBe('ScanningItems');
-      expect(engine.getFocusId()).toBe('needs/__pause');
+      expect(engine.getFocusId()).toBe('needs/i-am-thirsty');
       expect(sentence()).toHaveTextContent(SENTENCE_PLACEHOLDER);
     });
   });

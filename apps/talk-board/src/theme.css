@@ -152,7 +152,9 @@ body,
   font-size: var(--base-size);
 }
 
-.scan-group:focus-within {
+/* The open group. On a Back or Pause step nothing has focus, so the step row marks it too. */
+.scan-group:focus-within,
+.scan-group:has(> [data-scan-steps]) {
   outline: var(--outline-width) solid var(--accent);
   outline-offset: 2px;
   background: color-mix(in srgb, var(--accent) 14%, transparent);

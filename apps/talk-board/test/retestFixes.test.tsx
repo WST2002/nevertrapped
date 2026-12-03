@@ -231,3 +231,11 @@ describe('settings', () => {
     expect(screen.getByRole('button', { name: 'Pause scanning now' })).toBeInTheDocument();
   });
 });
+
+describe('open group', () => {
+  it('keeps the open-group look while the highlight is on a Back or Pause step, where nothing has focus', () => {
+    const r = rules.find((x) => x.selectors.includes('.scan-group:has(> [data-scan-steps])') && x.media.length === 0);
+    expect(r?.selectors).toContain('.scan-group:focus-within');
+    expect(declared(r?.body ?? '', 'outline')).toMatch(/var\(--outline-width\)/);
+  });
+});

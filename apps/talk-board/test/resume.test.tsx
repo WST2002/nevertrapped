@@ -65,12 +65,12 @@ function pauseOnSettings(): ScanEngine {
  * Presses once while Paused and checks that it only resumed.
  * On the Start screen the app itself then moves to Home and resumes the new
  * screen, so only resumes on the paused screen's own highlight are counted.
+ * `resumeTarget` is where scanning goes on; by default where it paused.
  */
-function expectOnlyResume(engine: ScanEngine, act: () => void): void {
+function expectOnlyResume(engine: ScanEngine, act: () => void, resumeTarget: string | null = engine.getFocusId()): void {
   expect(engine.getState()).toBe('Paused');
   const click = vi.spyOn(HTMLElement.prototype, 'click');
-  const pausedOn = engine.getFocusId();
-  const resumedOn = () => probe.events('resume').filter((e) => e.targetId === pausedOn).length;
+  const resumedOn = () => probe.events('resume').filter((e) => e.targetId === resumeTarget).length;
   const resumed = resumedOn();
   const activated = probe.events('activate').length;
   advance(300);
@@ -92,14 +92,15 @@ describe('Resume while Paused', () => {
       expect(document.querySelector('[data-screen="home"]')).not.toBeNull();
     });
 
-    it('on Home after the engine Pause item resumes on that Pause item', () => {
+    it("on Home after the engine Pause item resumes on the group's first item", () => {
       const engine = pauseOnHome();
       expect(engine.getFocusId()).toBe('needs/__pause');
-      expectOnlyResume(engine, act);
+      // Resuming from the Pause step starts again on the group's first item.
+      expectOnlyResume(engine, act, 'needs/i-am-thirsty');
       expect(engine.getState()).toBe('ScanningItems');
-      expect(engine.getFocusId()).toBe('needs/__pause');
+      expect(engine.getFocusId()).toBe('needs/i-am-thirsty');
       const resume = probe.events('resume').at(-1)!;
-      expect(resume.targetId).toBe('needs/__pause');
+      expect(resume.targetId).toBe('needs/i-am-thirsty');
       expect(document.querySelector('[data-screen="home"]')).not.toBeNull();
     });
 
