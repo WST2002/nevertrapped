@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { PointerEvent } from 'react';
+import type { PointerEvent, TouchEvent } from 'react';
 import type { ScanEngine } from '@nevertrapped/scan-core';
 
 export interface SwitchAreaProps {
@@ -12,6 +12,9 @@ export interface SwitchAreaProps {
 
 /** How long the pressed flash stays on. At least 150 ms so it can be seen. */
 export const FLASH_MS = 200;
+
+/** How long after a tap a click from the same finger is still ignored. */
+export const GHOST_CLICK_MS = 800;
 
 export function switchKeyName(key: string): string {
   return key === ' ' ? 'SPACE' : key === 'Enter' ? 'ENTER' : key.toUpperCase();
@@ -28,7 +31,11 @@ export function startLabel(key: string): string {
 
 /**
  * The big tap target. It is not a scan item: no tabIndex, no data-scan-id.
- * It acts on pointerdown and cancels the follow-up click, so one tap is one press.
+ * It acts on pointerdown only, so one tap is one press. A press can change the
+ * screen under the finger, so the touch end is cancelled and, for a short
+ * moment, a real click outside the bar is dropped: the tile that appears where
+ * the finger lifts is never chosen by mistake. The scanner's own clicks are
+ * not real (untrusted) clicks, so they always go through.
  * The pressed flash is a class toggled on the element, so a press never
  * re-renders the screen.
  */
@@ -38,6 +45,7 @@ export function SwitchArea({ variant, onPress, engine = null }: SwitchAreaProps)
   const [paused, setPaused] = useState(() => !start && engine?.getState() === 'Paused');
   const ref = useRef<HTMLDivElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const ghostUntil = useRef(0);
 
   const flash = () => {
     const el = ref.current;
@@ -68,10 +76,27 @@ export function SwitchArea({ variant, onPress, engine = null }: SwitchAreaProps)
     };
   }, [key]);
 
+  useEffect(() => {
+    const dropGhostClick = (e: MouseEvent) => {
+      if (!e.isTrusted || Date.now() > ghostUntil.current) return;
+      if (ref.current && e.target instanceof Node && ref.current.contains(e.target)) return;
+      ghostUntil.current = 0;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener('click', dropGhostClick, true);
+    return () => window.removeEventListener('click', dropGhostClick, true);
+  }, []);
+
   const handle = (e: PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     flash();
     onPress();
+    ghostUntil.current = Date.now() + GHOST_CLICK_MS;
+  };
+
+  const endTouch = (e: TouchEvent<HTMLDivElement>) => {
+    if (e.cancelable) e.preventDefault();
   };
 
   return (
@@ -81,6 +106,7 @@ export function SwitchArea({ variant, onPress, engine = null }: SwitchAreaProps)
       data-testid="switch-area"
       data-variant={variant}
       onPointerDown={handle}
+      onTouchEnd={endTouch}
     >
       {start ? startLabel(key) : barLabel(key, paused)}
     </div>
