@@ -90,7 +90,7 @@ export function SettingsScreen({ engine, goHome, onSwitchKeyChange, onPauseScann
   const keyItems: ScanItemView[] = [
     { id: 'key-space', label: mark(' ', 'Use the Space key'), onSelect: () => setKey(' ') },
     { id: 'key-enter', label: mark('Enter', 'Use the Enter key'), onSelect: () => setKey('Enter') },
-    { id: 'pause-scanning', label: 'Pause scanning', onSelect: () => onPauseScanning?.() },
+    { id: 'pause-scanning', label: 'Pause scanning now', onSelect: () => onPauseScanning?.() },
   ];
   const saveItems: ScanItemView[] = [{ id: 'save', label: 'Save', onSelect: onSave }];
 
