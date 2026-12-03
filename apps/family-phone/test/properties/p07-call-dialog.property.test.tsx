@@ -33,12 +33,12 @@ function openDialog(contactName: string, callLink: string): { text: string; labe
     act(() => screen.getByText('Video call family').click());
     const dialog = screen.getByRole('dialog');
     const text = dialog.querySelector('.dialog-text')?.textContent ?? '';
-    // Back is an engine-owned item with no element, so read the dialog's scan tree.
+    // The labels the user sees: the dialog's own buttons, in scan order.
     const tree = engine.getTree();
     const labels = (tree?.groups ?? [])
       .flatMap((g) => g.items)
-      .filter((i) => i.kind !== 'pause')
-      .map((i) => (i.kind === 'back' ? 'Back' : (i.element?.textContent ?? '').trim()));
+      .filter((i) => i.element !== null)
+      .map((i) => (i.element?.textContent ?? '').trim());
     return { text, labels };
   } finally {
     cleanup();
@@ -50,20 +50,17 @@ function openDialog(contactName: string, callLink: string): { text: string; labe
 describe('Property 7: Call_Dialog renders the correct branch for any stored link', () => {
   // Feature: family-phone, Property 7: Call_Dialog renders the correct branch for any stored link
   // Validates: Requirements 4.2, 4.4
-  it('shows the call question with Call now and Back for a link, else the fallback with only Back', () => {
+  it('shows the call question with Call now and Back for a link, else the fallback with only Go back', () => {
     fc.assert(
       fc.property(fc.string({ maxLength: 30 }), fc.string({ maxLength: 40 }), (contactName, callLink) => {
         const { text, labels } = openDialog(contactName, callLink);
         if (callLink !== '') {
           expect(text).toBe(`Call ${contactName} now?`);
-          expect(labels).toContain('Call now');
-          expect(labels).toContain('Back');
+          expect(labels).toEqual(['Call now', 'Back']);
         } else {
           expect(text).toBe(NO_CALL_LINK_TEXT);
-          expect(labels).not.toContain('Call now');
-          expect(labels).toContain('Back');
+          expect(labels).toEqual(['Go back']);
         }
-        expect(labels.filter((l) => l === 'Back')).toHaveLength(1);
       }),
       { numRuns: 100 },
     );
@@ -72,6 +69,6 @@ describe('Property 7: Call_Dialog renders the correct branch for any stored link
   it('covers the empty link explicitly', () => {
     const { text, labels } = openDialog('Asha', '');
     expect(text).toBe(NO_CALL_LINK_TEXT);
-    expect(labels.filter((l) => l !== 'Back')).toEqual([]);
+    expect(labels).toEqual(['Go back']);
   });
 });

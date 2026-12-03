@@ -226,7 +226,7 @@ describe('Emergency_Screen', () => {
     expect(screen.getByText('Asha')).toBeTruthy();
     const link = screen.getByRole('link');
     expect(link.getAttribute('href')).toBe('tel:+15550102030');
-    expect(link.textContent).toBe('+1 (555) 010-2030');
+    expect(link.textContent).toBe('Call Asha: +1 (555) 010-2030');
     expect(ids()).toContain('main/phone');
     expect(ids()).toContain('main/home');
     expect(events()).toContain('Asha +1 (555) 010-2030');

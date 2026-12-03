@@ -14,13 +14,18 @@ export function switchKeyName(key: string): string {
   return key === ' ' ? 'SPACE' : key === 'Enter' ? 'ENTER' : key.toUpperCase();
 }
 
-export function barLabel(key: string, paused: boolean): string {
+/** A touch screen has no key to name, so the bar only says "Tap here". */
+export function barLabel(key: string, paused: boolean, touch = false): string {
   if (paused) return 'Scanning is paused. Press to start again.';
-  return `Tap here or press ${switchKeyName(key)}`;
+  return touch ? 'Tap here' : `Tap here or press ${switchKeyName(key)}`;
 }
 
-export function startLabel(key: string): string {
-  return `Press ${switchKeyName(key)} or tap here to start`;
+export function startLabel(key: string, touch = false): string {
+  return touch ? 'Tap here to start' : `Press ${switchKeyName(key)} or tap here to start`;
+}
+
+function isTouchScreen(): boolean {
+  return window.matchMedia?.('(pointer: coarse)').matches ?? false;
 }
 
 /**
@@ -33,6 +38,7 @@ export function SwitchArea({ engine, start = false }: SwitchAreaProps) {
   const key = engine.getConfig().switchKey;
   const [paused, setPaused] = useState(() => engine.getState() === 'Paused');
   const [pressed, setPressed] = useState(false);
+  const [touch] = useState(isTouchScreen);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const flash = () => {
@@ -58,7 +64,7 @@ export function SwitchArea({ engine, start = false }: SwitchAreaProps) {
     };
   }, [engine, key]);
 
-  const text = start ? startLabel(key) : barLabel(key, paused);
+  const text = start ? startLabel(key, touch) : barLabel(key, paused, touch);
   const classes = ['switch-area'];
   if (start) classes.push('switch-area-start');
   if (pressed) classes.push('is-pressed');
