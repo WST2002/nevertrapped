@@ -249,6 +249,62 @@ describe('visible Back and Pause steps', () => {
   });
 });
 
+describe('overlay follows its target', () => {
+  let top = 100;
+  function movable(el: HTMLElement): void {
+    el.getBoundingClientRect = () =>
+      ({ top, left: 20, width: 100, height: 50, right: 120, bottom: top + 50, x: 20, y: top, toJSON: () => ({}) }) as DOMRect;
+  }
+  const nextFrame = () => new Promise<void>((r) => window.requestAnimationFrame(() => r()));
+
+  beforeEach(() => {
+    top = 100;
+  });
+
+  it('moves at once, with no lagging animation, when any scroll container scrolls', () => {
+    mgr = new A11yManager();
+    const scroller = document.createElement('div');
+    document.body.appendChild(scroller);
+    const b1 = document.getElementById('b1')!;
+    scroller.appendChild(b1);
+    movable(b1);
+    mgr.highlight({ element: b1, groupElement: null });
+    const overlay = mgr.getOverlayElement()!;
+    expect(overlay.style.top).toBe('100px');
+    top = 40;
+    scroller.dispatchEvent(new Event('scroll')); // scroll does not bubble; caught in capture
+    expect(overlay.style.top).toBe('40px');
+    expect(overlay.style.transition).toBe('none');
+    scroller.remove();
+  });
+
+  it('keeps up with a layout shift that fires no scroll or resize event', async () => {
+    mgr = new A11yManager();
+    const b1 = document.getElementById('b1')!;
+    movable(b1);
+    mgr.highlight({ element: b1, groupElement: null });
+    const overlay = mgr.getOverlayElement()!;
+    top = 260; // e.g. a caption appeared above, or a smooth scroll is under way
+    await nextFrame();
+    await nextFrame();
+    expect(overlay.style.top).toBe('260px');
+    expect(overlay.style.transition).toBe('none');
+  });
+
+  it('stops watching once destroyed', async () => {
+    mgr = new A11yManager();
+    const b1 = document.getElementById('b1')!;
+    movable(b1);
+    mgr.highlight({ element: b1, groupElement: null });
+    const overlay = mgr.getOverlayElement()!;
+    mgr.destroy();
+    top = 300;
+    await nextFrame();
+    await nextFrame();
+    expect(overlay.style.top).toBe('100px');
+  });
+});
+
 describe('reduced motion (Req 10.4)', () => {
   it('has no transition when reduce is set', () => {
     mockReducedMotion(true);

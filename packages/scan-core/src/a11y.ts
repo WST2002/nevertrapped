@@ -136,6 +136,9 @@ export class A11yManager {
   private markerHost: HTMLElement | null = null;
   /** Holder on the page for a group that has no element of its own. */
   private floatingHost: HTMLElement | null = null;
+  /** Box the overlay was last put on, and the pending frame that re-checks it. */
+  private placed: { top: number; left: number; width: number; height: number } | null = null;
+  private frame: number | null = null;
   private destroyed = false;
 
   constructor(opts: A11yOptions = {}) {
@@ -208,7 +211,7 @@ export class A11yManager {
       if (typeof marker.scrollIntoView === 'function') marker.scrollIntoView({ block: 'nearest' });
       this.say(`${STEP_TEXT[target.step]}.`);
     }
-    this.reposition();
+    this.place(true);
   }
 
   /** Hides the Highlight (for example when nothing is eligible). */
@@ -301,24 +304,62 @@ export class A11yManager {
     return this.current;
   }
 
+  /** Scroll (any container, caught in capture) and resize: follow at once, no animation. */
   private readonly reposition = (): void => {
+    this.place(false);
+  };
+
+  /**
+   * Puts the overlay on the current target. Only a move to a new target is
+   * animated; following the same target (scroll, layout shift) is instant so
+   * the box never trails behind it.
+   */
+  private place(animate: boolean): void {
     const overlay = this.overlay;
     if (!overlay) return;
     const el = this.current;
     if (!el || !el.isConnected) {
       overlay.style.display = 'none';
+      this.placed = null;
       return;
     }
     const rect = el.getBoundingClientRect();
     const s = overlay.style;
+    s.transition =
+      animate && !this.prefersReducedMotion() ? 'top 120ms, left 120ms, width 120ms, height 120ms' : 'none';
     s.display = 'block';
     s.top = `${rect.top}px`;
     s.left = `${rect.left}px`;
     s.width = `${rect.width}px`;
     s.height = `${rect.height}px`;
     s.outlineColor = pickOutlineColor(effectiveBackground(el, this.win));
-    s.transition = this.prefersReducedMotion() ? 'none' : 'top 120ms, left 120ms, width 120ms, height 120ms';
-  };
+    this.placed = { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
+    this.watch();
+  }
+
+  /**
+   * Checks the target's box once per frame while something is highlighted.
+   * This catches moves that fire no scroll or resize event: a smooth scroll
+   * between events, a caption or bar appearing above, a font loading.
+   */
+  private watch(): void {
+    if (this.frame !== null || this.destroyed || typeof this.win.requestAnimationFrame !== 'function') return;
+    this.frame = this.win.requestAnimationFrame(() => {
+      this.frame = null;
+      if (this.destroyed || !this.current) return;
+      const was = this.placed;
+      if (!this.current.isConnected) {
+        this.place(false);
+        return;
+      }
+      const r = this.current.getBoundingClientRect();
+      if (!was || r.top !== was.top || r.left !== was.left || r.width !== was.width || r.height !== was.height) {
+        this.place(false);
+      } else {
+        this.watch();
+      }
+    });
+  }
 
   /** Announces that a group was entered. */
   announceEnter(groupElement?: HTMLElement | null): void {
@@ -343,6 +384,10 @@ export class A11yManager {
     this.destroyed = true;
     this.win.removeEventListener('resize', this.reposition);
     this.win.removeEventListener('scroll', this.reposition, true);
+    if (this.frame !== null && typeof this.win.cancelAnimationFrame === 'function') {
+      this.win.cancelAnimationFrame(this.frame);
+    }
+    this.frame = null;
     this.removeMarkers();
     this.focused = null;
     this.overlay?.remove();
