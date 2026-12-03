@@ -8,30 +8,30 @@ Some people can press only one thing: a big button, a head switch, a single key.
 
 One badly placed popup is enough to strand them. They cannot reach "X". There is no way forward and no way back, so they wait until someone comes to help.
 
-More and more interfaces are now written by coding agents. The agent checks that the code compiles and the tests pass. Nobody checks whether a person with one switch can still finish the task.
+More and more interfaces are now written by coding agents. The agent checks that the code compiles and the tests pass. Passing tests do not show that a person with one switch can still finish the task.
 
 ## The solution
 
-NeverTrapped is a skeleton for building one-switch web apps, plus a guard that runs inside Kiro so an agent cannot ship a trap.
+NeverTrapped is a skeleton for building one-switch web apps, plus a guard that runs inside Kiro. The one-switch rules become a check that runs on every commit, not a checklist read at the end.
 
 - **scan-core**: a one-switch scanning engine in plain TypeScript. The highlight moves group by group, then item by item. Every group gets a Back item. Every screen that is not the home screen must have a Home item in its first group, or the engine refuses to load it. Dialogs take the scan focus and give it back when they close. Space never scrolls the page, key repeat is ignored, and hidden or disabled controls are never highlighted.
 - **Switch-only journeys**: a ghost user that opens the built app in a real headless browser and does real tasks, such as "Say I am thirsty", using nothing but the switch key. It waits for the highlight like a person does, then presses. Each journey has a press budget.
-- **The trap autopsy**: when the ghost user gets stuck, it reports the screen, the control it could not reach, the reason, the presses it used against the budget, a repair hint, and the files changed since the last passing run. Every fact comes from the run and from git.
-- **Kiro can't ship a trap**: Kiro hooks run the journeys when the agent finishes its turn and before every `git commit`. A change that traps a one-switch user is blocked, and the autopsy goes back to Kiro with one instruction: fix the app, and do not weaken, skip or delete any journey or test.
+- **The trap autopsy**: when the ghost user gets stuck, it reports the screen, the control it could not reach, the reason, the presses it used against the budget, a repair hint, and the files changed since the last passing run. Nothing is guessed: the failure comes from the run, the changed files come from git, and the hint is a fixed one for each kind of failure.
+- **The guard in Kiro**: Kiro hooks run the journeys when the agent finishes its turn and before every `git commit`. A change that breaks any switch-only journey is blocked, and the autopsy goes back to Kiro with one instruction: fix the app, and do not weaken, skip or delete any journey or test.
 
 Built on the same skeleton:
 
 | App | For | Try it |
 |---|---|---|
-| Talk Board | People who cannot speak: build a sentence from phrase groups and speak it aloud with one key | LIVE_LINK |
-| Family Phone | Older people and people with a tremor: video-call family, play calm music, show the emergency contact | LIVE_LINK |
+| Talk Board | People who cannot speak: build a sentence by scanning phrase groups, then speak it aloud with one switch | https://nevertrapped-talk-board.vercel.app |
+| Family Phone | People who find small buttons hard to use: video-call family, play calm music, show the emergency contact | https://nevertrapped-family-phone.vercel.app |
 | Monster Lab | Developers: release a monster into the app, watch the ghost user get trapped, read the autopsy, load the fix | LIVE_LINK |
 
 These apps are prototypes of communication aids. They are not medical devices.
 
 ## Try it in 30 seconds
 
-1. Open Talk Board.
+1. Open [Talk Board](https://nevertrapped-talk-board.vercel.app).
 2. Press **Space** (or tap the big area at the bottom of the screen) to start.
 3. When the highlight reaches **Needs**, press. When it reaches **I am thirsty**, press.
 4. When the highlight reaches **Actions**, press. When it reaches **Speak**, press. The board says "I am thirsty".
