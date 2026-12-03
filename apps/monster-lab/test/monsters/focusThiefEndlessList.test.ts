@@ -80,7 +80,7 @@ describe('Endless_List', () => {
     const items = pages.map((p) => p.filter((l) => l !== 'More'));
     expect(items.flat()).toHaveLength(40);
     expect(new Set(items.flat()).size).toBe(40);
-    expect(pages.slice(0, -1).every((p) => p[p.length - 1] === 'More')).toBe(true);
+    expect(pages.slice(0, -1).every((p) => p[0] === 'More' && p.filter((l) => l === 'More').length === 1)).toBe(true);
     expect(pages[pages.length - 1]).not.toContain('More');
     expect(items[items.length - 1]).toContain('I am thirsty');
     expect(items.slice(0, -1).flat()).not.toContain('I am thirsty');

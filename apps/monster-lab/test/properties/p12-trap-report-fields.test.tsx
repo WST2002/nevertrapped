@@ -1,14 +1,8 @@
 import { cleanup, render } from '@testing-library/react';
 import fc from 'fast-check';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  AUTOPSY_LABELS,
-  REPAIR_HINTS,
-  buildAutopsy,
-  renderAutopsyText,
-  type AutopsyObservations,
-} from '@nevertrapped/journeys/shared-core';
-import { TrapReportCard, describeStep } from '../../src/components/TrapReportCard';
+import { AUTOPSY_LABELS, buildAutopsy, showValue, type AutopsyObservations } from '@nevertrapped/journeys/shared-core';
+import { PLAIN_HINTS, TrapReportCard, describeStep } from '../../src/components/TrapReportCard';
 
 afterEach(() => cleanup());
 
@@ -40,57 +34,52 @@ const observations = fc.record({
   note: opt(text),
 });
 
-describe('Feature: monster-lab, Property 12: Trap_Report shows exactly its observed fields, with Shared_Core wording', () => {
+describe('Feature: monster-lab, Property 12: Trap_Report shows exactly its observed facts, in plain English, Reason first', () => {
   /** Validates: Requirements 6.2, 6.3, 6.4 */
-  it('rows equal the autopsy text lines, absent fields have no row, wording is from Shared_Core', () => {
+  it('rows follow the observed facts, absent facts have no row, Reason text is from Shared_Core', () => {
     fc.assert(
       fc.property(observations, (o) => {
         cleanup();
-        const obs = {
-          ...o,
-          step: { select: 'Go' },
-        } as unknown as AutopsyObservations;
+        const obs = { ...o, step: { select: 'Go' } } as unknown as AutopsyObservations;
         const autopsy = buildAutopsy(obs);
         const { container } = render(<TrapReportCard autopsy={autopsy} />);
 
-        const rows = Array.from(container.querySelectorAll('.report__row'));
-        const shown = rows.map((r) => ({
-          label: r.querySelector('dt')!.textContent!,
-          value: r.querySelector('dd')!.textContent!,
-        }));
-        const lines = renderAutopsyText(autopsy).split('\n').slice(1).map((l) => l.trim());
-        const expected = [
-          { label: AUTOPSY_LABELS.journeyName, value: autopsy.journeyName },
-          ...lines.map((l) => {
-            const i = l.indexOf(': ');
-            const label = l.slice(0, i);
-            // The card shows the step as a plain sentence instead of raw data.
-            return { label, value: label === AUTOPSY_LABELS.step ? describeStep(autopsy.step) : l.slice(i + 2) };
-          }),
+        const keysIn = (sel: string) =>
+          Array.from(container.querySelectorAll(`${sel} > .report__row`)).map((r) => r.getAttribute('data-field'));
+        const sf = o.selectFailure;
+        const main = [
+          ...(sf ? ['failureReason'] : []),
+          'step',
+          ...(sf ? ['repairHint', 'pressesUsed', 'target'] : []),
+          ...(o.note !== undefined ? ['note'] : []),
         ];
-        // Journey value is shown via showValue in both places; compare text-for-text.
-        expected[0]!.value = shown[0]!.value;
-        expect(shown).toEqual(expected);
+        const details = [
+          ...(o.screenId !== undefined ? ['screenId'] : []),
+          ...(o.lastHighlightedGroupId !== undefined ? ['lastHighlightedGroupId'] : []),
+          ...(o.lastHighlightedItemId !== undefined ? ['lastHighlightedItemId'] : []),
+          'journeyName',
+        ];
+        expect(keysIn('.report:not(.report--details)')).toEqual(main);
+        expect(keysIn('.report--details')).toEqual(details);
 
-        const present = (k: string) => container.querySelector(`[data-field="${k}"]`) !== null;
-        const label = (k: keyof typeof AUTOPSY_LABELS) =>
-          container.querySelector(`[data-field="${k}"] dt`)?.textContent;
-        for (const k of ['screenId', 'lastHighlightedGroupId', 'lastHighlightedItemId', 'note'] as const) {
-          expect(present(k)).toBe(o[k] !== undefined);
-          if (o[k] !== undefined) expect(label(k)).toBe(AUTOPSY_LABELS[k]);
+        const value = (k: string) => container.querySelector(`[data-field="${k}"] dd`)?.textContent;
+        const label = (k: string) => container.querySelector(`[data-field="${k}"] dt`)?.textContent;
+        expect(value('step')).toBe(describeStep(autopsy.step));
+        expect(value('journeyName')).toBe(showValue(o.journeyName));
+        for (const k of ['screenId', 'lastHighlightedGroupId', 'lastHighlightedItemId', 'note', 'journeyName'] as const) {
+          if (container.querySelector(`[data-field="${k}"]`)) expect(label(k)).toBe(AUTOPSY_LABELS[k]);
         }
-        for (const k of ['target', 'failureReason', 'pressesUsed', 'pressBudget', 'repairHint'] as const) {
-          expect(present(k)).toBe(o.selectFailure !== undefined);
-          if (o.selectFailure) expect(label(k)).toBe(AUTOPSY_LABELS[k]);
+        if (o.lastHighlightedItemId !== undefined) expect(value('lastHighlightedItemId')).toBe(showValue(o.lastHighlightedItemId));
+        if (o.note !== undefined) expect(value('note')).toBe(showValue(o.note));
+        if (sf) {
+          expect(label('failureReason')).toBe(AUTOPSY_LABELS.failureReason);
+          expect(value('failureReason')).toBe(sf.reason);
+          expect(value('repairHint')).toBe(PLAIN_HINTS[sf.reason](showValue(sf.target)));
+          expect(value('pressesUsed')).toBe(`${sf.pressesUsed} of ${sf.pressBudget}`);
+          expect(value('target')).toBe(showValue(sf.target));
         }
-        for (const k of ['expectedKind', 'expectedValue', 'changedFiles', 'changedFilesNote'] as const) {
-          expect(present(k)).toBe(false);
-        }
-
-        if (o.selectFailure) {
-          const reason = o.selectFailure.reason;
-          expect(container.querySelector('[data-field="failureReason"] dd')!.textContent).toBe(reason);
-          expect(container.querySelector('[data-field="repairHint"] dd')!.textContent).toBe(REPAIR_HINTS[reason]);
+        for (const k of ['app', 'stepIndex', 'pressBudget', 'expectedKind', 'expectedValue', 'changedFiles', 'changedFilesNote']) {
+          expect(container.querySelector(`[data-field="${k}"]`)).toBeNull();
         }
       }),
       { numRuns: 100 },

@@ -58,8 +58,7 @@ describe('Feature: monster-lab, Property 13: Displayed press numbers always matc
           if (isTrapped) {
             await waitFor(() => expect(screen.getByTestId('trap-report-card')).toBeTruthy());
             const card = screen.getByTestId('trap-report-card');
-            expect(card.querySelector('[data-field="pressesUsed"] dd')!.textContent).toBe(String(n));
-            expect(card.querySelector('[data-field="pressBudget"] dd')!.textContent).toBe('12');
+            expect(card.querySelector('[data-field="pressesUsed"] dd')!.textContent).toBe(`${n} of 12`);
           } else {
             await waitFor(() => expect(screen.getByTestId('escaped-card')).toBeTruthy());
             expect(screen.getByTestId('escaped-card').textContent).toContain(`Presses used: ${n} of 12`);

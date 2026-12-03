@@ -149,16 +149,31 @@ function readPageState(): PageState {
   return { visibleText: [text], visibleTestIds: ids, lastSpoken: null };
 }
 
+/** Time of the last highlight move (highlight, resume, enter or back), or null. */
+function lastMoveAt(engine: ScanEngine): number | null {
+  const events = engine.getEvents();
+  for (let k = events.length - 1; k >= 0; k--) {
+    const t = events[k].type;
+    if (t === 'highlight' || t === 'resume' || t === 'enter' || t === 'back') return events[k].t;
+  }
+  return null;
+}
+
 /**
  * `onPress`, when given, is called after each press with the presses used so
  * far, so a view can show live progress. It does not change the run.
+ * `dwellMs`: before a press, the ghost waits until the highlight has stayed
+ * this long, like a person who sees the highlight and then presses. Keep it
+ * below the scan speed so the highlight is still on the same control.
  */
 export function createGhostDriver(
   engine: ScanEngine,
   counter: PressCounter,
   onPress?: (used: number) => void,
+  dwellMs = 0,
 ): SelectDriver {
   let lastPressAt = -Infinity;
+  const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
   return {
     counter,
     read: async () => readView(engine),
@@ -167,6 +182,9 @@ export function createGhostDriver(
     pageState: async () => readPageState(),
     press: async () => {
       if (wouldExceed(counter)) throw new PressBudgetExceededError(counter.used, counter.budget);
+      const moved = lastMoveAt(engine);
+      const age = moved === null ? Infinity : performance.now() - moved;
+      if (age < dwellMs) await wait(dwellMs - age);
       counter.used += 1;
       engine.press();
       lastPressAt = performance.now();
@@ -174,6 +192,6 @@ export function createGhostDriver(
     },
     msSinceLastPress: () => performance.now() - lastPressAt,
     now: () => performance.now(),
-    wait: (ms) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
+    wait,
   };
 }

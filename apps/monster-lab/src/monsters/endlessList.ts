@@ -29,7 +29,7 @@ function chunk<T>(list: readonly T[], size: number): T[][] {
 
 /**
  * Broken: "Needs" holds 40 items in total, shown 5 per page, with a "More"
- * scan item on every page but the last. "I am thirsty" is the last item, on
+ * scan item first on every page but the last. "I am thirsty" is the last item, on
  * the last (8th) page. Each "More" swaps the DOM page, re-installs the tree
  * with `engine.setTree` and resumes scanning, so it costs the same two real
  * presses (group, then item) as any other selection: 7 Mores = 14 presses.
@@ -70,7 +70,8 @@ function buildEndlessList(kind: VariantKind): VariantBuild {
 
   const buildPage = (index: number): HTMLElement => {
     const last = index === pages.length - 1;
-    const dom = createTaskCopyDom({ needs: last ? pages[index] : [...pages[index], MORE_TEXT] });
+    // "More" comes first on the page, so a run stays short enough to watch at Ghost_Speed.
+    const dom = createTaskCopyDom({ needs: last ? pages[index] : [MORE_TEXT, ...pages[index]] });
     const more = Array.from(dom.querySelectorAll('button')).find((b) => b.textContent === MORE_TEXT);
     more?.addEventListener('click', showNextPage);
     return dom;

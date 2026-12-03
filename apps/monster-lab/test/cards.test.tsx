@@ -1,33 +1,41 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
-import { buildAutopsy, renderAutopsyText } from '@nevertrapped/journeys/shared-core';
-import { TrapReportCard, describeStep } from '../src/components/TrapReportCard';
+import { buildAutopsy } from '@nevertrapped/journeys/shared-core';
+import { TrapReportCard } from '../src/components/TrapReportCard';
 import { EscapedCard } from '../src/components/EscapedCard';
 
 describe('result cards', () => {
-  it('TrapReportCard shows the same rows and wording as renderAutopsyText, with the step as a sentence', () => {
+  it('TrapReportCard leads with Reason, Step and Hint, then presses and target, with where it happened under Details', () => {
     const autopsy = buildAutopsy({
       journeyName: 'Say I am thirsty',
       app: 'monster-lab',
       stepIndex: 1,
       step: { select: 'Speak' },
-      screenId: 'home',
+      screenId: 'task-copy',
       lastHighlightedGroupId: 'actions',
       selectFailure: { target: 'Speak', reason: 'hidden or disabled', pressesUsed: 2, pressBudget: 12 },
     });
     const { container } = render(<TrapReportCard autopsy={autopsy} />);
     expect(container.querySelector('h2')!.textContent).toContain('USER TRAPPED');
-    const shown = Array.from(container.querySelectorAll('.report__row')).map(
-      (r) => `${r.querySelector('dt')!.textContent}: ${r.querySelector('dd')!.textContent}`,
-    );
-    const expected = renderAutopsyText(autopsy)
-      .split('\n')
-      .slice(1)
-      .map((l) => l.trim())
-      .map((l) => (l.startsWith('Step: ') ? `Step: ${describeStep(autopsy.step)}` : l));
-    const journey = `Journey: ${autopsy.journeyName}`;
-    expect([journey, ...expected]).toEqual(shown);
+    const rows = (sel: string) =>
+      Array.from(container.querySelectorAll(`${sel} > .report__row`)).map(
+        (r) => `${r.querySelector('dt')!.textContent}: ${r.querySelector('dd')!.textContent}`,
+      );
+    expect(rows('.report:not(.report--details)')).toEqual([
+      'Reason: hidden or disabled',
+      'Step: Choose "Speak"',
+      'Hint: Show the Speak button. While it is hidden, the highlight skips it.',
+      'Presses: 2 of 12',
+      'Target: Speak',
+    ]);
+    expect(container.querySelector('.report__details-label')!.textContent).toBe('Details');
+    expect(rows('.report--details')).toEqual([
+      'Screen: Phrase screen',
+      'Last highlighted group: Action buttons',
+      'Journey: Say I am thirsty',
+    ]);
     expect(container.querySelector('[data-field="lastHighlightedItemId"]')).toBeNull();
+    expect(container.textContent).not.toContain('monster-lab');
   });
 
   it('EscapedCard shows heading, symbol and presses', () => {

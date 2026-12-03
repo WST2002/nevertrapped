@@ -31,20 +31,20 @@ Monster Lab is a communication aid prototype demo. It makes no medical, legal or
 - **Surprise_Popup**: The Monster whose Broken_Variant opens a dialog without a Back item after the first phrase is selected. Its expected Failure_Reason is "focus lost / no route back".
 - **Hidden_Button**: The Monster whose Broken_Variant sets the "Speak" item to `display: none`. Its expected Failure_Reason is "hidden or disabled".
 - **Focus_Thief**: The Monster whose Broken_Variant puts the "Speak" item outside every Scan_Group. Its expected Failure_Reason is "not in any scan group".
-- **Endless_List**: The Monster whose Broken_Variant holds 40 items in the "Needs" list, shown a few per page with a "More" item, so "I am thirsty" cannot be reached within the Press_Budget. Its expected Failure_Reason is "press budget exceeded".
+- **Endless_List**: The Monster whose Broken_Variant holds 40 items in the "Needs" list, shown a few per page with a "More" item first on each page, so "I am thirsty" cannot be reached within the Press_Budget. Its expected Failure_Reason is "press budget exceeded".
 - **Monster_Card**: A selectable card in Monster_Lab that shows a Monster name and a one-line plain-English description. There are five cards: the four Monsters and No_Monster.
 - **Ghost_User**: The simulated one-switch user inside Monster_Lab. It sends presses to the Task_Engine.
 - **Ghost_Cursor**: The visible marker that shows which group or item the Ghost_User is about to press, or has just pressed.
 - **Press_Counter**: The visible text "Presses: N of B", where N is the presses sent so far and B is the Press_Budget.
 - **Press_Budget**: The most presses the Ghost_User may use for the Task_Goal. It is 12, the same as the Talk_Board journey "Say I am thirsty".
-- **Ghost_Speed**: The fixed scan speed of the Task_Engine during a run. It is 600 ms per highlight, the fastest speed `@nevertrapped/scan-core` allows.
+- **Ghost_Speed**: The fixed scan speed of the Task_Engine during a run. It is 1000 ms per highlight, slow enough for a visitor to follow. Before each press the Ghost_User lets the highlight stay 0.7 seconds on the control, like a person reacting, and it stays on its last moment for 1.5 seconds before the run ends.
 - **Ghost_Run**: One run of the Ghost_User against one Variant, from the first press until the Ghost_User finishes or gets stuck.
 - **Select_Logic**: The pure, browser-safe decision code that, from a tree snapshot and a target name, decides whether to wait, press, or stop. It is the same logic as the select step of the journey runner: wait for the target's group highlight, press, wait for the target item highlight, press.
 - **Failure_Reason**: One of the four values "not in any scan group", "hidden or disabled", "focus lost / no route back", "press budget exceeded", as defined in `packages/journeys`.
 - **Failure_Decision**: The pure function `decideFailureReason` and its precedence table, which gives exactly one Failure_Reason from the facts.
 - **Shared_Core**: The browser-safe module in `@nevertrapped/journeys` that holds the Select_Logic, the Failure_Decision, the repair hints and the Trap_Report text labels. It has no import of Node, Playwright or Vite.
 - **Journey_Runner**: The CLI runner in `packages/journeys`, started with `npm run journeys`.
-- **Trap_Report**: The set of facts shown on the USER_TRAPPED_Card, built from real Ghost_Run evidence only: journey, step, screen, last highlighted group, last highlighted item, target, reason, presses used against Press_Budget, and repair hint. It has the same fields and wording as the CLI output.
+- **Trap_Report**: The set of facts shown on the USER_TRAPPED_Card, built from real Ghost_Run evidence only: reason, step, a plain-English hint, presses used against Press_Budget, target, and, under a small "Details" line, screen, last highlighted group, last highlighted item and journey. It holds the same facts as the CLI output, with plain names for screens, groups and items instead of ids.
 - **USER_TRAPPED_Card**: The large card headed "USER TRAPPED" that shows the Trap_Report.
 - **ESCAPED_Card**: The large card headed "ESCAPED" that shows the presses used and the Press_Budget.
 - **Fix_Note**: The one-line plain-English explanation of the code change that turns a Broken_Variant into its Fixed_Variant.
@@ -129,12 +129,13 @@ Monster Lab is a communication aid prototype demo. It makes no medical, legal or
 #### Acceptance Criteria
 
 1. WHEN a Ghost_Run ends with a Failure_Reason, THE Monster_Lab SHALL show the USER_TRAPPED_Card with the heading "USER TRAPPED".
-2. THE USER_TRAPPED_Card SHALL show the Trap_Report with these labelled fields: Journey, Step, Screen, Last highlighted group, Last highlighted item, Target, Reason, Presses used, Press budget and Hint.
-3. THE USER_TRAPPED_Card SHALL take its field labels, the Failure_Reason text and the repair hint text from the Shared_Core, so that the wording is the same as the CLI output.
+2. THE USER_TRAPPED_Card SHALL show the Trap_Report rows in this order: Reason, Step, Hint, Presses (as "N of 12"), Target, and, when the Ghost_User got stuck on a control on the way to the Target, Stuck on; then, under a small "Details" line, Screen, Last highlighted group, Last highlighted item and Journey. It SHALL show screens, groups and items by plain names (for example "Phrase screen", "Phrase list", "Popup", and the button text of an item), not by ids.
+3. THE USER_TRAPPED_Card SHALL take its field labels and the Failure_Reason text from the Shared_Core, and SHALL show a plain-English Hint per Failure_Reason with no developer or API names, for example "Add a Back button to the popup that returns to the phrase list."
 4. THE Monster_Lab SHALL fill each Trap_Report field only from facts observed during the Ghost_Run, and SHALL omit a field that was not observed.
 5. THE USER_TRAPPED_Card SHALL show the Press_Budget as the number 12 and the presses used as the number of presses the Ghost_User sent.
-6. WHEN the USER_TRAPPED_Card appears, THE Monster_Lab SHALL move the Lab_Engine focus to the "Show the fix" item.
+6. WHEN the USER_TRAPPED_Card appears, THE Monster_Lab SHALL move the Lab_Engine focus to the "Show the fix" item, and SHALL keep the card heading and the next action on screen until the visitor presses the switch.
 7. THE USER_TRAPPED_Card SHALL convey the trapped state with the heading text and a symbol, not with colour alone.
+8. WHILE the viewport is the Small_Viewport, THE Monster_Lab SHALL show the Reason row together with the next action, without scrolling, as soon as the USER_TRAPPED_Card appears.
 
 ### Requirement 7: Show the fix
 
@@ -161,7 +162,7 @@ Monster Lab is a communication aid prototype demo. It makes no medical, legal or
 1. WHEN a Ghost_Run finishes the Task_Goal, THE Monster_Lab SHALL show the ESCAPED_Card with the heading "ESCAPED".
 2. THE ESCAPED_Card SHALL show the text "Presses used: N of 12", where N is the number of presses the Ghost_User sent.
 3. THE ESCAPED_Card SHALL convey the escaped state with the heading text and a symbol, not with colour alone.
-4. WHEN the ESCAPED_Card appears, THE Monster_Lab SHALL show an action labelled "Try another monster", which returns the app to the state of Requirement 1 with no Monster_Card chosen.
+4. WHEN the ESCAPED_Card appears, THE Monster_Lab SHALL show an action labelled "Try another monster" with the Lab_Engine focus on it, and SHALL keep the card heading and that action on screen until the visitor presses the switch. Selecting it returns the app to the state of Requirement 1 with no Monster_Card chosen, and the scan starts on the Monsters group.
 5. WHEN the visitor selects No_Monster and releases the Ghost_User, THE Monster_Lab SHALL show the ESCAPED_Card without showing the USER_TRAPPED_Card.
 
 ### Requirement 9: Repeatable runs
@@ -188,7 +189,8 @@ Monster Lab is a communication aid prototype demo. It makes no medical, legal or
 4. WHEN the visitor presses Space, THE Monster_Lab SHALL keep the page from scrolling.
 5. THE Monster_Lab SHALL install the Page_Hook on the Lab_Engine, so that the Journey_Runner can read it.
 6. THE Monster_Lab SHALL show a Switch_Area that counts a tap or click as one press of the Lab_Engine, as Talk_Board does.
-7. WHILE a Ghost_Run is in progress, THE Monster_Lab SHALL keep the Lab_Engine scanning, so that the visitor is never left without a highlight.
+7. WHILE a Ghost_Run is in progress, THE Monster_Lab SHALL keep the Lab_Engine paused and SHALL ignore presses, so that a press can never cancel the run. Every Ghost_Run ends by itself (finish, trap, or the 60-second stop of 9.5), and THE Monster_Lab SHALL resume the Lab_Engine scanning when it ends.
+8. THE Switch_Area SHALL say "Press Space or tap here" on a device with a fine pointer and "Tap here" on a touch device, SHALL add "to start" while the Lab_Engine is paused, and SHALL ask the visitor to wait while a Ghost_Run is in progress.
 
 ### Requirement 11: Fits phone and desktop
 
@@ -203,6 +205,8 @@ Monster Lab is a communication aid prototype demo. It makes no medical, legal or
 5. THE Monster_Lab SHALL give every text and its background a contrast ratio of at least 4.5:1, and every highlight outline and its background a contrast ratio of at least 3:1.
 6. WHERE the visitor's system sets `prefers-reduced-motion: reduce`, THE Monster_Lab SHALL show no animation or transition, and SHALL move the Ghost_Cursor from one target to the next without movement.
 7. THE Monster_Lab SHALL write all visible text in plain English, in short sentences, with no developer words such as "ScanItem", "ScanGroup", "invariant" or "property-based". The Trap_Report field labels from the Shared_Core are the one exception.
+9. THE Monster_Lab SHALL show, under the title, the line "The ghost user tries to say 'I am thirsty'. If it gets stuck, you see why, then the fix."
+10. WHILE the viewport is the Large_Viewport, THE Monster_Lab SHALL show "Release the ghost user" on the first screen without scrolling.
 8. THE Monster_Lab SHALL show the sentence "Monster Lab is a communication aid prototype demo." on the page.
 
 ### Requirement 12: Halloween kept inside the app
@@ -226,7 +230,7 @@ Monster Lab is a communication aid prototype demo. It makes no medical, legal or
 2. THE Monster_Lab test suite SHALL include one unit test for each of the four Monsters that runs the Ghost_User on the Fixed_Variant and checks that the Task_Goal finishes within 12 presses.
 3. THE Monster_Lab test suite SHALL include a unit test that runs the Ghost_User on the Control_Variant and checks that the Task_Goal finishes within 12 presses.
 4. THE Monster_Lab test suite SHALL include a unit test that checks that two Ghost_Runs on the same Variant give the same Failure_Reason or finish, and the same number of presses.
-5. THE Monster_Lab test suite SHALL include a unit test that checks that the Trap_Report on the USER_TRAPPED_Card has the fields and wording that `renderAutopsyText` gives for the same facts.
+5. THE Monster_Lab test suite SHALL include a unit test that checks that the Trap_Report on the USER_TRAPPED_Card holds every fact that `renderAutopsyText` gives for the same facts (App and Step number left out, Press budget shown inside Presses), with the same Reason, Target and press numbers.
 6. THE Monster_Lab test suite SHALL include a unit test for the flow from a Monster_Card to "Release the ghost user", USER TRAPPED, "Show the fix" and ESCAPED, for one Monster.
 7. THE `packages/journeys` test suite SHALL include a unit test for the Shared_Core that checks that it has no import of Node, Playwright or Vite.
 8. THE Monster_Lab SHALL keep every existing test in the repository, and no existing test SHALL be changed to weaken it, skipped or deleted.
@@ -238,7 +242,7 @@ Monster Lab is a communication aid prototype demo. It makes no medical, legal or
 #### Acceptance Criteria
 
 1. THE Monster_Lab SHALL include a journey file named "Run the control and see ESCAPED" in `apps/monster-lab/journeys`, with `"app": "monster-lab"`.
-2. THE journey "Run the control and see ESCAPED" SHALL select "No monster", select "Release the ghost user", and expect the text "ESCAPED".
+2. THE journey "Run the control and see ESCAPED" SHALL select "No monster", select "Release the ghost user", follow the run by expecting the text "The ghost user is trying the task" and each Press_Counter value "Presses: 1 of 12" to "Presses: 4 of 12", and expect the text "ESCAPED". (Each expect step waits at most 3 seconds, and a run at Ghost_Speed takes longer than that.)
 3. THE journey "Run the control and see ESCAPED" SHALL use a `maxPresses` value that the Journey_Runner reaches with the Switch_Key only.
 4. WHEN `npm run journeys` runs, THE Journey_Runner SHALL run the Monster_Lab journey together with the existing journeys of Talk_Board and Family_Phone, and every journey SHALL pass.
 5. IF `apps/monster-lab/dist` does not exist, THEN THE Journey_Runner SHALL report the Monster_Lab journey as failed with the existing "app is not built" note.

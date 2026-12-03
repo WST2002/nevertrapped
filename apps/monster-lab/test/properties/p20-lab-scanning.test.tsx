@@ -11,11 +11,10 @@ vi.mock('../../src/ghost/ghostUser', async (orig) => {
 import { App, RUN_TIMEOUT_MS } from '../../src/App';
 import { MONSTERS } from '../../src/monsters';
 
-// Feature: monster-lab, Property 20: Lab_Engine never stops scanning during a Ghost_Run
+// Feature: monster-lab, Property 20: Lab_Engine waits during a Ghost_Run, and the run always ends by itself
 // **Validates: Requirements 10.7**
 
 const LAB_SCAN_MS = 1000;
-const SLACK_MS = 100;
 
 const realRect = HTMLElement.prototype.getBoundingClientRect;
 beforeAll(() => {
@@ -32,14 +31,14 @@ async function advance(ms: number) {
   });
 }
 
-describe('Feature: monster-lab, Property 20: Lab_Engine never stops scanning during a Ghost_Run', () => {
-  it('stays in a scanning state and keeps moving the highlight while a run is in progress', async () => {
+describe('Feature: monster-lab, Property 20: Lab_Engine waits during a Ghost_Run, and the run always ends by itself', () => {
+  it('presses during a run change nothing, and the Lab scans again when the run ends', async () => {
     const ids = MONSTERS.map((m) => m.id);
     await fc.assert(
       fc.asyncProperty(
         fc.constantFrom(...ids),
-        // Chunks of generated length; their total stays below the app's 60 s run guard.
-        fc.array(fc.integer({ min: 1, max: 1500 }), { minLength: 1, maxLength: 25 }),
+        // Chunks of generated length, each followed by a press or not; their total stays below the 60 s run guard.
+        fc.array(fc.tuple(fc.integer({ min: 1, max: 1500 }), fc.boolean()), { minLength: 1, maxLength: 25 }),
         async (id, chunks) => {
           cleanup();
           delete window.__neverTrapped;
@@ -70,21 +69,25 @@ describe('Feature: monster-lab, Property 20: Lab_Engine never stops scanning dur
             await press(); // release the ghost user
             await advance(2 * LAB_SCAN_MS); // let the post-select pause finish
 
+            const pressed = document.querySelector('.monster-card[data-scan-id="monsters/' + id + '"]')!;
             let elapsed = 0;
-            for (const chunk of chunks) {
-              if (elapsed + chunk > RUN_TIMEOUT_MS - 2000) break;
+            for (const [chunk, withPress] of chunks) {
+              if (elapsed + chunk + 300 > RUN_TIMEOUT_MS - 2000) break;
               await advance(chunk);
               elapsed += chunk;
+              if (withPress) {
+                await press();
+                elapsed += 300;
+              }
               expect(document.querySelector('[data-testid="running-note"]')).not.toBeNull();
-              const state = hook().getState();
-              expect(['ScanningGroups', 'ScanningItems']).toContain(state);
-              const highlights = hook()
-                .getEvents()
-                .filter((e) => e.type === 'highlight' || e.type === 'resume');
-              const last = highlights[highlights.length - 1];
-              expect(last).toBeDefined();
-              expect(performance.now() - last.t).toBeLessThanOrEqual(2 * LAB_SCAN_MS + SLACK_MS);
+              expect(hook().getState()).toBe('Paused');
+              expect(pressed.textContent).toContain('Chosen');
             }
+            // The run never finishes here, so the 60 s guard ends it and the Lab scans again.
+            await advance(RUN_TIMEOUT_MS);
+            expect(document.querySelector('[data-testid="running-note"]')).toBeNull();
+            expect(document.querySelector('[data-testid="stopped-note"]')).not.toBeNull();
+            expect(['ScanningGroups', 'ScanningItems']).toContain(hook().getState());
           } finally {
             cleanup();
             vi.useRealTimers();
