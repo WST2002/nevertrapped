@@ -83,7 +83,7 @@ describe('Speak with a normal voice', () => {
     const { synth, spoken } = makeSynth([voice('fr-FR'), voice('en-US')]);
     const engine = renderHome(synth);
     click('I am thirsty');
-    click('tired');
+    click('Tired');
     click('Speak');
     expect(spoken).toHaveLength(1);
     expect(spoken[0]!.text).toBe('I am thirsty tired');
@@ -208,7 +208,7 @@ describe('Undo and Last_Spoken', () => {
     renderHome(synth);
     click('I am thirsty');
     click('Speak');
-    click('tired');
+    click('Tired');
     click('Undo');
     expect(hook().getLastSpoken?.()).toBe('I am thirsty');
     click('Undo');

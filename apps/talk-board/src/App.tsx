@@ -1,11 +1,11 @@
 import { useCallback, useLayoutEffect, useEffect, useRef, useState } from 'react';
 import { ScanEngine, type ScanEvent, type ScanTreeSpec } from '@nevertrapped/scan-core';
-import { Caption, type CaptionValue } from './components/Caption';
+import { Caption, captionRepeatsSentence, type CaptionValue } from './components/Caption';
 import { ScanGroupView, type ScanItemView } from './components/ScanGroupView';
 import { ScreenShell, type ScreenName } from './components/ScreenShell';
 import { SentenceBar } from './components/SentenceBar';
-import { PHRASE_GROUPS, slugify } from './data/phrases';
-import { CHOOSE_PHRASE_FIRST, START_NOTE_TEXT, START_WHO_FOR_TEXT } from './data/text';
+import { PHRASE_GROUPS, slugify, tileLabel } from './data/phrases';
+import { CHOOSE_PHRASE_FIRST, START_HOW_TEXT, START_NOTE_TEXT, START_WHO_FOR_TEXT } from './data/text';
 import { appendPhrase, formatSentence, undoPhrase } from './state/sentenceStore';
 import {
   MAX_SPEED_MS,
@@ -23,8 +23,11 @@ import { installNeverTrappedHook } from '@nevertrapped/journeys/page-hook';
 /** Press_Budget: the most presses any control may need. */
 const PRESS_BUDGET = 12;
 
-/** Room around a highlighted item when it is scrolled into view: its outline and slight growth. */
-const SCROLL_ROOM_PX = 16;
+/** Room around a highlighted item when it is scrolled into view: its 6 px outline, 2 px offset and slight growth. */
+const SCROLL_ROOM_PX = 28;
+
+/** How long a short message such as "Choose a phrase first" stays in the caption. */
+export const MESSAGE_MS = 3000;
 
 /**
  * Reads the real controls from the Content_Area, in page order, so the scan
@@ -169,10 +172,8 @@ export function App() {
           const item = group ? null : tree.groups.flatMap((g) => g.items).find((i) => i.id === e.targetId);
           const el = group ? group.element : item?.element;
           highlightedRef.current = el ?? null;
-          if (el && typeof el.scrollIntoView === 'function') {
-            const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-            el.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
-          }
+          // No smooth motion: the highlight must be fully in sight the moment it lands.
+          if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest', behavior: 'auto' });
         }
       });
     },
@@ -186,6 +187,13 @@ export function App() {
       engineRef.current?.destroy();
     };
   }, [attach]);
+
+  // A short message clears itself; a spoken sentence stays until Clear or the next Speak.
+  useEffect(() => {
+    if (caption?.text !== CHOOSE_PHRASE_FIRST) return;
+    const timer = setTimeout(() => setCaption((c) => (c?.text === CHOOSE_PHRASE_FIRST ? null : c)), MESSAGE_MS);
+    return () => clearTimeout(timer);
+  }, [caption]);
 
   useEffect(() => {
     if (!speechRef.current) speechRef.current = createSpeechService();
@@ -275,7 +283,17 @@ export function App() {
     installTree(false);
   };
 
-  const press = () => engineRef.current?.press();
+  /**
+   * A tap on the switch bar goes through the same input path as the switch
+   * key: one key down and up on the document. So taps and key presses share
+   * the engine's debounce, and two quick taps never both count.
+   */
+  const press = () => {
+    const key = engineRef.current?.getConfig().switchKey;
+    if (key === undefined) return;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    document.dispatchEvent(new KeyboardEvent('keyup', { key, bubbles: true, cancelable: true }));
+  };
 
   if (screen === 'start') {
     const items: ScanItemView[] = [{ id: 'begin', label: 'Start', onSelect: () => goTo('home') }];
@@ -283,6 +301,7 @@ export function App() {
       <ScreenShell screen="start" onSwitchPress={press} contentRef={contentRef} engine={engineRef.current}>
         <h1>Talk Board</h1>
         <p className="start-who">{START_WHO_FOR_TEXT}</p>
+        <p className="start-how">{START_HOW_TEXT}</p>
         <p className="start-note">{START_NOTE_TEXT}</p>
         <ScanGroupView id="start" items={items} />
       </ScreenShell>
@@ -301,7 +320,7 @@ export function App() {
       { id: 'enter', label: mark('Enter', 'Enter'), onSelect: () => onChooseKey('Enter') },
     ];
     const pauseItems: ScanItemView[] = [
-      { id: 'pause-scanning', label: 'Pause scanning', onSelect: onPauseScanning },
+      { id: 'pause-scanning', label: 'Pause scanning now', onSelect: onPauseScanning },
     ];
     return (
       <ScreenShell screen="settings" onSwitchPress={press} contentRef={contentRef} engine={engineRef.current}>
@@ -331,8 +350,8 @@ export function App() {
       </div>
       <div className="home-top">
         <div className="sentence-dock" data-pinned="">
-          <SentenceBar sentence={sentence} />
-          <Caption caption={caption} />
+          <SentenceBar sentence={sentence} spoken={captionRepeatsSentence(caption, sentence)} />
+          <Caption caption={caption} sentence={sentence} />
         </div>
         <ScanGroupView id="actions" label="Actions" items={actions} />
       </div>
@@ -345,8 +364,8 @@ export function App() {
             icon={g.icon}
             items={g.phrases.map((text) => ({
               id: slugify(text),
-              label: text,
-              icon: g.phraseIcons[text],
+              label: tileLabel(text),
+              icon: g.phraseIcons[tileLabel(text)],
               onSelect: () => onSelectPhrase(text),
             }))}
           />

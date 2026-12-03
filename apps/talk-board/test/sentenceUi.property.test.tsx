@@ -9,7 +9,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import fc from 'fast-check';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScanEngine } from '@nevertrapped/scan-core';
-import { App } from '../src/App';
+import { App, MESSAGE_MS } from '../src/App';
 import { PHRASE_GROUPS, slugify } from '../src/data/phrases';
 import { CHOOSE_PHRASE_FIRST, SENTENCE_PLACEHOLDER } from '../src/data/text';
 import { formatSentence } from '../src/state/sentenceStore';
@@ -164,8 +164,13 @@ describe('sentence building in the UI', () => {
 
         // Now empty: more Undo changes nothing.
         expect(sentenceEl().textContent).toBe(SENTENCE_PLACEHOLDER);
+        // "Choose a phrase first" is a short message: it shows, then clears by itself.
+        if (speak && phrases.length === 0) {
+          expect(captionEl().textContent).toBe(CHOOSE_PHRASE_FIRST);
+          advance(MESSAGE_MS);
+        }
         const captionBefore = captionEl().textContent;
-        if (speak && phrases.length === 0) expect(captionBefore).toBe(CHOOSE_PHRASE_FIRST);
+        if (speak && phrases.length === 0) expect(captionBefore).toBe('');
         const setTree = vi.spyOn(engine, 'setTree');
         advance(idle);
         run(engine, { kind: 'undo' });

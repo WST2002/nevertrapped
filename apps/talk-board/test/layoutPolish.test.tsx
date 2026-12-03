@@ -9,8 +9,14 @@ const rules = parseRules(readCss('../src/theme.css'));
 
 describe('small layout fixes', () => {
   it('leaves room between a group name and its first tile for the enlarged highlight', () => {
-    const rule = rules.find((r) => r.selectors.includes('.phrase-grid .scan-group-label') && r.media.length === 0);
-    expect(px(declared(rule?.body ?? '', 'margin-right'))).toBeGreaterThanOrEqual(16);
+    // Narrow screens: the name has a row of its own.
+    const narrow = rules.find((r) => r.selectors.includes('.phrase-grid .scan-group-label') && r.media.length === 0);
+    expect(declared(narrow?.body ?? '', 'flex')).toBe('0 0 100%');
+    // Wide screens: the name sits in a column, with room on its right.
+    const wide = rules.find(
+      (r) => r.selectors.includes('.phrase-grid .scan-group-label') && r.media.some((m) => m.includes('min-width: 1001px')),
+    );
+    expect(px(declared(wide?.body ?? '', 'margin-right'))).toBeGreaterThanOrEqual(16);
   });
 
   it('leaves room above the actions for the group outline', () => {

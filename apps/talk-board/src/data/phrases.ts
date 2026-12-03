@@ -3,8 +3,9 @@ export interface PhraseGroup {
   label: string;
   /** One emoji per group, shown on every phrase tile. Decorative. */
   icon: string;
+  /** The text each phrase adds to the sentence. Its tile shows `tileLabel(text)`. */
   phrases: string[];
-  /** One emoji per phrase, shown on its tile. Decorative. */
+  /** One emoji per phrase, keyed by its tile label, shown on its tile. Decorative. */
   phraseIcons: Record<string, string>;
 }
 
@@ -21,14 +22,14 @@ export const PHRASE_GROUPS: PhraseGroup[] = [
     label: 'Feelings',
     icon: '😊',
     phrases: ['happy', 'tired', 'scared', 'bored', 'thank you'],
-    phraseIcons: { happy: '😊', tired: '😴', scared: '😨', bored: '😐', 'thank you': '🙂' },
+    phraseIcons: { Happy: '😊', Tired: '😴', Scared: '😨', Bored: '😐', 'Thank you': '🙂' },
   },
   {
     id: 'people',
     label: 'People',
     icon: '👪',
     phrases: ['Mum', 'Dad', 'nurse', 'doctor', 'my friend'],
-    phraseIcons: { Mum: '👩', Dad: '👨', nurse: '🧑‍⚕️', doctor: '🩺', 'my friend': '🧑‍🤝‍🧑' },
+    phraseIcons: { Mum: '👩', Dad: '👨', Nurse: '🧑‍⚕️', Doctor: '🩺', 'My friend': '🧑‍🤝‍🧑' },
   },
   {
     id: 'quick-replies',
@@ -45,4 +46,9 @@ export function slugify(text: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
+}
+
+/** The label on a phrase tile: the phrase text with a capital first letter. */
+export function tileLabel(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }

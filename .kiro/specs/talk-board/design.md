@@ -300,8 +300,8 @@ Pause item the next press resumes on `…/__pause`.
 | Back (any group) | none | group level, on the group that holds that Back item | running |
 | Slower, Faster | none | `nav` group, group level, after the post-select delay | running |
 | Space, Enter (key choice) | engine replaced, `setTree(settings)` + `resume()` | `nav` group, group level | running |
-| Pause scanning | `setTree(settings)`, no `resume()` | `nav` group, group level | paused until the next press |
-| Resume_Press after Pause scanning | none | `nav` group, group level | running |
+| Pause scanning now | `setTree(settings)`, no `resume()` | `nav` group, group level | paused until the next press |
+| Resume_Press after Pause scanning now | none | `nav` group, group level | running |
 | Engine Pause item, then Resume_Press | none | the same Pause item, item level | running |
 
 The rule behind the table is simple. Choosing a phrase, Clear and every screen
@@ -395,7 +395,7 @@ Back) 7, `switch-key` 6, `pause-group` 6. Start worst case: 5.
 
 First group `nav` has the engine-required Home item (`kind: 'home'`, labeled
 "Home") plus "Slower" and "Faster". A second group `switch-key` has "Space"
-and "Enter". A third group `pause-group` has "Pause scanning". Every group
+and "Enter". A third group `pause-group` has "Pause scanning now" (named apart from the engine's own "Pause scanning" step). Every group
 gets its Back item automatically from the engine; Back returns to
 group-level scanning on the Settings_Screen (Requirement 7.3, engine-owned);
 Home returns `screen` state to `'home'` (Requirement 7.4).

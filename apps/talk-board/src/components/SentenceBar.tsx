@@ -2,9 +2,10 @@ import { SENTENCE_PLACEHOLDER } from '../data/text';
 
 export { SENTENCE_PLACEHOLDER };
 
-export function SentenceBar({ sentence }: { sentence: string }) {
+/** `spoken`: the sentence was just spoken, so the bar shows it as the caption. */
+export function SentenceBar({ sentence, spoken = false }: { sentence: string; spoken?: boolean }) {
   return (
-    <div className="sentence-bar" data-testid="sentence">
+    <div className={spoken ? 'sentence-bar is-spoken' : 'sentence-bar'} data-testid="sentence">
       {sentence === '' ? SENTENCE_PLACEHOLDER : sentence}
     </div>
   );
