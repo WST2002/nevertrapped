@@ -50,6 +50,12 @@ describe('Big Home tiles', () => {
     expect(px(declared(icon!.body, 'font-size'))).toBeGreaterThanOrEqual(64);
   });
 
+  it('tablets: tile words never break inside a word', () => {
+    const tile = tileRule('.scan-group-tiles .scan-item', 'max-width: 900px');
+    expect(declared(tile!.body, 'overflow-wrap')).toBe('normal');
+    expect(px(declared(tile!.body, 'font-size'))).toBeGreaterThanOrEqual(32);
+  });
+
   it('phones: tiles stack in one column, picture beside the words, still 80px+ and 14px+ text', () => {
     const group = tileRule('.scan-group-tiles', 'max-width: 480px');
     expect(declared(group!.body, 'grid-template-columns')).toBe('1fr');

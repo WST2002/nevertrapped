@@ -201,6 +201,14 @@ input:focus-visible {
   line-height: 1;
 }
 
+/* Tablets: three narrower tiles; words wrap between words, never inside one. */
+@media (max-width: 900px) {
+  .scan-group-tiles .scan-item {
+    font-size: 32px;
+    overflow-wrap: normal;
+  }
+}
+
 /* The number and Home are one group, so they share one size. */
 .shell[data-screen='emergency'] .scan-item {
   font-size: 64px;
@@ -340,13 +348,13 @@ input:focus-visible {
     flex-direction: row;
     justify-content: flex-start;
     gap: 16px;
-    min-height: 88px;
-    padding: 12px 16px;
-    font-size: 32px;
+    min-height: 80px;
+    padding: 10px 14px;
+    font-size: 28px;
     text-align: left;
   }
   .scan-group-tiles .scan-item-icon {
-    font-size: 44px;
+    font-size: 36px;
   }
 }
 
