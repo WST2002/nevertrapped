@@ -23,6 +23,9 @@ import { installNeverTrappedHook } from '@nevertrapped/journeys/page-hook';
 /** Press_Budget: the most presses any control may need. */
 const PRESS_BUDGET = 12;
 
+/** Room around a highlighted item when it is scrolled into view: its outline and slight growth. */
+const SCROLL_ROOM_PX = 16;
+
 /**
  * Reads the real controls from the Content_Area, in page order, so the scan
  * tree always matches what is on screen. Item ids are the part of
@@ -71,6 +74,7 @@ export function App() {
   const sentence = formatSentence(phrases);
 
   const contentRef = useRef<HTMLElement | null>(null);
+  const highlightedRef = useRef<HTMLElement | null>(null);
   const screenRef = useRef<ScreenName>('start');
   const lastSpokenRef = useRef('');
   const shownRef = useRef(false);
@@ -108,6 +112,46 @@ export function App() {
     installTree(!first);
   }, [screen, installTree]);
 
+  /**
+   * A pinned block (the sentence on a phone, the Settings title) stays at the
+   * top while the content scrolls. Scroll padding keeps the highlighted item
+   * clear of it and of the switch bar, so it is always fully in sight.
+   */
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    if (!content) return;
+    const pinned = content.querySelector<HTMLElement>('[data-pinned]');
+    const update = () => {
+      let covered = 0;
+      if (pinned) {
+        const style = window.getComputedStyle(pinned);
+        if (style.position === 'sticky') {
+          // Where the block's bottom edge sits once it is stuck to the top.
+          const stickTop = (parseFloat(window.getComputedStyle(content).paddingTop) || 0) + (parseFloat(style.top) || 0);
+          covered = Math.max(0, stickTop + pinned.offsetHeight);
+        }
+      }
+      content.style.scrollPaddingTop = `${covered + SCROLL_ROOM_PX}px`;
+      content.style.scrollPaddingBottom = `${SCROLL_ROOM_PX}px`;
+    };
+    update();
+    window.addEventListener('resize', update);
+    // The block grows when a caption shows: bring the highlighted item back into sight.
+    const observer =
+      typeof ResizeObserver === 'function' && pinned
+        ? new ResizeObserver(() => {
+            update();
+            const el = highlightedRef.current;
+            if (el?.isConnected && content.contains(el)) el.scrollIntoView({ block: 'nearest' });
+          })
+        : null;
+    if (observer && pinned) observer.observe(pinned);
+    return () => {
+      window.removeEventListener('resize', update);
+      observer?.disconnect();
+    };
+  }, [screen]);
+
   /** Starts an engine, points the page hook at it and listens to its events. Returns the cleanup. */
   const attach = useCallback(
     (eng: ScanEngine) => {
@@ -124,6 +168,7 @@ export function App() {
           const group = tree.groups.find((g) => g.id === e.targetId);
           const item = group ? null : tree.groups.flatMap((g) => g.items).find((i) => i.id === e.targetId);
           const el = group ? group.element : item?.element;
+          highlightedRef.current = el ?? null;
           if (el && typeof el.scrollIntoView === 'function') {
             const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
             el.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
@@ -260,7 +305,7 @@ export function App() {
     ];
     return (
       <ScreenShell screen="settings" onSwitchPress={press} contentRef={contentRef} engine={engineRef.current}>
-        <h1>Settings</h1>
+        <h1 data-pinned="">Settings</h1>
         <ScanGroupView id="nav" items={navItems} />
         <p data-testid="speed">Scan speed: {formatSeconds(speedMs)}</p>
         {speedNote ? <p data-testid="speed-note">{speedNote}</p> : null}
@@ -285,7 +330,10 @@ export function App() {
         <p className="how-it-works">{HOW_IT_WORKS_LINE}</p>
       </div>
       <div className="home-top">
-        <SentenceBar sentence={sentence} />
+        <div className="sentence-dock" data-pinned="">
+          <SentenceBar sentence={sentence} />
+          <Caption caption={caption} />
+        </div>
         <ScanGroupView id="actions" label="Actions" items={actions} />
       </div>
       <div className="phrase-grid">
@@ -304,8 +352,7 @@ export function App() {
           />
         ))}
       </div>
-      <Caption caption={caption} />
-      <p>Talk Board is a communication aid prototype.</p>
+      <p className="footer-note">Talk Board is a communication aid prototype.</p>
     </ScreenShell>
   );
 }

@@ -257,3 +257,38 @@ body,
   padding: 16px 12px;
 }
 
+/* ---------- Phones and tablets: the sentence stays in sight ---------- */
+
+@media (max-width: 1000px) {
+  /* The wrapper steps aside so the sentence block can stick to the whole content area. */
+  .home-top {
+    display: contents;
+  }
+
+  /* Sticks flush to the top edge (over the content padding), so nothing shows above it. */
+  .sentence-dock {
+    position: sticky;
+    top: -16px;
+    z-index: 1;
+    margin: 0 0 8px;
+    padding: 16px 0 8px;
+    background: var(--bg);
+  }
+
+  .sentence-dock .caption {
+    margin-bottom: 0;
+  }
+
+  .home-top .scan-item {
+    flex: 1 1 140px;
+  }
+
+  .shell[data-screen='settings'] .content > h1 {
+    position: sticky;
+    top: -16px;
+    z-index: 1;
+    margin: 0 0 8px;
+    padding: 16px 0 8px;
+    background: var(--bg);
+  }
+}
