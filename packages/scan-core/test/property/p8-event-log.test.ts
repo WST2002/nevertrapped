@@ -64,6 +64,8 @@ describe('Property 8: Event Log Integrity', () => {
             if (stateBefore === 'Paused') {
               expect(stateAfter).not.toBe('Paused');
               expected.push({ type: 'resume', targetId: focusAfter });
+              // Resuming from Pause or Back starts on the group's first real item.
+              if (focusAfter !== focusBefore) expected.push({ type: 'highlight', targetId: focusAfter });
             } else if (stateBefore === 'ScanningGroups') {
               if (stateAfter === 'ScanningItems') {
                 expected.push({ type: 'enter', targetId: focusBefore });

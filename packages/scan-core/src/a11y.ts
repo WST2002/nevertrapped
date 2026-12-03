@@ -32,11 +32,28 @@ export function parseColor(input: string): Rgba | null {
   }
   m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/.exec(s);
   if (m) {
-    let a = 1;
-    if (m[4] !== undefined) a = m[4].endsWith('%') ? parseFloat(m[4]) / 100 : parseFloat(m[4]);
-    return { r: +m[1], g: +m[2], b: +m[3], a };
+    return { r: +m[1], g: +m[2], b: +m[3], a: alphaOf(m[4]) };
+  }
+  m = /^color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/.exec(s);
+  if (m) {
+    return { r: +m[1] * 255, g: +m[2] * 255, b: +m[3] * 255, a: alphaOf(m[4]) };
   }
   return null;
+}
+
+function alphaOf(value: string | undefined): number {
+  if (value === undefined) return 1;
+  return value.endsWith('%') ? parseFloat(value) / 100 : parseFloat(value);
+}
+
+/** `top` laid over `bottom` with `amount` (0..1) of `top` showing. */
+function mix(top: Rgba, bottom: Rgba, amount: number): Rgba {
+  const f = (a: number, b: number): number => Math.round(a * amount + b * (1 - amount));
+  return { r: f(top.r, bottom.r), g: f(top.g, bottom.g), b: f(top.b, bottom.b), a: 1 };
+}
+
+function toRgb({ r, g, b }: Rgba): string {
+  return `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
 }
 
 function luminance({ r, g, b }: Rgba): number {
@@ -57,13 +74,27 @@ export function contrastRatio(a: string, b: string): number {
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-/** Background colour the item sits on: first non-transparent ancestor, else white. */
+/**
+ * Background colour the element sits on: its own and its ancestors'
+ * backgrounds laid over each other up to the first solid one (white when
+ * none is solid). A see-through tint is mixed with what is under it.
+ */
 export function effectiveBackground(el: Element | null, win: Window): string {
+  const layers: Rgba[] = [];
+  let base: Rgba | null = null;
   for (let node: Element | null = el; node; node = node.parentElement) {
     const c = parseColor(win.getComputedStyle(node).backgroundColor);
-    if (c && c.a > 0) return `rgb(${c.r}, ${c.g}, ${c.b})`;
+    if (!c || c.a <= 0) continue;
+    if (c.a >= 1) {
+      base = c;
+      break;
+    }
+    layers.push(c);
   }
-  return WHITE;
+  if (!base && layers.length === 0) return WHITE;
+  let out: Rgba = base ?? { r: 255, g: 255, b: 255, a: 1 };
+  for (let i = layers.length - 1; i >= 0; i--) out = mix(layers[i]!, out, layers[i]!.a);
+  return toRgb(out);
 }
 
 /** Black or white, whichever contrasts more with the background (always ≥ 4.5:1). */
@@ -93,18 +124,54 @@ export interface HighlightTarget {
   groupSteps?: ReadonlyArray<EngineStep>;
   /** The engine-owned step the Highlight is on, when `element` is null. */
   step?: EngineStep;
+  /** The group's first real item: the markers take its height and text size. */
+  groupFirstItem?: HTMLElement | null;
 }
 
 /** Smallest size of a Back / Pause marker, in px (at least the 44 px item minimum). */
 const MIN_MARKER_PX = 48;
 const MIN_MARKER_FONT_PX = 20;
+/** Space between the markers in their row, in px. */
+const MARKER_GAP_PX = 12;
 
-/** Marker look. Colours are fixed so the contrast holds in light and dark themes. */
-const MARKER_OFF = { color: '#000000', background: '#ffffff', border: '4px dashed #000000' };
-const MARKER_ON = { color: '#000000', background: '#ffd400', border: '4px solid #000000' };
+interface MarkerLook {
+  color: string;
+  background: string;
+  border: string;
+}
 
-function styleMarker(el: HTMLElement, on: boolean): void {
-  const look = on ? MARKER_ON : MARKER_OFF;
+/** The highlighted marker: a solid yellow fill that reads the same on light and dark pages. */
+const MARKER_ON: MarkerLook = { color: '#000000', background: '#ffd400', border: '4px solid #000000' };
+
+/** How much of the text colour the quiet dashed border starts with. */
+const MARKER_BORDER_MIX = 0.6;
+
+/**
+ * A marker that is not highlighted takes the group's own colours: see-through,
+ * text in the group's text colour, a 2 px dashed border a little quieter than
+ * the text but never below 3:1 against the background (non-text contrast).
+ */
+function quietLook(group: HTMLElement, win: Window): MarkerLook {
+  const background = effectiveBackground(group, win);
+  const bg = parseColor(background)!;
+  const parsed = parseColor(win.getComputedStyle(group).color);
+  const text = parsed && parsed.a > 0 && contrastRatio(toRgb(parsed), background) >= MIN_CONTRAST
+    ? toRgb(parsed)
+    : pickOutlineColor(background);
+  const fg = parseColor(text)!;
+  let border = text;
+  for (let amount = MARKER_BORDER_MIX; amount < 1; amount += 0.05) {
+    const candidate = toRgb(mix(fg, bg, amount));
+    if (contrastRatio(candidate, background) >= MIN_CONTRAST) {
+      border = candidate;
+      break;
+    }
+  }
+  return { color: text, background: 'transparent', border: `2px dashed ${border}` };
+}
+
+function styleMarker(el: HTMLElement, on: boolean, quiet: MarkerLook): void {
+  const look = on ? MARKER_ON : quiet;
   el.style.color = look.color;
   el.style.backgroundColor = look.background;
   el.style.border = look.border;
@@ -133,9 +200,11 @@ export class A11yManager {
   private focused: HTMLElement | null = null;
   /** Visible Back / Pause markers of the group whose items are being scanned. */
   private readonly markers = new Map<EngineStep, HTMLElement>();
-  private markerHost: HTMLElement | null = null;
-  /** Holder on the page for a group that has no element of its own. */
-  private floatingHost: HTMLElement | null = null;
+  /** The group the markers belong to (null for a group with no element). */
+  private markerGroup: HTMLElement | null = null;
+  /** The row that holds the markers: in the group, after it, or fixed on the page. */
+  private markerRow: HTMLElement | null = null;
+  private quiet: MarkerLook = MARKER_ON;
   /** Box the overlay was last put on, and the pending frame that re-checks it. */
   private placed: { top: number; left: number; width: number; height: number } | null = null;
   private frame: number | null = null;
@@ -200,12 +269,12 @@ export class A11yManager {
       this.dropFocus();
     }
     if (target.groupSteps && target.groupSteps.length > 0) {
-      this.showMarkers(target.groupElement, target.groupSteps);
+      this.showMarkers(target.groupElement, target.groupSteps, target.groupFirstItem ?? null);
     } else {
       this.removeMarkers();
     }
     const marker = !target.element && target.step ? (this.markers.get(target.step) ?? null) : null;
-    for (const el of this.markers.values()) styleMarker(el, el === marker);
+    for (const el of this.markers.values()) styleMarker(el, el === marker, this.quiet);
     this.current = target.element ?? marker ?? target.groupElement;
     if (marker && target.step) {
       if (typeof marker.scrollIntoView === 'function') marker.scrollIntoView({ block: 'nearest' });
@@ -227,20 +296,28 @@ export class A11yManager {
     if (el && this.doc.activeElement === el) el.blur();
   }
 
-  private showMarkers(groupElement: HTMLElement | null, steps: ReadonlyArray<EngineStep>): void {
-    const host = groupElement ?? this.floatingHost;
+  private showMarkers(
+    groupElement: HTMLElement | null,
+    steps: ReadonlyArray<EngineStep>,
+    firstItem: HTMLElement | null,
+  ): void {
     const unchanged =
-      host !== null &&
-      this.markerHost === host &&
+      this.markerRow !== null &&
+      this.markerRow.isConnected &&
+      this.markerGroup === groupElement &&
       this.markers.size === steps.length &&
-      steps.every((step) => this.markers.get(step)?.parentElement === host);
+      steps.every((step) => this.markers.get(step)?.parentElement === this.markerRow);
     if (unchanged) return;
     this.removeMarkers();
-    const target = groupElement ?? this.getFloatingHost();
-    this.markerHost = target;
-    // As large as the app's own text in the group, never below MIN_MARKER_FONT_PX.
-    const appFont = parseFloat(this.win.getComputedStyle(target).fontSize);
-    const fontPx = Math.max(MIN_MARKER_FONT_PX, Number.isFinite(appFont) ? appFont : 0);
+    const row = groupElement ? this.makeRow(groupElement) : this.makeFloatingRow();
+    this.markerGroup = groupElement;
+    this.markerRow = row;
+    const owner = groupElement ?? this.doc.body;
+    this.quiet = quietLook(owner, this.win);
+    // As large as the group's first item (else the group's text), never below the minimums.
+    const fontPx = Math.max(MIN_MARKER_FONT_PX, this.fontPx(firstItem) ?? this.fontPx(groupElement ?? row) ?? 0);
+    const itemHeight = firstItem ? Math.round(firstItem.getBoundingClientRect().height) : 0;
+    const minHeight = Math.max(MIN_MARKER_PX, itemHeight > 0 ? itemHeight : Math.round(fontPx * 2));
     for (const step of steps) {
       const el = this.doc.createElement('div');
       el.setAttribute('data-scan-step', step);
@@ -252,10 +329,10 @@ export class A11yManager {
       s.display = 'inline-flex';
       s.alignItems = 'center';
       s.justifyContent = 'center';
-      s.flex = '0 0 auto';
-      s.alignSelf = 'stretch';
-      s.minHeight = `${Math.max(MIN_MARKER_PX, Math.round(fontPx * 2))}px`;
+      s.flex = '0 1 auto';
+      s.minHeight = `${minHeight}px`;
       s.minWidth = `${MIN_MARKER_PX}px`;
+      s.maxWidth = '100%';
       s.padding = '8px 20px';
       s.margin = '0';
       s.borderRadius = '16px';
@@ -263,40 +340,75 @@ export class A11yManager {
       s.fontSize = `${fontPx}px`;
       s.fontWeight = '700';
       s.lineHeight = '1.2';
-      s.whiteSpace = 'nowrap';
+      s.textAlign = 'center';
       s.pointerEvents = 'none';
       s.userSelect = 'none';
-      styleMarker(el, false);
-      target.appendChild(el);
+      styleMarker(el, false, this.quiet);
+      row.appendChild(el);
       this.markers.set(step, el);
     }
+  }
+
+  private fontPx(el: HTMLElement | null): number | null {
+    if (!el) return null;
+    const px = parseFloat(this.win.getComputedStyle(el).fontSize);
+    return Number.isFinite(px) && px > 0 ? px : null;
+  }
+
+  /**
+   * One row for the markers, on its own line so the app's items keep their
+   * size: a full-width flex item or a full-width grid cell inside the group.
+   * A group that lays its items in one row and cannot wrap gets the row just
+   * after it instead.
+   */
+  private makeRow(group: HTMLElement): HTMLElement {
+    const row = this.doc.createElement('div');
+    row.setAttribute('data-scan-steps', '');
+    const s = row.style;
+    s.boxSizing = 'border-box';
+    s.display = 'flex';
+    s.flexWrap = 'wrap';
+    s.alignItems = 'stretch';
+    s.gap = `${MARKER_GAP_PX}px`;
+    s.flexBasis = '100%';
+    s.flexGrow = '0';
+    s.flexShrink = '0';
+    s.gridColumn = '1 / -1';
+    s.width = '100%';
+    s.minWidth = '0';
+    s.margin = '0';
+    s.padding = '0';
+    s.pointerEvents = 'none';
+    const cs = this.win.getComputedStyle(group);
+    const flexRow = cs.display.includes('flex') && !cs.flexDirection.startsWith('column');
+    if (flexRow && !cs.flexWrap.startsWith('wrap')) group.after(row);
+    else group.appendChild(row);
+    return row;
   }
 
   private removeMarkers(): void {
     for (const el of this.markers.values()) el.remove();
     this.markers.clear();
-    this.markerHost = null;
-    this.floatingHost?.remove();
-    this.floatingHost = null;
+    this.markerRow?.remove();
+    this.markerRow = null;
+    this.markerGroup = null;
   }
 
   /** A fixed strip at the top of the page for a group with no element. */
-  private getFloatingHost(): HTMLElement {
-    if (this.floatingHost) return this.floatingHost;
-    const host = this.doc.createElement('div');
-    host.setAttribute('data-scan-steps', '');
-    const s = host.style;
+  private makeFloatingRow(): HTMLElement {
+    const row = this.doc.createElement('div');
+    row.setAttribute('data-scan-steps', '');
+    const s = row.style;
     s.position = 'fixed';
     s.top = '16px';
     s.left = '50%';
     s.transform = 'translateX(-50%)';
     s.display = 'flex';
-    s.gap = '12px';
+    s.gap = `${MARKER_GAP_PX}px`;
     s.zIndex = '2147483646';
     s.pointerEvents = 'none';
-    this.doc.body.appendChild(host);
-    this.floatingHost = host;
-    return host;
+    this.doc.body.appendChild(row);
+    return row;
   }
 
   /** The element the overlay currently surrounds, if any. */
@@ -332,7 +444,17 @@ export class A11yManager {
     s.left = `${rect.left}px`;
     s.width = `${rect.width}px`;
     s.height = `${rect.height}px`;
-    s.outlineColor = pickOutlineColor(effectiveBackground(el, this.win));
+    // Follow the target's rounded corners; the ring outside keeps the offset around them.
+    const cs = this.win.getComputedStyle(el);
+    s.borderTopLeftRadius = cs.borderTopLeftRadius || cs.borderRadius || '0px';
+    s.borderTopRightRadius = cs.borderTopRightRadius || cs.borderRadius || '0px';
+    s.borderBottomRightRadius = cs.borderBottomRightRadius || cs.borderRadius || '0px';
+    s.borderBottomLeftRadius = cs.borderBottomLeftRadius || cs.borderRadius || '0px';
+    // A Back / Pause marker is yellow when highlighted, so the ring is measured
+    // against the group around it, not against the marker's own fill.
+    const isMarker = el.hasAttribute('data-scan-step');
+    const behind = isMarker ? effectiveBackground(el.parentElement, this.win) : effectiveBackground(el, this.win);
+    s.outlineColor = pickOutlineColor(behind);
     this.placed = { top: rect.top, left: rect.left, width: rect.width, height: rect.height };
     this.watch();
   }

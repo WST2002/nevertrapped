@@ -21,14 +21,14 @@ const key = (s: Partial<AbstractState> & Pick<AbstractState, 'level' | 'focusId'
   stateKey({ screenId: 'home', paused: false, postActivate: false, ...s });
 
 describe('referenceMaxReachCost', () => {
-  it('matches a hand-computed value and skips Back-only groups', () => {
+  it('matches a hand-computed value and skips groups with no eligible real item', () => {
     const tree: GenTree = {
       screenId: 'home',
       isHome: true,
       groups: [
         { id: 'g1', items: [{ id: 'a' }, { id: 'b' }] }, // a, b, Pause, Back: 0 + 3 + 3 = 6
-        { id: 'g2', items: [{ id: 'c', fault: 'hidden' }] }, // Back only: skipped
-        { id: 'g3', items: [{ id: 'd' }, { id: 'e', fault: 'inert' }] }, // d, Back: 1 + 1 + 3 = 5
+        { id: 'g2', items: [{ id: 'c', fault: 'hidden' }] }, // only Pause and Back: skipped
+        { id: 'g3', items: [{ id: 'd' }, { id: 'e', fault: 'inert' }] }, // d, Pause, Back: 1 + 2 + 3 = 6
       ],
     };
     expect(referenceMaxReachCost(tree)).toBe(6);
@@ -106,11 +106,11 @@ describe('exploreStates', () => {
     expect(r.pathToHome(key({ level: 'item', focusId: 'g1/a' }))).toEqual(['press', 'advance']);
     // From Back: one press.
     expect(r.pathToHome(key({ level: 'item', focusId: 'g1/__back' }))).toEqual(['press']);
-    // Paused on Pause: resume, advance onto Back, press Back.
+    // Paused on Pause: resume (on the first real item), choose it, the delay ends.
     expect(r.pathToHome(key({ level: 'item', focusId: 'g1/__pause', paused: true }))).toEqual([
       'press',
-      'advance',
       'press',
+      'advance',
     ]);
     expect(r.longestHomePath).toBe(3);
   });

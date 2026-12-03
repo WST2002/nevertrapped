@@ -162,6 +162,8 @@ describe('wiring: real keydown to activation', () => {
     expect(document.activeElement).toBe(a.el);
     expect(step('pause')?.textContent).toBe('Pause scanning');
     expect(step('back')?.textContent).toBe('Back');
+    // As tall as the group's first item (50px here).
+    expect(step('pause')!.style.minHeight).toBe('50px');
 
     sched.advanceBy(1000);
     expect(engine.getFocusId()).toBe('g1/__pause');

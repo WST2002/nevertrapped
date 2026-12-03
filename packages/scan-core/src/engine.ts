@@ -267,8 +267,13 @@ export class ScanEngine {
 
   resume(): void {
     if (this.destroyed || !this.started || !this.tree || this.state !== 'Paused') return;
+    // Paused on Pause or Back: go on from the group's first real item, not the step.
+    const onStep = this.item !== null && (this.item.kind === 'pause' || this.item.kind === 'back');
+    const firstReal = onStep ? eligibleItems(this.group!).find((i) => i.element !== null) : undefined;
+    if (firstReal) this.item = firstReal;
     this.state = this.item ? 'ScanningItems' : 'ScanningGroups';
     this.emit('resume', this.getFocusId()!);
+    if (firstReal) this.emit('highlight', firstReal.id);
     this.scheduleAdvance();
   }
 

@@ -77,7 +77,7 @@ describe('press behaviour', () => {
     ]);
   });
 
-  it('Pause emits only pause, never clicks, and the next press only resumes', () => {
+  it('Pause emits only pause, never clicks, and the next press resumes on the first real item', () => {
     const h = setup();
     enterG1(h);
     h.engine.advance();
@@ -90,8 +90,51 @@ describe('press behaviour', () => {
     expect(h.a.clicks).not.toHaveBeenCalled();
     expect(h.b.clicks).not.toHaveBeenCalled();
     h.engine.press();
-    expect(h.since(n + 1)).toEqual([['resume', 'g1/__pause']]);
+    expect(h.since(n + 1)).toEqual([
+      ['resume', 'g1/a'],
+      ['highlight', 'g1/a'],
+    ]);
     expect(h.engine.getState()).toBe('ScanningItems');
+    expect(h.a.clicks).not.toHaveBeenCalled();
+    // Scanning goes on from there: the next advance is the second item.
+    h.engine.advance();
+    expect(h.engine.getFocusId()).toBe('g1/b');
+  });
+
+  it('resumes on the next eligible real item when the first one is hidden', () => {
+    const h = setup();
+    enterG1(h);
+    h.engine.advance();
+    h.engine.advance();
+    h.engine.press();
+    setShown(h.a, false);
+    const n = h.engine.getEvents().length;
+    h.engine.press();
+    expect(h.since(n)).toEqual([
+      ['resume', 'g1/b'],
+      ['highlight', 'g1/b'],
+    ]);
+  });
+
+  it('Pause in a later group pauses and resumes in that group', () => {
+    const h = setup();
+    h.engine.start();
+    h.engine.press();
+    h.engine.advance();
+    expect(h.engine.getFocusId()).toBe('g2');
+    h.engine.press();
+    const g2 = h.engine.getTree()!.groups[1]!;
+    const pause = g2.items.find((i) => i.kind === 'pause')!;
+    while (h.engine.getFocusId() !== pause.id) h.engine.advance();
+    const n = h.engine.getEvents().length;
+    h.engine.press();
+    expect(h.since(n)).toEqual([['pause', pause.id]]);
+    h.engine.press();
+    const firstReal = g2.items[0]!.id;
+    expect(h.since(n + 1)).toEqual([
+      ['resume', firstReal],
+      ['highlight', firstReal],
+    ]);
   });
 
   it('does not advance while paused', () => {

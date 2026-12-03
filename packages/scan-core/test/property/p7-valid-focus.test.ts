@@ -45,7 +45,7 @@ function snapshotOrder(engine: ScanEngine): OrderSnapshot {
  *
  * Item focus: same id if still eligible, else the next eligible item of the same
  * group in the old order, wrapping. Group focus (or group gone): same group if
- * it still has an eligible item other than Back, else the next such group in the
+ * it still has an eligible real item (or is the first group), else the next such group in the
  * old order, wrapping.
  */
 function expectedFocus(engine: ScanEngine, before: string, old: OrderSnapshot): string | null {
@@ -56,7 +56,7 @@ function expectedFocus(engine: ScanEngine, before: string, old: OrderSnapshot): 
   const groupNow = (id: string) => tree.groups.find((g) => g.id === id);
   const scannable = (id: string): boolean => {
     const g = groupNow(id);
-    return !!g && g.items.some((i) => i.kind !== 'back' && itemEligible(i));
+    return !!g && (g === tree.firstGroup || g.items.some((i) => i.element !== null && itemEligible(i)));
   };
 
   const oldGroupIndex = old.findIndex((g) => g.id === before || g.itemIds.includes(before));
@@ -90,7 +90,7 @@ function focusProblem(engine: ScanEngine): string | null {
   if (!tree || id === null) return `no focus (tree=${tree ? 'yes' : 'no'}, id=${String(id)})`;
   const group = tree.groups.find((g) => g.id === id);
   if (group) {
-    const scannable = group === tree.firstGroup || group.items.some(itemEligible);
+    const scannable = group === tree.firstGroup || group.items.some((i) => i.element !== null && itemEligible(i));
     return scannable ? null : `group ${id} has nothing eligible`;
   }
   for (const g of tree.groups) {
