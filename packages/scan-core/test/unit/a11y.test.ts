@@ -48,6 +48,17 @@ describe('colour helpers', () => {
     expect(contrastRatio('nope', '#fff')).toBe(1);
   });
 
+  it('effectiveBackground mixes a see-through tint with what is under it', () => {
+    const app = document.getElementById('app')!;
+    const b1 = document.getElementById('b1')!;
+    document.body.style.backgroundColor = 'rgb(0, 0, 0)';
+    app.style.backgroundColor = 'rgba(255, 255, 255, 0.5)';
+    const c = parseColor(effectiveBackground(b1, window))!;
+    expect(c.r).toBeGreaterThan(120);
+    expect(c.r).toBeLessThan(135);
+    document.body.style.backgroundColor = '';
+  });
+
   it('effectiveBackground uses the first opaque ancestor, else white', () => {
     const app = document.getElementById('app')!;
     const b1 = document.getElementById('b1')!;
@@ -61,6 +72,21 @@ describe('colour helpers', () => {
 });
 
 describe('Highlight overlay outline (Req 10.1)', () => {
+  it('follows the rounded corners of the target', () => {
+    const b1 = document.getElementById('b1')!;
+    b1.style.borderRadius = '16px';
+    mgr = new A11yManager();
+    mgr.highlight({ element: b1, groupElement: null });
+    const s = mgr.getOverlayElement()!.style;
+    for (const corner of [s.borderTopLeftRadius, s.borderTopRightRadius, s.borderBottomRightRadius, s.borderBottomLeftRadius]) {
+      expect(corner).toBe('16px');
+    }
+    // A square target gets a square box again.
+    const b2 = document.getElementById('b2')!;
+    mgr.highlight({ element: b2, groupElement: null });
+    expect(parseFloat(s.borderTopLeftRadius || '0')).toBe(0);
+  });
+
   const backgrounds = ['#ffffff', '#000000', '#808080', '#ffcc00'];
 
   it.each(backgrounds)('outline is >= 4px and >= 3:1 on %s', (bg) => {
@@ -149,7 +175,9 @@ describe('visible Back and Pause steps', () => {
     expect(shown.map((m) => m.getAttribute('data-scan-step'))).toEqual(['pause', 'back']);
     expect(shown.map((m) => m.textContent)).toEqual(['Pause scanning', 'Back']);
     // They sit after the app's own controls, so the scan order on screen reads the same.
-    expect(app.lastElementChild).toBe(shown[1]);
+    const row = app.lastElementChild as HTMLElement;
+    expect(row.hasAttribute('data-scan-steps')).toBe(true);
+    expect(Array.from(row.children)).toEqual(shown);
     // Not app controls: no scan id, no button role, hidden from the accessibility tree.
     for (const m of shown) {
       expect(m.tagName).not.toBe('BUTTON');
@@ -191,16 +219,97 @@ describe('visible Back and Pause steps', () => {
     expect(back!.hasAttribute('data-scan-step-on')).toBe(true);
   });
 
-  it('markers are large, readable and high contrast, on and off', () => {
+  it('markers are large and the highlighted one is high contrast', () => {
     mgr = new A11yManager();
     const app = document.getElementById('app')!;
     const steps = ['pause', 'back'] as const;
     mgr.highlight({ element: null, groupElement: app, step: 'back', groupSteps: steps });
     for (const m of markers(app)) {
-      expect(parseFloat(m.style.minHeight)).toBeGreaterThanOrEqual(44);
+      expect(parseFloat(m.style.minHeight)).toBeGreaterThanOrEqual(48);
       expect(parseFloat(m.style.minWidth)).toBeGreaterThanOrEqual(44);
       expect(parseFloat(m.style.fontSize)).toBeGreaterThanOrEqual(16);
-      expect(contrastRatio(m.style.color, m.style.backgroundColor)).toBeGreaterThanOrEqual(7);
+    }
+    const on = markers(app).find((m) => m.hasAttribute('data-scan-step-on'))!;
+    expect(contrastRatio(on.style.color, on.style.backgroundColor)).toBeGreaterThanOrEqual(7);
+  });
+
+  it.each([
+    ['a white app', '#ffffff', '#111111'],
+    ['a dark app', '#0d0a1a', '#f4f0ff'],
+  ])('markers that are not highlighted take the colours of %s', (_name, bg, text) => {
+    document.body.style.backgroundColor = bg;
+    const app = document.getElementById('app')!;
+    app.style.color = text;
+    mgr = new A11yManager();
+    mgr.highlight({ element: document.getElementById('b1'), groupElement: app, groupSteps: ['pause', 'back'] });
+    for (const m of markers(app)) {
+      expect(m.hasAttribute('data-scan-step-on')).toBe(false);
+      // See-through, so they never look like a filled, chosen box.
+      expect(parseColor(m.style.backgroundColor)?.a ?? 0).toBe(0);
+      // Text in the group's own colour.
+      expect(contrastRatio(m.style.color, text)).toBeCloseTo(1, 5);
+      // A 2px dashed border, quieter than the text but still >= 3:1 (non-text contrast).
+      expect(m.style.borderStyle).toBe('dashed');
+      expect(parseFloat(m.style.borderWidth)).toBe(2);
+      const ratio = contrastRatio(m.style.borderColor, bg);
+      expect(ratio).toBeGreaterThanOrEqual(3);
+      expect(ratio).toBeLessThan(contrastRatio(text, bg));
+    }
+    document.body.style.backgroundColor = '';
+  });
+
+  it.each([
+    ['a white app', '#ffffff'],
+    ['a dark app', '#0d0a1a'],
+  ])('the ring on a highlighted marker contrasts with the page around it on %s', (_name, bg) => {
+    document.body.style.backgroundColor = bg;
+    const app = document.getElementById('app')!;
+    mgr = new A11yManager();
+    mgr.highlight({ element: null, groupElement: app, step: 'pause', groupSteps: ['pause', 'back'] });
+    const ring = mgr.getOverlayElement()!.style.outlineColor;
+    expect(contrastRatio(ring, bg)).toBeGreaterThanOrEqual(3);
+    document.body.style.backgroundColor = '';
+  });
+
+  it('puts the markers in one row of their own so the app items keep their size', () => {
+    const app = document.getElementById('app')!;
+    app.style.display = 'flex';
+    app.style.flexWrap = 'wrap';
+    mgr = new A11yManager();
+    mgr.highlight({ element: document.getElementById('b1'), groupElement: app, groupSteps: ['pause', 'back'] });
+    const row = app.querySelector<HTMLElement>('[data-scan-steps]')!;
+    expect(row.parentElement).toBe(app);
+    expect(row.style.display).toBe('flex');
+    expect(row.style.flexBasis).toBe('100%');
+    expect(row.style.gridColumn).toBe('1 / -1');
+    expect(parseFloat(row.style.gap)).toBeGreaterThan(0);
+    expect(markers(row)).toHaveLength(2);
+  });
+
+  it('puts the row after a group that cannot wrap, so it never squeezes the items', () => {
+    const app = document.getElementById('app')!;
+    app.style.display = 'flex';
+    app.style.flexWrap = 'nowrap';
+    mgr = new A11yManager();
+    mgr.highlight({ element: document.getElementById('b1'), groupElement: app, groupSteps: ['pause', 'back'] });
+    const row = document.querySelector<HTMLElement>('[data-scan-steps]')!;
+    expect(row.parentElement).not.toBe(app);
+    expect(app.nextElementSibling).toBe(row);
+    mgr.highlight({ element: null, groupElement: app });
+    expect(document.querySelector('[data-scan-steps]')).toBeNull();
+  });
+
+  it('markers are as tall as the first item of the group and use its text size', () => {
+    const app = document.getElementById('app')!;
+    const b1 = document.getElementById('b1')!;
+    b1.style.fontSize = '26px';
+    b1.getBoundingClientRect = () =>
+      ({ top: 0, left: 0, width: 200, height: 96, right: 200, bottom: 96, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+    mgr = new A11yManager();
+    mgr.highlight({ element: b1, groupElement: app, groupFirstItem: b1, groupSteps: ['pause', 'back'] });
+    for (const m of markers(app)) {
+      expect(m.style.minHeight).toBe('96px');
+      expect(m.style.fontSize).toBe('26px');
     }
   });
 

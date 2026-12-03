@@ -88,18 +88,43 @@ describe('tree structure', () => {
     }
   });
 
-  it('puts Pause in the first group only, on home and non-home screens', () => {
+  it('puts Pause just before Back in every group, on home and non-home screens', () => {
     const home = buildScanTree(homeSpec([group('a', [item('x')]), group('b', [item('y')])]));
     const other = buildScanTree({
       screenId: 'other',
       groups: [group('a', [item('h', 'home')]), group('b', [item('y')])],
     });
     for (const root of [home, other]) {
-      const pauses = root.groups.flatMap((g) => g.items).filter((i) => i.kind === 'pause');
-      expect(pauses).toHaveLength(1);
-      expect(pauses[0]!.group).toBe(root.firstGroup);
-      expect(isEligible(pauses[0]!)).toBe(true);
+      for (const g of root.groups) {
+        const kinds = g.items.map((i) => i.kind);
+        expect(kinds.slice(-2)).toEqual(['pause', 'back']);
+        expect(kinds.filter((k) => k === 'pause')).toHaveLength(1);
+        expect(isEligible(g.items[g.items.length - 2]!)).toBe(true);
+      }
     }
+  });
+
+  it('leaves Pause out of a later group only when it would push that group over the budget', () => {
+    // a: x, Pause, Back => Back costs 5. b (i = 1): y, z, [Pause], Back.
+    // With Pause b/Back costs 1 + 3 + 3 = 7; without it 6.
+    const spec = () => homeSpec([group('a', [item('x')]), group('b', [item('y'), item('z')])]);
+    const roomy = buildScanTree(spec(), { budget: 7 });
+    expect(roomy.groups[1]!.items.map((i) => i.kind)).toEqual(['action', 'action', 'pause', 'back']);
+    const tight = buildScanTree(spec(), { budget: 6 });
+    expect(tight.groups[1]!.items.map((i) => i.kind)).toEqual(['action', 'action', 'back']);
+    expect(tight.groups[0]!.items.map((i) => i.kind)).toEqual(['action', 'pause', 'back']);
+    expect(maxReachCost(tight)).toBe(6);
+  });
+
+  it('skips a later group whose only eligible steps are Pause and Back, never the first group', () => {
+    const hiddenA = btn();
+    hiddenA.style.display = 'none';
+    const hiddenB = btn();
+    hiddenB.style.display = 'none';
+    const root = buildScanTree(
+      homeSpec([group('a', [item('x', 'action', hiddenA)]), group('b', [item('y', 'action', hiddenB)]), group('c', [item('z')])]),
+    );
+    expect(scannableGroups(root).map((g) => g.id)).toEqual(['a', 'c']);
   });
 
   it('rejects an empty group list and duplicate ids', () => {
@@ -278,14 +303,15 @@ describe('reach cost', () => {
   }
 
   it('computes i + p + 3 on a hand-built tree', () => {
-    // Group a: x, y, Pause, Back (indexes 0..3). Group b: z, Back.
+    // Group a: x, y, Pause, Back (indexes 0..3). Group b: z, Pause, Back.
     const root = buildScanTree(homeSpec([group('a', [item('x'), item('y')]), group('b', [item('z')])]));
     expect(reachCost(root, find(root, 'a/x'))).toBe(3);
     expect(reachCost(root, find(root, 'a/y'))).toBe(4);
     expect(reachCost(root, find(root, 'a/__pause'))).toBe(5);
     expect(reachCost(root, find(root, 'a/__back'))).toBe(6);
     expect(reachCost(root, find(root, 'b/z'))).toBe(4);
-    expect(reachCost(root, find(root, 'b/__back'))).toBe(5);
+    expect(reachCost(root, find(root, 'b/__pause'))).toBe(5);
+    expect(reachCost(root, find(root, 'b/__back'))).toBe(6);
     expect(maxReachCost(root)).toBe(6);
   });
 
@@ -313,7 +339,7 @@ describe('reach cost', () => {
     expect(scannableGroups(root).map((g) => g.id)).toEqual(['a', 'c']);
     expect(reachCost(root, find(root, 'c/z'))).toBe(4); // i = 1, not 2
     expect(reachCost(root, find(root, 'empty/__back'))).toBe(Infinity);
-    expect(maxReachCost(root)).toBe(5); // a: x,Pause,Back => 5; c: z,Back => 5
+    expect(maxReachCost(root)).toBe(6); // a: x,Pause,Back => 5; c: z,Pause,Back => 6
   });
 
   it('throws BudgetExceededError when over budget and accepts at the budget', () => {

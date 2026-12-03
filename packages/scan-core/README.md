@@ -40,7 +40,13 @@ focus, and announces choices through a polite screen reader message.
   meet the minimum.
 - Every group gets a Back item from the engine. Every screen that is not the
   home screen must have a Home item in its first group.
-- Every screen gets a Pause item in its first group.
+- Every group gets a Pause item just before Back. A later group leaves it out
+  only when its Back would otherwise go over the press budget. After a pause,
+  scanning goes on from the group's first item.
+- While a group is open, the engine shows its Pause and Back steps as markers
+  in one row of their own at the end of the group (inside the group, or just
+  after it when the group lays its items in one row that cannot wrap). Groups
+  that wrap (flex-wrap) or use a grid need nothing extra.
 - Hidden, disabled, inert, or detached controls are never highlighted or
   chosen.
 
