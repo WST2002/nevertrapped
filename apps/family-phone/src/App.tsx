@@ -409,9 +409,9 @@ export function App({ engine, onSwitchKeyChange }: AppProps) {
 
   if (screen === 'home') {
     const actions: ScanItemView[] = [
-      { id: 'call', label: 'Video call family', onSelect: openCallDialog },
-      { id: 'music', label: 'Calm music', onSelect: () => goTo('music') },
-      { id: 'emergency', label: 'Emergency contact', onSelect: () => goTo('emergency') },
+      { id: 'call', label: 'Video call family', icon: '📹', onSelect: openCallDialog },
+      { id: 'music', label: 'Calm music', icon: '🎵', onSelect: () => goTo('music') },
+      { id: 'emergency', label: 'Emergency contact', icon: '🆘', onSelect: () => goTo('emergency') },
     ];
     const settings: ScanItemView[] = [
       { id: 'settings', label: 'Settings', onSelect: () => goTo('settings') },
@@ -421,7 +421,7 @@ export function App({ engine, onSwitchKeyChange }: AppProps) {
         <ScreenShell screen="home" engine={engine} contentRef={contentRef} hideSwitchArea={callDialogOpen}>
           <h1>Family Phone</h1>
           <p className="how-it-works">{FAMILY_PHONE_HOW_IT_WORKS_LINE}</p>
-          <ScanGroupView id="actions" items={actions} />
+          <ScanGroupView id="actions" items={actions} tiles />
           <ScanGroupView id="settings" items={settings} />
           <p>Family Phone is a communication aid prototype.</p>
         </ScreenShell>
