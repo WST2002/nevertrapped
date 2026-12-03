@@ -51,7 +51,7 @@ describe('App screens', () => {
       'actions/__pause',
       'actions/__back',
     ]);
-    expect(groups[1].items.map((i) => i.id)).toEqual(['settings/settings', 'settings/__back']);
+    expect(groups[1].items.map((i) => i.id)).toEqual(['settings/settings', 'settings/__pause', 'settings/__back']);
     expect(document.querySelectorAll('[data-testid="switch-area"]')).toHaveLength(1);
   });
 
