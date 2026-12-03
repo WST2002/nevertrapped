@@ -71,7 +71,7 @@ Test sub-tasks are optional (marked `*`). Each Correctness Property from the des
     - _Requirements: 4.1, 4.2, 4.8, 3.2_
 
   - [x] 4.2 Implement the Ghost run
-    - `ghost/ghostUser.ts`: export `createTaskEngine` (fresh engine, budget 12, `scanSpeedMs` 600 set at the start of every run) and `runGhost(engine, homeScreenId)`
+    - `ghost/ghostUser.ts`: export `createTaskEngine` (fresh engine, budget 12, `scanSpeedMs` 1000 set at the start of every run) and `runGhost(engine, homeScreenId)`
     - Select "I am thirsty", then "Speak", through the Shared_Core `runSelectStep`; on failure build the Autopsy with `buildAutopsy` from observed facts only; on an unexpected error return a trapped result with a `note`
     - Return `GhostRunResult` (`outcome`, `pressesUsed`, `pressBudget`, `autopsy`)
     - _Requirements: 4.2, 4.3, 4.4, 5.7, 6.4, 9.2, 9.3_
@@ -183,7 +183,7 @@ Test sub-tasks are optional (marked `*`). Each Correctness Property from the des
     - **Validates: Requirements 6.1, 8.1**
 
   - [x]* 7.14 Write property test for Trap_Report fields
-    - **Property 12: Trap_Report shows exactly its observed fields, with Shared_Core wording**
+    - **Property 12: Trap_Report shows exactly its observed facts, in plain English, Reason first**
     - **Validates: Requirements 6.2, 6.3, 6.4**
 
   - [x]* 7.15 Write property test for displayed press numbers
@@ -203,7 +203,7 @@ Test sub-tasks are optional (marked `*`). Each Correctness Property from the des
     - **Validates: Requirements 10.6**
 
   - [x]* 7.19 Write property test for continuous Lab_Engine scanning
-    - **Property 20: Lab_Engine never stops scanning during a Ghost_Run**
+    - **Property 20: Lab_Engine waits during a Ghost_Run, and the run always ends by itself**
     - **Validates: Requirements 10.7**
 
   - [x]* 7.20 Write property test for Scan_Item size

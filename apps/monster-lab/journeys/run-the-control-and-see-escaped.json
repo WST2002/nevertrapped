@@ -5,6 +5,11 @@
   "steps": [
     { "select": "No monster" },
     { "select": "Release the ghost user" },
+    { "expect": { "text": "The ghost user is trying the task" } },
+    { "expect": { "text": "Presses: 1 of 12" } },
+    { "expect": { "text": "Presses: 2 of 12" } },
+    { "expect": { "text": "Presses: 3 of 12" } },
+    { "expect": { "text": "Presses: 4 of 12" } },
     { "expect": { "text": "ESCAPED" } }
   ]
 }

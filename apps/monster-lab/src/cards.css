@@ -69,6 +69,24 @@
   margin: 0;
   min-width: 0;
 }
+.report__details-label {
+  margin: 12px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #cfc4e6;
+}
+.report--details {
+  font-size: 20px;
+}
+/* On a phone the heading fits on one line, so the first rows show right below the next action. */
+@media (max-width: 480px) {
+  .result-card {
+    padding: 12px;
+  }
+  .result-card__heading {
+    font-size: 1.3rem;
+  }
+}
 .report-files {
   margin: 0;
   padding-left: 1.2em;
