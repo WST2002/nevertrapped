@@ -96,12 +96,14 @@ async function startRunWithSwitch() {
   await pressSpace();
   await waitFocus('monsters/hidden-button');
   await pressSpace();
-  await waitFocus('release');
-  await pressSpace();
+  // Picking a monster moves the scan on to the release action.
   await waitFocus('release/release');
   await pressSpace();
   expect(screen.getByTestId('running-note')).toBeInTheDocument();
 }
+
+/** The Lab's own highlight box (not the ghost user's). */
+const labBox = () => document.querySelector<HTMLElement>('[data-scan-highlight]:not([data-ghost-highlight])')!;
 
 async function settle(result: unknown) {
   await act(async () => {
@@ -143,7 +145,50 @@ describe('The result stays on screen until the user acts', () => {
   });
 });
 
+describe('Picking a monster', () => {
+  it('moves the scan straight to "Release the ghost user"', async () => {
+    render(<App />);
+    await pressSpace(); // resume
+    await waitFocus('monsters');
+    await pressSpace();
+    await waitFocus('monsters/hidden-button');
+    await pressSpace();
+    expect(lab().getFocusId()).toBe('release/release');
+    expect(lab().getState()).toBe('ScanningItems');
+  });
+});
+
+describe('No monster result', () => {
+  it('says nothing blocked the ghost user', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByText('No monster'));
+    fireEvent.click(screen.getByText('Release the ghost user'));
+    await settle(escapedResult);
+    expect(screen.getByTestId('escaped-card')).toHaveTextContent('Nothing blocked the ghost user.');
+  });
+
+  it('a fixed run does not say it', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByText('Hidden button'));
+    fireEvent.click(screen.getByText('Release the ghost user'));
+    await settle(trappedResult);
+    fireEvent.click(screen.getByText('Show the fix'));
+    await settle(escapedResult);
+    expect(screen.getByTestId('escaped-card')).not.toHaveTextContent('Nothing blocked');
+  });
+});
+
 describe('The Lab waits while the ghost user runs', () => {
+  it('hides the Lab highlight during a run and shows it again on the result', async () => {
+    render(<App />);
+    expect(document.body.hasAttribute('data-ghost-run')).toBe(false);
+    await startRunWithSwitch();
+    expect(document.body.hasAttribute('data-ghost-run')).toBe(true);
+    expect(labBox()).toBeTruthy();
+    await settle(trappedResult);
+    expect(document.body.hasAttribute('data-ghost-run')).toBe(false);
+  });
+
   it('pauses during a run, ignores presses, and scans again on the result', async () => {
     render(<App />);
     await startRunWithSwitch();
@@ -186,6 +231,19 @@ describe('First visit', () => {
     expect(bar.textContent).toBe('Press Space or tap here to start');
     await pressSpace();
     expect(bar.textContent).toBe('Press Space or tap here');
+  });
+
+  it('desktop how-to line names Space', () => {
+    pointerFine = true;
+    render(<App />);
+    expect(document.querySelector('.how-to')!.textContent).toBe(
+      'Press Space, or tap the yellow bar, when the white box is on what you want.',
+    );
+  });
+
+  it('touch how-to line says tap, not Space', () => {
+    render(<App />);
+    expect(document.querySelector('.how-to')!.textContent).toBe('Tap the yellow bar when the white box is on what you want.');
   });
 
   it('touch bar: says tap, and how to start while paused', async () => {

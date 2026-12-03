@@ -8,7 +8,7 @@ import { surprisePopup } from '../src/monsters/surprisePopup';
 import { hiddenButton } from '../src/monsters/hiddenButton';
 import { focusThief } from '../src/monsters/focusThief';
 import { endlessList } from '../src/monsters/endlessList';
-import { PLAIN_HINTS, TrapReportCard, describeStep } from '../src/components/TrapReportCard';
+import { PLAIN_HINTS, PLAIN_REASONS, TrapReportCard, describeStep } from '../src/components/TrapReportCard';
 
 const realRect = HTMLElement.prototype.getBoundingClientRect;
 beforeAll(() => {
@@ -68,8 +68,10 @@ describe('Trap_Report holds the facts of renderAutopsyText (plain names, Step as
         expect(shown.has(label), label).toBe(true);
       }
       expect(shown.get('Step')).toBe(describeStep(autopsy.step));
-      expect(shown.get('Reason')).toBe(facts.get('Reason'));
-      expect(shown.get('Reason')).toBe(monster.expectedFailureReason);
+      // The CLI reason is shown under Details as "Check"; the Reason row says it in plain words.
+      expect(shown.get('Check')).toBe(facts.get('Reason'));
+      expect(shown.get('Check')).toBe(monster.expectedFailureReason);
+      expect(shown.get('Reason')).toBe(PLAIN_REASONS[monster.expectedFailureReason!]);
       expect(shown.get('Target')).toBe(facts.get('Target'));
       expect(shown.get('Presses')).toBe(`${facts.get('Presses used')} of ${facts.get('Press budget')}`);
       expect(shown.get('Hint')).toBe(PLAIN_HINTS[autopsy.failureReason!](autopsy.target!));

@@ -36,6 +36,10 @@
 .result-card--escaped .result-card__heading {
   color: #8ee6ab;
 }
+.result-card__note {
+  margin: 0 0 8px;
+  font-size: 1.5rem;
+}
 .result-card__presses {
   margin: 0;
   font-size: 1.5rem;
@@ -85,6 +89,9 @@
   }
   .result-card__heading {
     font-size: 1.3rem;
+  }
+  .report__row dt {
+    min-width: 9ch;
   }
 }
 .report-files {

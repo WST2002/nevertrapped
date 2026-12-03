@@ -51,7 +51,7 @@ const pairs: Pair[] = [
   text('.monster-card-description --muted on --item-bg', 'muted', 'item-bg'),
   text('.monster-card-chosen --chosen-text on --item-bg', 'chosen-text', 'item-bg'),
   text('.task-copy-panel --text on --panel-bg', 'text', 'panel-bg'),
-  text('.ghost-cursor --ghost-text on --ghost', 'ghost-text', 'ghost'),
+  text('ghost label --ghost-text on --ghost', 'ghost-text', 'ghost'),
   // theme.css outlines and borders
   outline('.scan-item border --item-border on --bg', 'item-border', 'bg'),
   outline('.scan-item border --item-border on --item-bg', 'item-border', 'item-bg'),
@@ -59,9 +59,9 @@ const pairs: Pair[] = [
   outline('.task-copy-panel border --item-border on --panel-bg', 'item-border', 'panel-bg'),
   outline('chosen --outline on --bg', 'outline', 'bg'),
   outline('chosen --outline on --item-bg', 'outline', 'item-bg'),
-  outline('ghost-cursor --ghost on --bg', 'ghost', 'bg'),
-  outline('ghost-cursor --ghost on --item-bg', 'ghost', 'item-bg'),
-  outline('ghost-cursor --ghost on --panel-bg', 'ghost', 'panel-bg'),
+  outline('ghost box --ghost on --bg', 'ghost', 'bg'),
+  outline('ghost box --ghost on --item-bg', 'ghost', 'item-bg'),
+  outline('ghost box --ghost on --panel-bg', 'ghost', 'panel-bg'),
   // cards.css
   text('.result-card text on card', '#f2ecff', CARD),
   text('.report dt label on card', '#cfc4e6', CARD),

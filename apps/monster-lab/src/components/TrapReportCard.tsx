@@ -18,6 +18,14 @@ const SCREEN_NAMES: Readonly<Record<string, string>> = { 'task-copy': 'Phrase sc
 /** Plain names for the groups of the Task_Copy. */
 const GROUP_NAMES: Readonly<Record<string, string>> = { needs: 'Phrase list', actions: 'Action buttons', dialog: 'Popup' };
 
+/** What went wrong, in plain words, for the Reason row. */
+export const PLAIN_REASONS: Readonly<Record<FailureReason, string>> = {
+  'focus lost / no route back': 'The popup has no way back',
+  'not in any scan group': 'The scan never lands on the button',
+  'hidden or disabled': 'The button is switched off',
+  'press budget exceeded': 'Too many presses needed',
+};
+
 /** What to change, in plain words, for each reason. `target` is the control the ghost wanted. */
 export const PLAIN_HINTS: Readonly<Record<FailureReason, (target: string) => string>> = {
   'focus lost / no route back': () => 'Add a Back button to the popup that returns to the phrase list.',
@@ -30,7 +38,8 @@ type Row = { key: string; label: string; value: ReactNode };
 
 /**
  * The Trap_Report in plain English. `main` leads with Reason, Step and Hint;
- * `details` holds where it happened. A field that was not observed has no row.
+ * `details` starts with the Shared_Core reason ("Check", as the CLI names it)
+ * and then where it happened. A field that was not observed has no row.
  */
 export function trapReportRows(a: Autopsy, names: TrapNames = {}): { main: Row[]; details: Row[] } {
   const L = AUTOPSY_LABELS;
@@ -39,7 +48,7 @@ export function trapReportRows(a: Autopsy, names: TrapNames = {}): { main: Row[]
   const add = (rows: Row[], key: string, label: string, value: ReactNode) => rows.push({ key, label, value });
   const target = a.target ?? ('select' in a.step ? a.step.select : undefined);
 
-  if (a.failureReason !== undefined) add(main, 'failureReason', L.failureReason, a.failureReason);
+  if (a.failureReason !== undefined) add(main, 'failureReason', L.failureReason, PLAIN_REASONS[a.failureReason]);
   add(main, 'step', L.step, describeStep(a.step));
   if (a.failureReason !== undefined) add(main, 'repairHint', L.repairHint, PLAIN_HINTS[a.failureReason](showValue(target ?? '')));
   if (a.pressesUsed !== undefined) {
@@ -51,6 +60,7 @@ export function trapReportRows(a: Autopsy, names: TrapNames = {}): { main: Row[]
   if (a.expectedKind !== undefined) add(main, 'expectedKind', L.expectedKind, a.expectedKind);
   if (a.expectedValue !== undefined) add(main, 'expectedValue', L.expectedValue, showValue(a.expectedValue));
 
+  if (a.failureReason !== undefined) add(details, 'check', 'Check', a.failureReason);
   if (a.screenId !== undefined) add(details, 'screenId', L.screenId, SCREEN_NAMES[a.screenId] ?? showValue(a.screenId));
   if (a.lastHighlightedGroupId !== undefined) {
     add(details, 'lastHighlightedGroupId', L.lastHighlightedGroupId, GROUP_NAMES[a.lastHighlightedGroupId] ?? showValue(a.lastHighlightedGroupId));

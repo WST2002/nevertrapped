@@ -19,6 +19,8 @@ export const RUN_TIMEOUT_MS = 60_000;
 
 /** The group of follow-up actions. It is scanned first, so the highlight starts on it. */
 const NEXT_GROUP = 'next';
+/** The group that holds "Release the ghost user". */
+const RELEASE_GROUP = 'release';
 
 /**
  * Reads the Lab controls from the page, in page order, leaving out the Task_Copy
@@ -63,6 +65,22 @@ function barText(pointerFine: boolean, paused: boolean, running: boolean): strin
   return paused ? `${press} to start` : press;
 }
 
+/** The first-visit line that says how to choose. */
+function howToText(pointerFine: boolean): string {
+  return pointerFine
+    ? 'Press Space, or tap the yellow bar, when the white box is on what you want.'
+    : 'Tap the yellow bar when the white box is on what you want.';
+}
+
+/** Moves a scanning Lab_Engine on to the release action: to its group, then into it. */
+function focusRelease(eng: ScanEngine): void {
+  const groups = eng.getTree()?.groups ?? [];
+  for (let i = 0; i < groups.length && eng.getState() === 'ScanningGroups' && eng.getFocusId() !== RELEASE_GROUP; i++) {
+    eng.advance();
+  }
+  if (eng.getState() === 'ScanningGroups' && eng.getFocusId() === RELEASE_GROUP) eng.press();
+}
+
 function kindFor(monster: MonsterDef): VariantKind {
   return monster.id === 'no-monster' ? 'control' : 'broken';
 }
@@ -93,6 +111,10 @@ export function App() {
   phaseRef.current = phase;
   /** True from a result until the visitor's next press: the view stays on the result. */
   const holdResultRef = useRef(false);
+  /** True after a monster is picked: the scan then moves on to the release action. */
+  const pickedRef = useRef(false);
+  /** Counts picks, so picking the same card again also moves the scan on. */
+  const [pickSeq, setPickSeq] = useState(0);
   const pointerFine = useMemo(
     () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches,
     [],
@@ -126,7 +148,19 @@ export function App() {
       eng.press();
     }
     holdResultRef.current = result;
-  }, [phase, chosenId, stopped, installTree]);
+    // A monster was just picked: the next thing to do is release the ghost user.
+    // In a timer, so the visitor's tap stays exactly one press of the engine.
+    if (!pickedRef.current || phase !== 'picking' || !eng) return;
+    pickedRef.current = false;
+    const timer = setTimeout(() => focusRelease(eng), 0);
+    return () => clearTimeout(timer);
+  }, [phase, chosenId, stopped, pickSeq, installTree]);
+
+  // During a run the Lab waits, so its own highlight is hidden and only the ghost box moves.
+  useLayoutEffect(() => {
+    document.body.toggleAttribute('data-ghost-run', phase === 'running');
+    return () => document.body.removeAttribute('data-ghost-run');
+  }, [phase]);
 
   useEffect(() => {
     const eng = engineRef.current!;
@@ -224,6 +258,8 @@ export function App() {
 
   const onSelectCard = (monster: MonsterDef) => {
     const nextKind = kindFor(monster);
+    pickedRef.current = true;
+    setPickSeq((n) => n + 1);
     runningRef.current = false;
     setRun(null);
     setChosenId(monster.id);
@@ -285,7 +321,7 @@ export function App() {
       <h1>Monster Lab</h1>
       <p className="intro">The ghost user tries to say 'I am thirsty'. If it gets stuck, you see why, then the fix.</p>
       <p>Pick a monster. Then watch a ghost user who can press only one switch.</p>
-      <p className="how-to">Press Space, or tap the yellow bar, when the white box is on what you want.</p>
+      <p className="how-to">{howToText(pointerFine)}</p>
 
       <div className="scan-group" data-scan-group="monsters" role="group" aria-label="Monsters">
         <p className="scan-group-label">Monsters</p>
@@ -301,7 +337,7 @@ export function App() {
         ))}
       </div>
 
-      <ScanGroupView id="release" label="Ghost user" items={[{ id: 'release', label: 'Release the ghost user', onSelect: onRelease }]} />
+      <ScanGroupView id={RELEASE_GROUP} label="Ghost user" items={[{ id: 'release', label: 'Release the ghost user', onSelect: onRelease }]} />
       {chosen ? null : <p data-testid="pick-note">Pick a monster first</p>}
       {phase === 'running' ? <p data-testid="running-note">The ghost user is trying the task</p> : null}
       {stopped && phase === 'picking' ? <p data-testid="stopped-note">The ghost user stopped. Try again.</p> : null}
@@ -317,7 +353,9 @@ export function App() {
       {/* The next action sits above the result card, so both fit on screen together, even on a phone. */}
       {nextItems.length > 0 ? <ScanGroupView id={NEXT_GROUP} label="Next" items={nextItems} /> : null}
       {phase === 'trapped' && result?.autopsy ? <TrapReportCard autopsy={result.autopsy} names={result.names} /> : null}
-      {phase === 'escaped' && result ? <EscapedCard pressesUsed={result.pressesUsed} pressBudget={result.pressBudget} /> : null}
+      {phase === 'escaped' && result ? (
+        <EscapedCard pressesUsed={result.pressesUsed} pressBudget={result.pressBudget} nothingBlocked={kind === 'control'} />
+      ) : null}
     </ScreenShell>
   );
 }
