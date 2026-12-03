@@ -40,7 +40,7 @@ const escaped = (n: number) => ({ outcome: 'escaped' as const, pressesUsed: n, p
 const BANNED = [/ScanItem/i, /ScanGroup/i, /ScanRoot/i, /invariant/i, /property-based/i, /autopsy/i, /undefined/, /\bnull\b/, /\bNaN\b/, /\[object Object\]/];
 const CAMEL = /\b[a-z]+[A-Z][A-Za-z]*\b/;
 // Trap_Report values that are ids or raw data, not sentences.
-const DATA_FIELDS = ['step', 'screenId', 'lastHighlightedGroupId', 'lastHighlightedItemId', 'target', 'changedFiles', 'journeyName', 'app'];
+const DATA_FIELDS = ['screenId', 'lastHighlightedGroupId', 'lastHighlightedItemId', 'target', 'changedFiles', 'journeyName', 'app'];
 
 /** Visible text and aria-labels, without Trap_Report field labels and id-valued fields. */
 function visibleStrings(root: HTMLElement): string[] {

@@ -2,7 +2,19 @@ import type { ReactNode } from 'react';
 import { AUTOPSY_LABELS, showValue, type Autopsy } from '@nevertrapped/journeys/shared-core';
 import '../cards.css';
 
-/** One row per field present on the Autopsy, in the same order and wording as renderAutopsyText. */
+/** A journey step as a short plain sentence, e.g. Choose "Speak". */
+export function describeStep(step: Autopsy['step']): string {
+  if ('select' in step) return `Choose "${step.select}"`;
+  const e = step.expect;
+  if ('text' in e) return `Check it says "${e.text}"`;
+  if ('spoken' in e) return `Check it speaks "${e.spoken}"`;
+  return `Check "${e.testId}" is on screen`;
+}
+
+/**
+ * One row per field present on the Autopsy, in the same order and wording as
+ * renderAutopsyText, except the Step row, which is a plain sentence here.
+ */
 export function trapReportRows(a: Autopsy): Array<{ key: string; label: string; value: ReactNode }> {
   const L = AUTOPSY_LABELS;
   const rows: Array<{ key: string; label: string; value: ReactNode }> = [];
@@ -10,7 +22,7 @@ export function trapReportRows(a: Autopsy): Array<{ key: string; label: string; 
   add('journeyName', L.journeyName, showValue(a.journeyName));
   add('app', L.app, showValue(a.app));
   add('stepIndex', L.stepIndex, String(a.stepIndex + 1));
-  add('step', L.step, JSON.stringify(a.step));
+  add('step', L.step, describeStep(a.step));
   if (a.note !== undefined) add('note', L.note, showValue(a.note));
   if (a.target !== undefined) add('target', L.target, showValue(a.target));
   if (a.failureReason !== undefined) add('failureReason', L.failureReason, a.failureReason);
