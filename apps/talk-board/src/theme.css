@@ -191,11 +191,13 @@ body,
 
 /* ---------- Home layout: fits 1440x900 with no vertical scroll ---------- */
 
+/* Room below so the outline around the actions never cuts through this line. */
 .home-header {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0 24px;
+  margin-bottom: 12px;
 }
 
 .home-header h1 {
@@ -225,9 +227,19 @@ body,
   gap: 0 16px;
 }
 
+/* Room on the right so the enlarged first tile never covers the group name. */
 .phrase-grid .scan-group-label {
   flex: 0 0 auto;
   align-self: center;
+  margin-right: 16px;
+}
+
+.sentence-dock .caption {
+  margin-bottom: 8px;
+}
+
+.footer-note {
+  margin: 8px 0 0;
 }
 
 .home-top .scan-group-label {
