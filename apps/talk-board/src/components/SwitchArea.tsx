@@ -20,13 +20,20 @@ export function switchKeyName(key: string): string {
   return key === ' ' ? 'SPACE' : key === 'Enter' ? 'ENTER' : key.toUpperCase();
 }
 
-export function barLabel(key: string, paused: boolean): string {
+/** A touch-only screen (a phone or tablet) has no key to press, so its labels only say "Tap". */
+export function barLabel(key: string, paused: boolean, touchOnly = false): string {
   if (paused) return 'Scanning is paused. Press to start again.';
-  return `Tap here or press ${switchKeyName(key)}`;
+  return touchOnly ? 'Tap here' : `Tap here or press ${switchKeyName(key)}`;
 }
 
-export function startLabel(key: string): string {
-  return `Press ${switchKeyName(key)} or tap here to start`;
+export function startLabel(key: string, touchOnly = false): string {
+  return touchOnly ? 'Tap here to start' : `Press ${switchKeyName(key)} or tap here to start`;
+}
+
+const COARSE_POINTER = '(pointer: coarse)';
+
+function isTouchOnly(): boolean {
+  return typeof window.matchMedia === 'function' && window.matchMedia(COARSE_POINTER).matches;
 }
 
 /**
@@ -46,6 +53,15 @@ export function SwitchArea({ variant, onPress, engine = null }: SwitchAreaProps)
   const ref = useRef<HTMLDivElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const ghostUntil = useRef(0);
+  const [touchOnly, setTouchOnly] = useState(isTouchOnly);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia(COARSE_POINTER);
+    const update = () => setTouchOnly(query.matches);
+    query.addEventListener?.('change', update);
+    return () => query.removeEventListener?.('change', update);
+  }, []);
 
   const flash = () => {
     const el = ref.current;
@@ -108,7 +124,7 @@ export function SwitchArea({ variant, onPress, engine = null }: SwitchAreaProps)
       onPointerDown={handle}
       onTouchEnd={endTouch}
     >
-      {start ? startLabel(key) : barLabel(key, paused)}
+      {start ? startLabel(key, touchOnly) : barLabel(key, paused, touchOnly)}
     </div>
   );
 }
