@@ -41,7 +41,7 @@ describe('Start screen and Home wording', () => {
     const { container } = render(<App engine={engine} />);
     act(() => engine.press());
     expect(FAMILY_PHONE_HOW_IT_WORKS_LINE).toBe(
-      'A highlight moves by itself. Press once when it reaches what you want.',
+      'A highlight moves by itself. Press when it is on a group to open it, then press again on what you want.',
     );
     expect(screen.getByText(FAMILY_PHONE_HOW_IT_WORKS_LINE)).toBeTruthy();
     expect(container.textContent ?? '').not.toMatch(BANNED);
