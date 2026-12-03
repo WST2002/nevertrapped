@@ -8,6 +8,7 @@ import { ScreenShell } from './components/ScreenShell';
 import { TaskCopyPanel } from './components/TaskCopyPanel';
 import { TrapReportCard } from './components/TrapReportCard';
 import { createTaskEngine, runGhost, type GhostRunResult } from './ghost/ghostUser';
+import { keepHighlightsInArea } from './keepInArea';
 import { MONSTERS, type MonsterDef, type VariantBuild, type VariantKind } from './monsters';
 import { TASK_COPY_SCREEN_ID } from './taskCopy/buildTaskCopySpec';
 
@@ -111,12 +112,14 @@ export function App() {
     const eng = engineRef.current!;
     eng.start(); // starts Paused
     installNeverTrappedHook(eng);
+    const stopClipping = contentRef.current ? keepHighlightsInArea(contentRef.current) : () => {};
     // Keep the highlighted Lab control on screen; during a run the view follows the ghost instead.
     const off = eng.onEvent((e) => {
       if (e.type === 'highlight' && phaseRef.current !== 'running') reveal(focusedElement(eng));
     });
     return () => {
       off();
+      stopClipping();
       eng.destroy();
     };
   }, []);
