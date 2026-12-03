@@ -5,6 +5,7 @@ import { ScanGroupView, type ScanItemView } from './components/ScanGroupView';
 import { ScreenShell, type ScreenName } from './components/ScreenShell';
 import { SwitchArea } from './components/SwitchArea';
 import { isWebAudioAvailable, startCalmMusic, type CalmMusicHandle } from './audio/calmMusic';
+import { FAMILY_PHONE_HOW_IT_WORKS_LINE } from '@nevertrapped/ui-theme';
 import { appEventLog } from './eventLog';
 import { loadSettings } from './settings/settingsStore';
 import { SettingsScreen, type SwitchKeyChoice } from './screens/SettingsScreen';
@@ -16,7 +17,11 @@ export interface AppProps {
   onSwitchKeyChange?: (key: SwitchKeyChoice) => void;
 }
 
-export const START_TEXT = 'Press SPACE to start';
+/** The start screen's one scan item. The bar below shows the "Press ... to start" line. */
+export const START_TEXT = 'Start';
+
+export const START_WHO_FOR_TEXT = 'For older people and anyone who finds small buttons hard.';
+export const START_NOTE_TEXT = 'Communication aid prototype';
 
 /** Screens that are not the Home_Screen need their own route home. */
 const HOME_SCREENS: ReadonlySet<ScreenName> = new Set(['start', 'home']);
@@ -247,6 +252,22 @@ export function App({ engine, onSwitchKeyChange }: AppProps) {
     });
   }, [engine, goTo]);
 
+  // Keep the highlighted group or item in view. Smooth, unless the user prefers less motion.
+  useEffect(() => {
+    return engine.onEvent((e) => {
+      if (e.type !== 'highlight') return;
+      const tree = engine.getTree();
+      if (!tree) return;
+      const group = tree.groups.find((g) => g.id === e.targetId);
+      const item = group ? null : tree.groups.flatMap((g) => g.items).find((i) => i.id === e.targetId);
+      const el = group ? group.element : item?.element;
+      if (el && typeof el.scrollIntoView === 'function') {
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+        el.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+      }
+    });
+  }, [engine]);
+
   // The dialog is on screen: hand it the scan focus and record what it says.
   useLayoutEffect(() => {
     if (!callDialogOpen || !dialogRef.current) return;
@@ -278,6 +299,8 @@ export function App({ engine, onSwitchKeyChange }: AppProps) {
     return (
       <ScreenShell screen="start" engine={engine} contentRef={contentRef}>
         <h1>Family Phone</h1>
+        <p className="start-who">{START_WHO_FOR_TEXT}</p>
+        <p className="start-note">{START_NOTE_TEXT}</p>
         <ScanGroupView id="main" items={items} />
       </ScreenShell>
     );
@@ -296,6 +319,7 @@ export function App({ engine, onSwitchKeyChange }: AppProps) {
       <>
         <ScreenShell screen="home" engine={engine} contentRef={contentRef} hideSwitchArea={callDialogOpen}>
           <h1>Family Phone</h1>
+          <p className="how-it-works">{FAMILY_PHONE_HOW_IT_WORKS_LINE}</p>
           <ScanGroupView id="actions" items={actions} />
           <ScanGroupView id="settings" items={settings} />
           <p>Family Phone is a communication aid prototype.</p>

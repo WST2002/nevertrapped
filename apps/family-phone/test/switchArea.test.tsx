@@ -133,3 +133,87 @@ describe('first press after a pause only resumes', () => {
     expect(engine.isDialogOpen()).toBe(true);
   });
 });
+
+describe('Switch_Area labels follow the Switch_Key', () => {
+  function useEnterEngine(): void {
+    engine.destroy();
+    engine = new ScanEngine({ scanSpeedMs: 1000, switchKey: 'Enter', budget: 12, debounceMs: 0 });
+    engine.start();
+  }
+
+  it('start screen shows the Space start label', () => {
+    goTo('start');
+    const area = screen.getByTestId('switch-area');
+    expect(area.textContent).toBe('Press SPACE or tap here to start');
+    expect(area.classList.contains('switch-area-start')).toBe(true);
+  });
+
+  it('start screen shows the Enter start label', () => {
+    useEnterEngine();
+    goTo('start');
+    expect(screen.getByTestId('switch-area').textContent).toBe('Press ENTER or tap here to start');
+  });
+
+  it('home shows the Space label and no start class', () => {
+    goTo('home');
+    pressKey(); // enter the actions group so scanning runs
+    const area = screen.getByTestId('switch-area');
+    expect(area.textContent).toBe('Tap here or press SPACE');
+    expect(area.classList.contains('switch-area-start')).toBe(false);
+  });
+
+  it('home shows the Enter label', () => {
+    useEnterEngine();
+    goTo('home');
+    expect(screen.getByTestId('switch-area').textContent).toBe('Tap here or press ENTER');
+  });
+
+  it('shows the paused label while paused, then the normal label', () => {
+    goTo('home');
+    act(() => engine.pause());
+    expect(screen.getByTestId('switch-area').textContent).toBe('Scanning is paused. Press to start again.');
+    tap();
+    expect(screen.getByTestId('switch-area').textContent).toBe('Tap here or press SPACE');
+  });
+
+  it('an Enter keydown calls engine.press once', () => {
+    useEnterEngine();
+    goTo('start');
+    const spy = vi.spyOn(engine, 'press');
+    act(() => {
+      fireEvent.keyDown(document, { key: 'Enter' });
+      fireEvent.keyUp(document, { key: 'Enter' });
+    });
+    expect(spy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Switch_Area pressed flash', () => {
+  it('flashes on a tap and lasts at least 150 ms', () => {
+    vi.useFakeTimers();
+    try {
+      goTo('home');
+      tap();
+      const area = screen.getByTestId('switch-area');
+      expect(area.classList.contains('is-pressed')).toBe(true);
+      act(() => {
+        vi.advanceTimersByTime(149);
+      });
+      expect(area.classList.contains('is-pressed')).toBe(true);
+      act(() => {
+        vi.advanceTimersByTime(100);
+      });
+      expect(area.classList.contains('is-pressed')).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('flashes on the Switch_Key', () => {
+    goTo('home');
+    act(() => {
+      fireEvent.keyDown(document, { key: ' ' });
+    });
+    expect(screen.getByTestId('switch-area').classList.contains('is-pressed')).toBe(true);
+  });
+});

@@ -32,7 +32,7 @@ function ids(): string[] {
 describe('App screens', () => {
   it('starts on the Start_Screen with one Switch_Area outside every scan group', () => {
     render(<App engine={engine} />);
-    expect(screen.getByText('Press SPACE to start')).toBeTruthy();
+    expect(screen.getByText('Press SPACE or tap here to start')).toBeTruthy();
     const area = screen.getByTestId('switch-area');
     expect(area.closest('[data-scan-group]')).toBeNull();
     expect(document.querySelectorAll('[data-testid="switch-area"]')).toHaveLength(1);

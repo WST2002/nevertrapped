@@ -1,29 +1,27 @@
+@import "@nevertrapped/ui-theme/tokens.css";
+
 :root {
-  --bg: #ffffff;
-  --text: #000000;
-  --item-bg: #f1f1f1;
+  --bg: var(--background);
+  --item-bg: var(--surface);
   --item-border: #000000;
   --outline: #000000;
   --outline-width: 8px;
-  --switch-bg: #00306e;
+  --switch-bg: var(--accent);
   --switch-text: #ffffff;
   --base-size: 32px;
   --emergency-size: 64px;
   --item-min-size: 80px;
+  --tile-radius: 16px;
+  --switch-area-height: 20vh;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #000000;
-    --text: #ffffff;
-    --item-bg: #1c1c1c;
     --item-border: #ffffff;
     --outline: #ffffff;
-    --switch-bg: #ffd54a;
     --switch-text: #000000;
   }
 }
-
 * {
   box-sizing: border-box;
 }
@@ -36,9 +34,9 @@ body,
   overflow-x: hidden;
   background: var(--bg);
   color: var(--text);
-  font-family: system-ui, sans-serif;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   font-size: 32px;
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
 h1 {
@@ -97,15 +95,15 @@ a {
   min-width: var(--item-min-size);
   min-height: var(--item-min-size);
   max-width: 100%;
-  padding: 12px 24px;
+  padding: 16px 24px;
   font: inherit;
   font-size: 32px;
   font-weight: bold;
   text-align: center;
   color: var(--text);
   background: var(--item-bg);
-  border: 4px solid var(--item-border);
-  border-radius: 12px;
+  border: 2px solid var(--item-border);
+  border-radius: var(--tile-radius);
   cursor: pointer;
 }
 
@@ -197,4 +195,58 @@ input:focus-visible {
   border-top: var(--outline-width) solid var(--outline);
   user-select: none;
   touch-action: manipulation;
+}
+
+/* Item highlight: bold fill, dark text and a small size increase. */
+.scan-item:focus,
+.scan-item:focus-visible,
+.scan-item[data-scan-highlight] {
+  color: var(--highlight);
+  background: var(--highlight-bg);
+  transform: scale(1.04);
+}
+
+/* Group highlight: thick accent outline plus a tint, so it is not colour alone. */
+.scan-group:focus,
+.scan-group[data-scan-highlight] {
+  outline: 6px solid var(--accent);
+  outline-offset: 2px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-item:focus,
+  .scan-item:focus-visible,
+  .scan-item[data-scan-highlight] {
+    transform: none;
+  }
+}
+
+/* Brief flash when the bar is pressed by key or by tap. */
+.switch-area.is-pressed {
+  color: var(--switch-bg);
+  background: var(--switch-text);
+  outline: var(--outline-width) solid var(--switch-bg);
+  outline-offset: calc(-1 * var(--outline-width));
+}
+
+/* The start screen bar is at least three tiles tall. */
+.switch-area.switch-area-start {
+  min-height: max(var(--switch-area-height), calc(3 * var(--item-min-size)));
+}
+
+/* The taller start bar needs matching room under the start content. */
+.shell[data-screen='start'] .screen {
+  padding-bottom: calc(max(var(--switch-area-height), 3 * var(--item-min-size)) + 32px);
+}
+
+/* Narrow phones: keep tiles inside the screen. */
+@media (max-width: 480px) {
+  .scan-item {
+    width: 100%;
+    padding: 16px;
+  }
+  .emergency-text {
+    font-size: 64px;
+  }
 }

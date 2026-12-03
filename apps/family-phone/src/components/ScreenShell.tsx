@@ -21,7 +21,7 @@ export function ScreenShell({ screen, engine, children, contentRef, hideSwitchAr
       <main className="screen" ref={contentRef}>
         {children}
       </main>
-      {hideSwitchArea ? null : <SwitchArea engine={engine} />}
+      {hideSwitchArea ? null : <SwitchArea engine={engine} start={screen === 'start'} />}
     </div>
   );
 }
