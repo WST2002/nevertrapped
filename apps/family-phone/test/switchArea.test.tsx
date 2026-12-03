@@ -158,14 +158,14 @@ describe('Switch_Area labels follow the Switch_Key', () => {
     goTo('home');
     pressKey(); // enter the actions group so scanning runs
     const area = screen.getByTestId('switch-area');
-    expect(area.textContent).toBe('Tap here or press SPACE');
+    expect(area.textContent).toBe('Press SPACE or tap here');
     expect(area.classList.contains('switch-area-start')).toBe(false);
   });
 
   it('home shows the Enter label', () => {
     useEnterEngine();
     goTo('home');
-    expect(screen.getByTestId('switch-area').textContent).toBe('Tap here or press ENTER');
+    expect(screen.getByTestId('switch-area').textContent).toBe('Press ENTER or tap here');
   });
 
   it('shows the paused label while paused, then the normal label', () => {
@@ -173,7 +173,7 @@ describe('Switch_Area labels follow the Switch_Key', () => {
     act(() => engine.pause());
     expect(screen.getByTestId('switch-area').textContent).toBe('Scanning is paused. Press to start again.');
     tap();
-    expect(screen.getByTestId('switch-area').textContent).toBe('Tap here or press SPACE');
+    expect(screen.getByTestId('switch-area').textContent).toBe('Press SPACE or tap here');
   });
 
   it('an Enter keydown calls engine.press once', () => {

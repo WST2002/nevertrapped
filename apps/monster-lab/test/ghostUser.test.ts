@@ -90,7 +90,7 @@ describe('Ghost_User', () => {
     expect(b.pressesUsed).toBe(a.pressesUsed);
   });
 
-  it('sets the scan speed to 600 at the start of a run', async () => {
+  it('sets the scan speed to Ghost_Speed (1000 ms) at the start of a run', async () => {
     const build = noMonster.buildVariant('control');
     document.body.appendChild(build.container);
     const engine = createTaskEngine(build);
@@ -99,7 +99,7 @@ describe('Ghost_User', () => {
     const p = runGhost(engine, TASK_COPY_SCREEN_ID, build).finally(() => {
       done = true;
     });
-    expect(engine.getConfig().scanSpeedMs).toBe(600);
+    expect(engine.getConfig().scanSpeedMs).toBe(1000);
     for (let i = 0; i < 20000 && !done; i++) await vi.advanceTimersByTimeAsync(50);
     expect((await p).outcome).toBe('escaped');
     engine.destroy();

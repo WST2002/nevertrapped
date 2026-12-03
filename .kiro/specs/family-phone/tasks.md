@@ -79,7 +79,7 @@ Build `apps/family-phone/` (`@nevertrapped/family-phone`) as a static Vite + Rea
     - _Requirements: 2.1, 2.2, 2.6, 3.1, 3.2_
   - [x] 6.2 Implement Call_Dialog and Call_Screen
     - Open Call_Dialog with `engine.openDialog`, with and without a Call_Link, and return focus to the Video call item on close
-    - Call_Screen calls `window.open(callLink, '_blank', 'noopener')`, shows "Calling <Contact_Name>...", and has a Back item
+    - Call_Screen calls `window.open(callLink, '_blank', 'noopener')`, shows "Opening video call with <Contact_Name>...", and has a Back item
     - Record App_Event_Log events for both
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 10.2, 10.3_
   - [x] 6.3 Implement Music_Screen

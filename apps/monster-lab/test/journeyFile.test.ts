@@ -13,10 +13,16 @@ describe('run-the-control-and-see-escaped.json', () => {
     expect(journey.app).toBe('monster-lab');
   });
 
-  it('has exactly the three expected steps', () => {
+  it('selects the control, releases the ghost user, follows the press counter, and ends on ESCAPED', () => {
+    // Each expect waits at most 3 s, so the run is followed press by press until ESCAPED.
     expect(journey.steps).toEqual([
       { select: 'No monster' },
       { select: 'Release the ghost user' },
+      { expect: { text: 'The ghost user is trying the task' } },
+      { expect: { text: 'Presses: 1 of 12' } },
+      { expect: { text: 'Presses: 2 of 12' } },
+      { expect: { text: 'Presses: 3 of 12' } },
+      { expect: { text: 'Presses: 4 of 12' } },
       { expect: { text: 'ESCAPED' } },
     ]);
   });

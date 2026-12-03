@@ -43,9 +43,14 @@ export interface ScanItem {
 export interface ScanGroup {
   readonly id: string;
   readonly element: HTMLElement | null;
-  /** Real items, then Pause (first group only), then Back last. */
+  /**
+   * Real items, then Pause, then Back last. Every group has Pause, except a
+   * later group where it would push that group's Back over the budget.
+   */
   readonly items: ReadonlyArray<ScanItem>;
   readonly backItem: ScanItem;
+  /** The first group of its screen: always scanned, always has Pause. */
+  readonly isFirst: boolean;
 }
 
 export interface ScanRoot {
@@ -231,6 +236,7 @@ export function buildScanTree(spec: ScanTreeSpec, options: BuildOptions = {}): S
       items,
       // assigned below; the object is built before items are filled in
       backItem: undefined as unknown as ScanItem,
+      isFirst: groupIndex === 0,
     };
 
     for (const is of gs.items) {
@@ -258,14 +264,12 @@ export function buildScanTree(spec: ScanTreeSpec, options: BuildOptions = {}): S
       placed.push(id);
     }
 
-    if (groupIndex === 0) {
-      items.push({
-        id: stableId(gs.id, PAUSE_LOCAL_ID),
-        kind: 'pause',
-        element: null,
-        group,
-      });
-    }
+    items.push({
+      id: stableId(gs.id, PAUSE_LOCAL_ID),
+      kind: 'pause',
+      element: null,
+      group,
+    });
     const backItem: ScanItem = {
       id: stableId(gs.id, BACK_LOCAL_ID),
       kind: 'back',
@@ -284,12 +288,14 @@ export function buildScanTree(spec: ScanTreeSpec, options: BuildOptions = {}): S
     firstGroup: groups[0]!,
   };
 
+  const budget = options.budget ?? Infinity;
+  dropPauseOverBudget(root, budget);
+
   if (!isHome) {
     const hasHome = root.firstGroup.items.some((i) => i.kind === 'home' && isEligible(i));
     if (!hasHome) throw new HomeMissingError(screenId);
   }
 
-  const budget = options.budget ?? Infinity;
   const max = maxReachCost(root);
   if (max > budget) throw new BudgetExceededError(max, budget);
 
@@ -305,10 +311,31 @@ export function eligibleItems(group: ScanGroup): ScanItem[] {
   return group.items.filter(isEligible);
 }
 
-/** A group is skipped when its only eligible item is its Back item. */
+/**
+ * A group is skipped when it has no eligible real item (only its Pause and
+ * Back steps are left). The first group is never skipped, so a screen always
+ * has somewhere to pause.
+ */
 export function isGroupSkipped(group: ScanGroup): boolean {
-  const eligible = eligibleItems(group);
-  return eligible.every((i) => i.kind === 'back');
+  if (group.isFirst) return false;
+  return eligibleItems(group).every((i) => i.kind === 'back' || i.kind === 'pause');
+}
+
+/**
+ * Removes Pause from each later scanned group whose Back would otherwise cost
+ * more than the budget. Pause sits just before Back, so taking it out lowers
+ * that group's Back by one and changes nothing else.
+ */
+function dropPauseOverBudget(root: ScanRoot, budget: number): void {
+  if (budget === Infinity) return;
+  scannableGroups(root).forEach((group, i) => {
+    if (group.isFirst) return;
+    const positions = eligibleItems(group).length;
+    if (i + (positions - 1) + 3 <= budget) return;
+    const items = group.items as ScanItem[];
+    const at = items.findIndex((item) => item.kind === 'pause');
+    if (at >= 0) items.splice(at, 1);
+  });
 }
 
 /** Groups the scanner visits, in order (Back-only groups excluded). */

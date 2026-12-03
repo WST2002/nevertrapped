@@ -68,7 +68,7 @@ packages/journeys/src/
 - **One decision core, two drivers.** `selectLogic.ts` is parameterized entirely over a small `SelectDriver` interface (read tree snapshot, press, wait, now, counter). The CLI supplies a Playwright-backed driver (`packages/journeys/src/runner/driver.ts`, unchanged in its public shape); Monster_Lab supplies a Task_Engine-backed driver (`ghostDriver.ts`). Neither driver nor the decision logic needs to know about the other's environment.
 - **Monsters are data + a DOM builder, not forked apps.** Each Monster module exports a pure function `buildVariant(kind: 'broken' | 'fixed'): { container: HTMLElement; spec: ScanTreeSpec }` plus its description and fix note. `control.ts` has only one Variant. This keeps the four traps small, inspectable, and easy to verify against the Requirement 5 facts.
 - **No Halloween leakage.** Only files under `apps/monster-lab` reference ghosts, monsters or dark Halloween copy. Shared_Core and the copied Talk Board components stay wording-neutral; Monster_Lab's own `theme.css` and copy (card titles, Fix_Notes, card headings) carry the theme.
-- **Determinism by construction.** The Task_Engine is always constructed fresh per Ghost_Run with `scanSpeedMs: 600` (Ghost_Speed) and `budget: 12`, using `scan-core`'s real scheduler (no fake clock in production code, only in tests). No Monster or Variant reads `Math.random`, `Date.now` or the network — each Variant's DOM/spec is a fixed, hand-authored structure.
+- **Determinism by construction.** The Task_Engine is always constructed fresh per Ghost_Run with `scanSpeedMs: 1000` (Ghost_Speed) and `budget: 12`, using `scan-core`'s real scheduler (no fake clock in production code, only in tests). No Monster or Variant reads `Math.random`, `Date.now` or the network — each Variant's DOM/spec is a fixed, hand-authored structure.
 
 ## Components and Interfaces
 
@@ -173,7 +173,7 @@ Each Monster's `buildVariant` constructs the Task_Copy DOM (phrase group "Needs"
 - **Surprise_Popup**: `onSelect` for "I am thirsty" opens a dialog (via `engine.openDialog`) built with `isHome: true` and only an "OK" item — no Back-closing route, no Home item — reproducing the `dialog-trap` fixture pattern from `packages/journeys/test/fixtures/dialog-trap`. Fixed_Variant instead builds the dialog with a "Back" affordance that calls `engine.closeDialog()`.
 - **Hidden_Button**: the "Speak" element is given `style.display = 'none'` in the broken spec/DOM. Fixed_Variant removes that style.
 - **Focus_Thief**: the "Speak" element exists in the DOM but is appended outside any `data-scan-group` container and omitted from the `ScanTreeSpec.groups[...].items` passed to `buildScanTree` — reproducing the `outside-group` fixture pattern. Fixed_Variant places it back inside the actions group's spec.
-- **Endless_List**: a paged list. "Needs" holds 40 items in total, 5 per page, with a "More" scan item on pages 1–7; "I am thirsty" is the last item, on page 8. Selecting "More" swaps the DOM page and calls `engine.setTree` then `engine.resume()` from the `attach(engine)` hook (as `surprisePopup.ts` does). Each "More" costs 2 real presses, so 7 Mores = 14 > 12. The Task_Engine does NOT pass scan-core's `budget` (reach cost; it rejects 40-item trees). The 12 is the PressCounter budget.
+- **Endless_List**: a paged list. "Needs" holds 40 items in total, 5 per page, with a "More" scan item first on pages 1–7 (first, so a run stays short at Ghost_Speed); "I am thirsty" is the last item, on page 8. Selecting "More" swaps the DOM page and calls `engine.setTree` then `engine.resume()` from the `attach(engine)` hook (as `surprisePopup.ts` does). Each "More" costs 2 real presses, so 7 Mores = 14 > 12. The Task_Engine does NOT pass scan-core's `budget` (reach cost; it rejects 40-item trees). The 12 is the PressCounter budget.
   - **Ghost rule (task 4.2):** `runSelectStep` fails at once with "not in any scan group" and 0 presses when its target is not in the current tree, even if "More" exists. So `runGhost` must first loop: while the live tree has no "I am thirsty" item and has a "More" item, `await runSelectStep(driver, 'More', opts)` and return its failure if it fails. Then it runs `runSelectStep(driver, 'I am thirsty', opts)`. After 6 Mores (12 presses) the 7th "More" is in the tree and its first press would be press 13, so `runSelectStep` fails with "press budget exceeded" exactly (precedence row 5). The same doc comment sits above `buildEndlessList` in `endlessList.ts`.
   - Fixed_Variant splits the 40 items into groups of 5 with "I am thirsty" in the first group, so the whole Task_Goal takes 4 presses.
 - **Control**: a plain, untrapped Task_Copy — equivalent to Talk Board's own "Needs"/"actions" groups, trimmed to the two controls the Task_Goal needs.
@@ -198,11 +198,11 @@ Transitions:
 - select "Show the fix" while `trapped` → Task_Copy swapped to that Monster's `fixed` Variant, Fix_Note shown, Press_Counter = 0, result card cleared, immediately re-enters `running` with a new `runGhost` call.
 - select "Try another monster" while `escaped` → `picking`, chosen = none.
 
-The Lab_Engine (one `ScanEngine` instance for the whole app's controls: 5 Monster_Cards, release, show-the-fix, try-another, try-again, each inside one group with a visible Back item) is rebuilt via `setTree` whenever the visible control set changes, following the same `installTree`-after-layout pattern Talk Board's `App.tsx` uses. It keeps scanning continuously; it is never torn down mid-run (Requirement 10.7), so the visitor's own input is never starved while the Ghost_User runs on its separate Task_Engine.
+The Lab_Engine (one `ScanEngine` instance for the whole app's controls: 5 Monster_Cards, release, show-the-fix, try-another, try-again, each inside one group with a visible Back item) is rebuilt via `setTree` whenever the visible control set changes, following the same `installTree`-after-layout pattern Talk Board's `App.tsx` uses. It is paused while a Ghost_Run is in progress and a press then does nothing (Requirement 10.7); every run ends by itself (finish, trap, or the 60 s stop), and the Lab_Engine resumes on the result. On a result it enters the Next group, and group-level highlights do not scroll the page until the visitor presses, so the result card stays in view.
 
 ### USER_TRAPPED_Card / ESCAPED_Card
 
-`TrapReportCard` takes the `GhostRunResult.autopsy` (an `Autopsy` from Shared_Core's existing `autopsyBuilder.ts`) and renders the same labels as `AUTOPSY_LABELS`/`REPAIR_HINTS`/`FailureReason` text, reusing `renderAutopsyText`'s field set but rendering to JSX rows instead of plain text lines, so the wording is provably identical to the CLI's. Fields present in the `Autopsy` object are shown; fields absent are omitted, matching `buildAutopsy`'s "observed facts only" contract.
+`TrapReportCard` takes the `GhostRunResult.autopsy` (an `Autopsy` from Shared_Core's existing `autopsyBuilder.ts`) and `GhostRunResult.names` (button text of the last item, and the control it was stuck on). It leads with Reason, Step and a plain-English Hint (one per `FailureReason`, kept in the app), then Presses as "N of 12", Target and Stuck on; screen, group, item and journey sit under a small "Details" line with plain names. Labels and Reason text come from `AUTOPSY_LABELS` and `FailureReason`; the CLI keeps `REPAIR_HINTS`. Fields present in the `Autopsy` object are shown; fields absent are omitted, matching `buildAutopsy`'s "observed facts only" contract.
 
 ## Data Models
 
@@ -302,9 +302,9 @@ For any Ghost_Run that ends with a Failure_Reason, the Monster_Lab shows the USE
 
 **Validates: Requirements 6.1, 8.1**
 
-### Property 12: Trap_Report shows exactly its observed fields, with Shared_Core wording
+### Property 12: Trap_Report shows exactly its observed facts, in plain English, Reason first
 
-For any Ghost_Run that ends with a Failure_Reason, the USER_TRAPPED_Card shows a row for each field present on the resulting Autopsy object and no row for a field absent from it, and the label, Failure_Reason text and repair hint text shown equal the corresponding text from Shared_Core's `AUTOPSY_LABELS`, `FailureReason` values and `REPAIR_HINTS`.
+For any observed facts, the USER_TRAPPED_Card shows Reason, Step, Hint, Presses and Target first (when observed), then Screen, Last highlighted group, Last highlighted item and Journey under "Details", and no row for a fact that was not observed. Labels and the Failure_Reason text equal Shared_Core's `AUTOPSY_LABELS` and `FailureReason` values; the Hint equals the app's plain hint for that reason; Presses reads "N of B".
 
 **Validates: Requirements 6.2, 6.3, 6.4**
 
@@ -334,7 +334,7 @@ For any Variant, running the Ghost_User against a freshly created Task_Engine fo
 
 ### Property 17: Ghost_Speed is enforced regardless of prior settings
 
-For any scan speed value a prior run or saved setting might have left on an engine, starting a new Ghost_Run configures the Task_Engine's scan speed to 600 ms before the run begins.
+For any scan speed value a prior run or saved setting might have left on an engine, starting a new Ghost_Run configures the Task_Engine's scan speed to 1000 ms before the run begins.
 
 **Validates: Requirements 9.3**
 
@@ -350,9 +350,9 @@ For any number of taps or clicks on the Switch_Area, the Lab_Engine registers ex
 
 **Validates: Requirements 10.6**
 
-### Property 20: Lab_Engine never stops scanning during a Ghost_Run
+### Property 20: Lab_Engine waits during a Ghost_Run, and the run always ends by itself
 
-For any point in time while a Ghost_Run is in progress, the Lab_Engine's state is one of its active scanning states, never a state with no current highlight.
+For any sequence of waits and presses while a Ghost_Run is in progress, the Lab_Engine stays paused, the run is not cancelled and the chosen card stays chosen; when the run ends (here by the 60 s stop) the Lab_Engine scans again.
 
 **Validates: Requirements 10.7**
 
@@ -378,7 +378,7 @@ For any visible text node rendered by Monster_Lab outside the Trap_Report's fiel
 
 **Unit tests** (one or a few concrete examples each):
 
-- Static/structural checks: five Monster_Cards with correct titles and descriptions (1.1, 1.2); "Pick a monster first" message with nothing chosen (1.5); release action label and in-progress text (2.1, part of 2.4's message); Ghost_Cursor's ghost symbol and "Ghost" text (3.4); "Speak" produces the caption "I am thirsty" (3.5); Task_Engine constructed with budget 12 and speed 600 ms (4.2); Shared_Core module has no Node/Playwright/Vite import (4.6, via a source-text check mirroring `packages/journeys`'s existing Node-import test); Surprise_Popup/Hidden_Button/Focus_Thief/Endless_List broken-variant DOM shape and resulting reason, one test per Monster (5.1–5.5, 13.1); Control_Variant finishes within budget (5.8, 13.3); USER_TRAPPED_Card moves focus to "Show the fix" (6.6); both result cards convey state via heading + symbol (6.7, 8.3); "Show the fix" visible only while trapped (7.1); fixed-variant unit tests per Monster (7.4–7.7, 13.2); ESCAPED_Card's "Try another monster" returns to the no-card-chosen state (8.4); No_Monster run never shows USER_TRAPPED (8.5, 13.*); 60-second timeout message and "Try again" action (9.5); Space keydown prevents scroll (10.4); page hook installed on Lab_Engine (10.5); viewport layout with no horizontal scroll at the Small_Viewport and Large_Viewport (11.1, 11.2); dark-theme-only CSS (11.4); reduced-motion removes animation (11.6); disclaimer sentence present (11.8); Halloween wording confined to `apps/monster-lab` and absent from Shared_Core (12.1, 12.3, via source-text grep checks); no import of `apps/talk-board` from `apps/monster-lab` (12.4); Trap_Report wording equals `renderAutopsyText`'s output for the same facts (13.5); one end-to-end flow test from card choice through release, USER TRAPPED, Show the fix, to ESCAPED for one Monster (13.6); journey file content and app-not-built fallback (14.1–14.3, 14.5).
+- Static/structural checks: five Monster_Cards with correct titles and descriptions (1.1, 1.2); "Pick a monster first" message with nothing chosen (1.5); release action label and in-progress text (2.1, part of 2.4's message); Ghost_Cursor's ghost symbol and "Ghost" text (3.4); "Speak" produces the caption "I am thirsty" (3.5); Task_Engine constructed with budget 12 and speed 1000 ms (4.2); Shared_Core module has no Node/Playwright/Vite import (4.6, via a source-text check mirroring `packages/journeys`'s existing Node-import test); Surprise_Popup/Hidden_Button/Focus_Thief/Endless_List broken-variant DOM shape and resulting reason, one test per Monster (5.1–5.5, 13.1); Control_Variant finishes within budget (5.8, 13.3); USER_TRAPPED_Card moves focus to "Show the fix" (6.6); both result cards convey state via heading + symbol (6.7, 8.3); "Show the fix" visible only while trapped (7.1); fixed-variant unit tests per Monster (7.4–7.7, 13.2); ESCAPED_Card's "Try another monster" returns to the no-card-chosen state (8.4); No_Monster run never shows USER_TRAPPED (8.5, 13.*); 60-second timeout message and "Try again" action (9.5); Space keydown prevents scroll (10.4); page hook installed on Lab_Engine (10.5); viewport layout with no horizontal scroll at the Small_Viewport and Large_Viewport (11.1, 11.2); dark-theme-only CSS (11.4); reduced-motion removes animation (11.6); disclaimer sentence present (11.8); Halloween wording confined to `apps/monster-lab` and absent from Shared_Core (12.1, 12.3, via source-text grep checks); no import of `apps/talk-board` from `apps/monster-lab` (12.4); Trap_Report holds every fact of `renderAutopsyText`'s output for the same facts (13.5); one end-to-end flow test from card choice through release, USER TRAPPED, Show the fix, to ESCAPED for one Monster (13.6); journey file content and app-not-built fallback (14.1–14.3, 14.5).
 - Integration-style: `npm run journeys` runs the new Monster_Lab journey alongside Talk Board's and Family Phone's existing journeys (14.4) — left to the existing CLI/CI flow, not a new unit test.
 
 **Property tests** (minimum 100 iterations each, `fast-check`):

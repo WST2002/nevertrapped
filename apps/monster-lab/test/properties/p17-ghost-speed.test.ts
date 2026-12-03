@@ -22,7 +22,7 @@ afterEach(() => {
 });
 
 describe('Feature: monster-lab, Property 17: Ghost_Speed is enforced regardless of prior settings', () => {
-  it('**Validates: Requirements 9.3** a new Ghost_Run sets the scan speed to 600 ms', async () => {
+  it('**Validates: Requirements 9.3** a new Ghost_Run sets the scan speed to 1000 ms', async () => {
     await fc.assert(
       fc.asyncProperty(fc.integer({ min: MIN_SCAN_SPEED_MS, max: MAX_SCAN_SPEED_MS }), async (prior) => {
         const build = noMonster.buildVariant('control');
@@ -31,7 +31,7 @@ describe('Feature: monster-lab, Property 17: Ghost_Speed is enforced regardless 
         engine.setScanSpeed(prior);
         expect(engine.getConfig().scanSpeedMs).toBe(prior);
         const p = runGhost(engine, TASK_COPY_SCREEN_ID, build).catch(() => undefined);
-        expect(engine.getConfig().scanSpeedMs).toBe(600);
+        expect(engine.getConfig().scanSpeedMs).toBe(1000);
         engine.destroy();
         await vi.advanceTimersByTimeAsync(0);
         void p;

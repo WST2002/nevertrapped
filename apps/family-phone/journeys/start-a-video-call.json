@@ -9,6 +9,6 @@
     { "select": "Video call family" },
     { "expect": { "text": "Call Family now?" } },
     { "select": "Call now" },
-    { "expect": { "text": "Calling Family..." } }
+    { "expect": { "text": "Opening video call with Family..." } }
   ]
 }

@@ -17,7 +17,7 @@ export function switchKeyName(key: string): string {
 /** A touch screen has no key to name, so the bar only says "Tap here". */
 export function barLabel(key: string, paused: boolean, touch = false): string {
   if (paused) return 'Scanning is paused. Press to start again.';
-  return touch ? 'Tap here' : `Tap here or press ${switchKeyName(key)}`;
+  return touch ? 'Tap here' : `Press ${switchKeyName(key)} or tap here`;
 }
 
 export function startLabel(key: string, touch = false): string {

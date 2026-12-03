@@ -4,7 +4,7 @@
 
 **scan-core** is the one-switch scanning engine for NeverTrapped: a framework-light TypeScript package at `packages/scan-core/` that lets a person who can press only one key operate any web app. The engine builds a **scan tree** (`ScanRoot` → `ScanGroup` → `ScanItem`), moves a visible **Highlight** group-by-group then item-by-item on a timer, and acts on a single accepted **Press** of the switch key (Space by default, plus at most one extra configurable key).
 
-The defining guarantee is the **Last Exit invariant**: an engine-owned **Back item** is the last item of every group (never hideable, disableable, or removable by app code), every non-home screen must carry a **Home item** in its first group (the engine throws if absent), and an engine-owned synthetic **Pause item** sits in the first group of every screen. Together these guarantee a one-switch user is never trapped.
+The defining guarantee is the **Last Exit invariant**: an engine-owned **Back item** is the last item of every group (never hideable, disableable, or removable by app code), every non-home screen must carry a **Home item** in its first group (the engine throws if absent), and an engine-owned synthetic **Pause item** sits just before Back in every group (a later group drops it only when its Back would then exceed the budget). Together these guarantee a one-switch user is never trapped.
 
 The engine is an explicit **finite state machine** driven by two input streams — **advances** (from the injectable Scheduler) and **accepted Presses** (from the press handler). That model makes the seven invariants machine-verifiable with [fast-check](https://fast-check.dev/docs/core-blocks/properties/) property-based tests over generated scan trees. A single injectable **Scheduler** (`now()`, `setTimeout()`, `clearTimeout()`) provides both event-log timestamps and Highlight-advance scheduling, so tests drive the engine deterministically without real time.
 
@@ -12,9 +12,9 @@ This design realizes the 19 requirements in `requirements.md`, drawing on the sc
 
 ### Design decisions
 
-- **Back and Pause are engine-owned synthetic items.** Pressing **Back** emits `back` and returns to group-level scanning (screen tree) or closes the dialog and restores the saved snapshot (dialog tree); it is synthetic so no `element.click()` fires. **Pause** is synthetic (like Back), placed in the first group of every screen, always visible/enabled/present; activating it emits only `pause` (no `activate`, no `click`) and enters the Paused state. The One-Press-One-Action invariant constrains the set `{enter, activate, back, pause, resume}` — each accepted press yields at most one event from that set and at most one `click()` (only for real action/home items).
-- **The engine starts Paused.** On load the Highlight rests on the first eligible group and the timer is off; the first accepted press emits only `resume` and starts scanning without activating anything. Thereafter Paused is entered only by activating the Pause item (5.5). Presses during PostActivate are ignored (no event, no action — 5.7).
-- **reachCost counts the start press.** `reachCost(item) = i + p + 3` (the `resume` start press + `enter` + `activate` presses, plus `i` group advances and `p` item advances). `maxReachCost` indexes only eligible, non-skipped groups; Back-only groups are excluded because their only enabled item is the engine-owned Back, never a user target.
+- **Back and Pause are engine-owned synthetic items.** Pressing **Back** emits `back` and returns to group-level scanning (screen tree) or closes the dialog and restores the saved snapshot (dialog tree); it is synthetic so no `element.click()` fires. **Pause** is synthetic (like Back), placed just before Back in every group (except a later group whose Back would then exceed the budget), always visible/enabled/present; activating it emits only `pause` (no `activate`, no `click`) and enters the Paused state. The One-Press-One-Action invariant constrains the set `{enter, activate, back, pause, resume}` — each accepted press yields at most one event from that set and at most one `click()` (only for real action/home items).
+- **The engine starts Paused.** On load the Highlight rests on the first eligible group and the timer is off; the first accepted press emits only `resume` and starts scanning without activating anything. Thereafter Paused is entered only by activating a Pause item (5.5). Resuming from Pause (or Back) moves the Highlight to the group's first eligible real item (`resume`, then `highlight`), so the user never restarts on a step (5.4). Presses during PostActivate are ignored (no event, no action — 5.7).
+- **reachCost counts the start press.** `reachCost(item) = i + p + 3` (the `resume` start press + `enter` + `activate` presses, plus `i` group advances and `p` item advances). `maxReachCost` indexes only eligible, non-skipped groups; groups with no eligible real item (only Pause and Back left) are excluded, except the first group, which is always scanned.
 - **setTree is transactional.** The whole candidate tree is built and validated before install; on any failure the previous tree is kept (no half-swap). `maxReachCost ≤ budget` is one of the checks, so a trapping tree fails fast at integration/test time.
 - **One eligibility function everywhere.** A single `isEligible()` drives the scanner, focus, activation, and rebuild; it is re-checked immediately before moving focus and before calling `click()`.
 
@@ -62,7 +62,7 @@ flowchart LR
     Tree -- maxReachCost --> API
 ```
 
-1. The app hands the engine a `ScanTreeSpec`. `tree.ts` validates it, appends a Back item to every group, requires a Home item in the first group of every non-home screen, injects the Pause item into the first group of every screen, assigns **stable ids**, and produces the internal `ScanTree`.
+1. The app hands the engine a `ScanTreeSpec`. `tree.ts` validates it, appends a Back item to every group, requires a Home item in the first group of every non-home screen, injects a Pause item just before Back in every group (dropped from a later group only when its Back would then exceed the budget), assigns **stable ids**, and produces the internal `ScanTree`.
 2. `engine.ts` owns all behavior as an FSM, driven by advances (Scheduler) and accepted Presses (`input.ts`).
 3. On each transition it updates the Highlight, writes to the event log, moves DOM focus, and announces enter/activate through the live region (`a11y.ts`).
 4. A `MutationObserver` on the app root rebuilds the tree on live page changes; the engine reconciles the Highlight by stable id.
@@ -129,7 +129,7 @@ export class ScanEngine {
 
 ### Component notes
 
-- **tree.ts** — Builder, validation, eligibility, reachCost. Builds a `ScanTree` from a `ScanTreeSpec` (flat groups, no nesting — 1.1; each control in exactly one group — 1.2), appends the engine-owned Back to every group (1.3), injects the engine-owned Pause into the first group of every screen (5.1), requires Home in the first group of non-home screens (throws `HomeMissingError` — 1.4), rejects unplaceable controls (1.5), assigns stable ids. `setTree` is **transactional**: build + validate the whole candidate before install; on error keep the previous tree. Validation checks ≥1 group, unique group ids, unique item ids per group, stable id = `groupId/itemId`, Home present **and eligible** on non-home screens, and `maxReachCost ≤ budget`. If Home becomes ineligible during a live change, log an `integration-error` event and `console.error` — never silently continue.
+- **tree.ts** — Builder, validation, eligibility, reachCost. Builds a `ScanTree` from a `ScanTreeSpec` (flat groups, no nesting — 1.1; each control in exactly one group — 1.2), appends the engine-owned Back to every group (1.3), injects the engine-owned Pause just before Back in every group, dropping it from a later group only when that group's Back would exceed the budget (5.1), requires Home in the first group of non-home screens (throws `HomeMissingError` — 1.4), rejects unplaceable controls (1.5), assigns stable ids. `setTree` is **transactional**: build + validate the whole candidate before install; on error keep the previous tree. Validation checks ≥1 group, unique group ids, unique item ids per group, stable id = `groupId/itemId`, Home present **and eligible** on non-home screens, and `maxReachCost ≤ budget`. If Home becomes ineligible during a live change, log an `integration-error` event and `console.error` — never silently continue.
 - **engine.ts** — The FSM (states, transitions, scanning, dialog snapshot, event log). Driven by Scheduler advances and accepted Presses. On each transition updates the Highlight, writes the event log, moves DOM focus, and announces.
 - **input.ts** — Listens for `keydown`/`keyup` on the switch key(s). **Accepted Press** = a non-repeat keydown of the switch key arriving ≥ `debounceMs` after the previous accepted press; auto-repeat and held keys are ignored until `keyup` resets state (3.7). Always `preventDefault` on the switch keys **except** when focus is in a text input, `textarea`, or `contenteditable` (3.6). Reset held-key state on window blur. Activation order: re-check eligibility → enter PostActivate → `element.click()` once (real items only). DOM focus moves through a single focus manager using `focus({preventScroll: true})`.
 - **scheduler.ts** — One injectable `Scheduler {now, setTimeout, clearTimeout}`. At most one pending callback at a time, guarded by a **generation counter** so stale callbacks (after pause, destroy, tree replacement, or dialog change) do nothing. Never `setInterval`. A scan-speed change keeps the remaining dwell of the current target and applies the new interval from the next advance (6.4).
@@ -161,7 +161,7 @@ export interface ScanRoot {
   readonly screenId: string;
   readonly isHome: boolean;
   readonly groups: ReadonlyArray<ScanGroup>;
-  readonly firstGroup: ScanGroup;    // must contain Home if !isHome; always contains Pause
+  readonly firstGroup: ScanGroup;    // must contain Home if !isHome; always contains Pause; never skipped
 }
 ```
 
@@ -176,7 +176,7 @@ A single `isEligible(item)` is shared by the scanner, focus, activation, and reb
 - not `disabled` (including a disabled `<fieldset>` ancestor)
 - not `aria-disabled="true"`
 
-Eligibility is recomputed on every rebuild and on demand; it is **re-checked immediately before moving focus and before calling `click()`**. A group is **skipped** when its only eligible item is the Back item (2.3).
+Eligibility is recomputed on every rebuild and on demand; it is **re-checked immediately before moving focus and before calling `click()`**. A group is **skipped** when it has no eligible real item (only its Pause and Back are left), except the first group of the screen, which is never skipped (2.3).
 
 ### Stable ids
 
@@ -206,7 +206,7 @@ States own: the current **focus** (group or item), the current **level** (group 
 | State | Focus | Timer | Meaning |
 |---|---|---|---|
 | `Paused` | first eligible group (on load) or current focus | off | Frozen Highlight. Initial state on load (5.6); thereafter entered only by activating the Pause item (5.5). Press → `resume` (5.4) |
-| `ScanningGroups` | a group | on | Advance group→group, skipping Back-only groups (2.1, 2.3) |
+| `ScanningGroups` | a group | on | Advance group→group, skipping groups with no eligible real item (2.1, 2.3) |
 | `ScanningItems` | an item | on | Advance item→item within the entered group, wrapping (2.2) |
 | `PostActivate` | the just-activated item | off (delay) | Waiting `postSelectDelayMs`; presses ignored (4.1, 5.7) |
 
@@ -219,7 +219,7 @@ stateDiagram-v2
     [*] --> Paused: start; highlight on first eligible group
     Paused --> ScanningGroups: press → resume (focus is a group)
     Paused --> ScanningItems: press → resume (focus is an item)
-    ScanningGroups --> ScanningGroups: advance → next eligible group (skip Back-only)
+    ScanningGroups --> ScanningGroups: advance → next eligible group (skip groups with no eligible real item)
     ScanningGroups --> ScanningItems: press → enter group, focus first eligible item
     ScanningItems --> ScanningItems: advance → next eligible item (wrap)
     ScanningItems --> PostActivate: press on action/home → activate (click once)
@@ -238,8 +238,8 @@ State transitions (same in screen and dialog context):
 | From | Event | Guard | To | Actions / Events |
 |---|---|---|---|---|
 | `Paused` | press | focus is group | `ScanningGroups` | emit `resume`; start timer (5.4, 5.6) |
-| `Paused` | press | focus is item | `ScanningItems` | emit `resume`; start timer (5.4) |
-| `ScanningGroups` | advance | — | `ScanningGroups` | focus ← next eligible group (skip Back-only); emit `highlight` (2.1, 2.3) |
+| `Paused` | press | focus is item | `ScanningItems` | on Pause/Back: focus ← first eligible real item of the group; emit `resume` (+ `highlight` if moved); start timer (5.4) |
+| `ScanningGroups` | advance | — | `ScanningGroups` | focus ← next eligible group (skip groups with no eligible real item); emit `highlight` (2.1, 2.3) |
 | `ScanningGroups` | press | — | `ScanningItems` | enter group; focus ← first eligible item; emit `enter`, `highlight` (3.1) |
 | `ScanningItems` | advance | — | `ScanningItems` | focus ← next eligible item (wrap last→first); emit `highlight` (2.2) |
 | `ScanningItems` | press | kind action/home | `PostActivate` | re-check eligibility; `click()` once; emit `activate`; start delay (3.2, 3.5, 4.1) |
@@ -415,7 +415,7 @@ The engine fails fast and descriptively at trust boundaries (tree build, configu
 | Dialog closes with prior target ineligible | dialog close, prior target no longer eligible | Move Highlight to the first eligible group of the screen (no throw) | 9.3 |
 | Engine destroyed | `destroy()` called | Disconnect observer, detach listeners, clear timer, drop refs; set destroyed flag; subsequent calls are no-ops | 8.3 |
 
-**Invariants the engine never violates even under error:** the Back item remains the last item of every group and stays visible/enabled/present (1.3); the Pause item stays visible/enabled/present in the first group of every screen (5.1); an accepted Press never produces more than one event from `{enter, activate, back, pause, resume}` or more than one `element.click()` (16.1).
+**Invariants the engine never violates even under error:** the Back item remains the last item of every group and stays visible/enabled/present (1.3); each Pause item stays visible/enabled/present just before Back (5.1); an accepted Press never produces more than one event from `{enter, activate, back, pause, resume}` or more than one `element.click()` (16.1).
 
 ## Testing Strategy
 
@@ -485,7 +485,7 @@ Concrete examples and edge cases, deliberately **not** property tests:
 - **Accepted-press rules:** keydown/keyup sequences with timestamps; press just under vs. just over `debounceMs`; auto-repeat keydown ignored; held key ignored until `keyup`; window-blur resets held state.
 - **Scan-speed timing:** dwell == speed per advance (fake scheduler); mid-dwell speed change keeps remaining dwell, applies new interval from next advance.
 - **Home-required error:** home screen without Home (ok); non-home without Home (throws, message names `screenId`); non-home with Home (ok).
-- **Built-tree structural checks:** a few representative specs → exactly one root, no nested groups, each control placed once, Back last & always eligible, Pause in first group of every screen.
+- **Built-tree structural checks:** a few representative specs → exactly one root, no nested groups, each control placed once, Back last & always eligible, Pause just before Back in every group (within budget).
 
 ### Integration tests (Playwright)
 

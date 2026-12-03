@@ -7,6 +7,10 @@
     { "expect": { "text": "Music playing" } },
     { "select": "Stop" },
     { "expect": { "text": "Music stopped" } },
+    { "select": "Play" },
+    { "expect": { "text": "Music playing" } },
+    { "select": "Stop" },
+    { "expect": { "text": "Music stopped" } },
     { "select": "Home" },
     { "expect": { "text": "Video call family" } }
   ]

@@ -89,7 +89,7 @@ describe('Settings_Screen', () => {
 
   it('Pause scanning pauses, and the first press only resumes', () => {
     openSettings();
-    act(() => screen.getByText('Pause scanning').click());
+    act(() => screen.getByText('Pause scanning now').click());
     expect(engine.getState()).toBe('Paused');
     act(() => engine.press());
     expect(engine.getState()).not.toBe('Paused');

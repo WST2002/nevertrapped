@@ -53,6 +53,16 @@ function focusedElement(eng: ScanEngine): HTMLElement | null | undefined {
   return group ? group.element : tree.groups.flatMap((g) => g.items).find((i) => i.id === id)?.element;
 }
 
+/** Lab_Engine events that come from a press of the switch. */
+const PRESS_EVENTS: ReadonlySet<string> = new Set(['enter', 'activate', 'back', 'pause', 'resume']);
+
+/** The words on the yellow bar. */
+function barText(pointerFine: boolean, paused: boolean, running: boolean): string {
+  if (running) return 'Please wait. The ghost user is trying the task.';
+  const press = pointerFine ? 'Press Space or tap here' : 'Tap here';
+  return paused ? `${press} to start` : press;
+}
+
 function kindFor(monster: MonsterDef): VariantKind {
   return monster.id === 'no-monster' ? 'control' : 'broken';
 }
@@ -78,8 +88,15 @@ export function App() {
   const [result, setResult] = useState<GhostRunResult | null>(null);
   const [fixNote, setFixNote] = useState<string | null>(null);
   const [stopped, setStopped] = useState(false);
+  const [labPaused, setLabPaused] = useState(true);
   const phaseRef = useRef<Phase>(phase);
   phaseRef.current = phase;
+  /** True from a result until the visitor's next press: the view stays on the result. */
+  const holdResultRef = useRef(false);
+  const pointerFine = useMemo(
+    () => typeof window.matchMedia === 'function' && window.matchMedia('(pointer: fine)').matches,
+    [],
+  );
 
   const emptyContainer = useMemo(() => document.createElement('div'), []);
   const chosen = MONSTERS.find((m) => m.id === chosenId) ?? null;
@@ -100,12 +117,15 @@ export function App() {
   useLayoutEffect(() => {
     const first = !shownRef.current;
     shownRef.current = true;
-    installTree(!first);
+    // The Lab waits while the ghost user runs; every run ends by itself (finish, trap or time-out).
+    installTree(!first && phase !== 'running');
     const eng = engineRef.current;
-    // Trapped: put the highlight on "Show the fix" (first item of the first group).
-    if (phase === 'trapped' && eng && eng.getState() === 'ScanningGroups' && eng.getFocusId() === NEXT_GROUP) {
+    const result = phase === 'trapped' || phase === 'escaped';
+    // A result: put the highlight on the first next action ("Show the fix" or "Try another monster").
+    if (result && eng && eng.getState() === 'ScanningGroups' && eng.getFocusId() === NEXT_GROUP) {
       eng.press();
     }
+    holdResultRef.current = result;
   }, [phase, chosenId, stopped, installTree]);
 
   useEffect(() => {
@@ -113,9 +133,23 @@ export function App() {
     eng.start(); // starts Paused
     installNeverTrappedHook(eng);
     const stopClipping = contentRef.current ? keepHighlightsInArea(contentRef.current) : () => {};
-    // Keep the highlighted Lab control on screen; during a run the view follows the ghost instead.
     const off = eng.onEvent((e) => {
-      if (e.type === 'highlight' && phaseRef.current !== 'running') reveal(focusedElement(eng));
+      // During a run a press does nothing: the Lab stays paused until the result.
+      if (e.type === 'resume' && phaseRef.current === 'running') {
+        eng.pause();
+        return;
+      }
+      setLabPaused(eng.getState() === 'Paused');
+      if (e.type !== 'highlight') {
+        if (PRESS_EVENTS.has(e.type)) holdResultRef.current = false;
+        return;
+      }
+      // Keep the highlighted Lab control on screen; during a run the view follows the ghost instead.
+      // On a result, group steps do not scroll, so the result stays in view until the visitor acts.
+      if (phaseRef.current === 'running') return;
+      const groupLevel = eng.getTree()?.groups.some((g) => g.id === e.targetId) ?? false;
+      if (holdResultRef.current && groupLevel) return;
+      reveal(focusedElement(eng));
     });
     return () => {
       off();
@@ -242,8 +276,14 @@ export function App() {
   if (phase === 'trapped' && kind !== 'broken') nextItems.push({ id: 'try-another', label: 'Try another monster', onSelect: onTryAnother });
 
   return (
-    <ScreenShell screen="home" onSwitchPress={press} contentRef={contentRef}>
+    <ScreenShell
+      screen="home"
+      onSwitchPress={press}
+      contentRef={contentRef}
+      switchText={barText(pointerFine, labPaused, phase === 'running')}
+    >
       <h1>Monster Lab</h1>
+      <p className="intro">The ghost user tries to say 'I am thirsty'. If it gets stuck, you see why, then the fix.</p>
       <p>Pick a monster. Then watch a ghost user who can press only one switch.</p>
       <p className="how-to">Press Space, or tap the yellow bar, when the white box is on what you want.</p>
 
@@ -276,7 +316,7 @@ export function App() {
       {fixNote ? <p data-testid="fix-note">{fixNote}</p> : null}
       {/* The next action sits above the result card, so both fit on screen together, even on a phone. */}
       {nextItems.length > 0 ? <ScanGroupView id={NEXT_GROUP} label="Next" items={nextItems} /> : null}
-      {phase === 'trapped' && result?.autopsy ? <TrapReportCard autopsy={result.autopsy} /> : null}
+      {phase === 'trapped' && result?.autopsy ? <TrapReportCard autopsy={result.autopsy} names={result.names} /> : null}
       {phase === 'escaped' && result ? <EscapedCard pressesUsed={result.pressesUsed} pressBudget={result.pressBudget} /> : null}
     </ScreenShell>
   );

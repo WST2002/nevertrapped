@@ -14,8 +14,12 @@ import {
 import type { VariantBuild } from '../monsters/types';
 import { createGhostDriver } from './ghostDriver';
 
-/** Ghost_Speed: ms per scan step. */
-export const GHOST_SPEED_MS = 600;
+/** Ghost_Speed: ms per scan step. Slow enough for a visitor to follow. */
+export const GHOST_SPEED_MS = 1000;
+/** How long the highlight stays on a control before the ghost presses it. Below Ghost_Speed. */
+export const GHOST_PRESS_DWELL_MS = 700;
+/** How long the ghost stays on its last moment (stuck or done) before the run ends. */
+export const RESULT_HOLD_MS = 1500;
 /** Press_Budget for one run. This is the PressCounter budget, not scan-core's reach-cost `budget`. */
 export const PRESS_BUDGET = 12;
 
@@ -29,6 +33,30 @@ export interface GhostRunResult {
   pressesUsed: number;
   pressBudget: number;
   autopsy?: Autopsy;
+  /** Plain names for the trap card. Only set when the run is trapped. */
+  names?: TrapNames;
+}
+
+/** Visible names for facts the autopsy holds as ids. */
+export interface TrapNames {
+  /** The button text of the last highlighted item. */
+  lastItem?: string;
+  /** The control the ghost was trying to press when it got stuck, when that is not the target. */
+  stuckOn?: string;
+}
+
+/** The button text of a highlighted item, read from the live tree or the variant's own controls. */
+function itemLabel(engine: ScanEngine, build: VariantBuild | undefined, id: string | undefined): string | undefined {
+  if (id === undefined) return undefined;
+  const live = engine.getTree()?.groups.flatMap((g) => g.items).find((i) => i.id === id);
+  if (live?.kind === 'back') return BACK;
+  if (live?.kind === 'pause') return 'Pause scanning';
+  const el =
+    live?.element ??
+    build?.spec.groups.flatMap((g) => g.items.map((i) => ({ id: `${g.id}/${i.id}`, element: i.element }))).find((i) => i.id === id)
+      ?.element;
+  const text = el?.textContent?.trim();
+  return text ? text : undefined;
 }
 
 /** A fresh Task_Engine for one Variant, started and Paused on its first group. */
@@ -68,11 +96,20 @@ export async function runGhost(
   const counter: PressCounter = { used: 0, budget: PRESS_BUDGET };
   engine.setScanSpeed(GHOST_SPEED_MS);
   build?.attach?.(engine);
-  const driver = createGhostDriver(engine, counter, onPress);
+  const driver = createGhostDriver(engine, counter, onPress, GHOST_PRESS_DWELL_MS);
   const opts = { homeScreenId };
 
+  const hold = () => driver.wait(RESULT_HOLD_MS);
+
+  /** `step` is the goal of this step; the failure may be on a control on the way to it (e.g. "More"). */
   const trapped = (stepIndex: number, step: string, failure: Failed | null, note?: string): GhostRunResult => {
     const f = failure?.facts ?? {};
+    const stuckOn = failure?.target !== undefined && failure.target !== step ? failure.target : undefined;
+    const lastItem = itemLabel(engine, build, f.lastHighlightedItemId);
+    const names: TrapNames = {
+      ...(lastItem !== undefined ? { lastItem } : {}),
+      ...(stuckOn !== undefined ? { stuckOn } : {}),
+    };
     const autopsy = buildAutopsy({
       journeyName: 'Say I am thirsty',
       app: 'monster-lab',
@@ -82,45 +119,50 @@ export async function runGhost(
       ...(f.lastHighlightedGroupId !== undefined ? { lastHighlightedGroupId: f.lastHighlightedGroupId } : {}),
       ...(f.lastHighlightedItemId !== undefined ? { lastHighlightedItemId: f.lastHighlightedItemId } : {}),
       ...(failure?.reason
-        ? { selectFailure: { target: failure.target ?? step, reason: failure.reason, pressesUsed: counter.used, pressBudget: counter.budget } }
+        ? { selectFailure: { target: step, reason: failure.reason, pressesUsed: counter.used, pressBudget: counter.budget } }
         : {}),
       ...(note !== undefined ? { note } : {}),
     });
-    return { outcome: 'trapped', pressesUsed: counter.used, pressBudget: PRESS_BUDGET, autopsy };
+    return { outcome: 'trapped', pressesUsed: counter.used, pressBudget: PRESS_BUDGET, autopsy, names };
   };
 
   let stepIndex = 0;
-  let step = PHRASE;
-  try {
-    // Ghost rule: while the target is not in the current tree, page through
-    // "More", or close an open dialog with its Back item. Real presses only.
-    const clearWay = async (target: string, index: number): Promise<GhostRunResult | null> => {
-      for (let guard = 0; guard < 100; guard++) {
-        const labels = await treeLabels(driver);
-        if (labels.includes(target)) return null;
-        const next = labels.includes(MORE) ? MORE : engine.isDialogOpen() && labels.includes(BACK) ? BACK : null;
-        if (!next) return null;
-        step = next;
-        const r = await runSelectStep(driver, next, opts);
-        if (r.status === 'failed') return trapped(index, target, r);
-      }
-      return null;
-    };
+  let goal = PHRASE;
+  const attempt = async (): Promise<GhostRunResult> => {
+    try {
+      // Ghost rule: while the target is not in the current tree, page through
+      // "More", or close an open dialog with its Back item. Real presses only.
+      const clearWay = async (target: string, index: number): Promise<GhostRunResult | null> => {
+        for (let guard = 0; guard < 100; guard++) {
+          const labels = await treeLabels(driver);
+          if (labels.includes(target)) return null;
+          const next = labels.includes(MORE) ? MORE : engine.isDialogOpen() && labels.includes(BACK) ? BACK : null;
+          if (!next) return null;
+          const r = await runSelectStep(driver, next, opts);
+          if (r.status === 'failed') return trapped(index, target, r);
+        }
+        return null;
+      };
 
-    const blockedFirst = await clearWay(PHRASE, 0);
-    if (blockedFirst) return blockedFirst;
-    step = PHRASE;
-    const first = await runSelectStep(driver, PHRASE, opts);
-    if (first.status === 'failed') return trapped(0, PHRASE, first);
+      const blockedFirst = await clearWay(PHRASE, 0);
+      if (blockedFirst) return blockedFirst;
+      const first = await runSelectStep(driver, PHRASE, opts);
+      if (first.status === 'failed') return trapped(0, PHRASE, first);
 
-    stepIndex = 1;
-    const blockedSecond = await clearWay(SPEAK, 1);
-    if (blockedSecond) return blockedSecond;
-    step = SPEAK;
-    const second = await runSelectStep(driver, SPEAK, opts);
-    if (second.status === 'failed') return trapped(1, SPEAK, second);
-  } catch (err) {
-    return trapped(stepIndex, step, null, err instanceof Error ? err.message : String(err));
-  }
-  return { outcome: 'escaped', pressesUsed: counter.used, pressBudget: PRESS_BUDGET };
+      stepIndex = 1;
+      goal = SPEAK;
+      const blockedSecond = await clearWay(SPEAK, 1);
+      if (blockedSecond) return blockedSecond;
+      const second = await runSelectStep(driver, SPEAK, opts);
+      if (second.status === 'failed') return trapped(1, SPEAK, second);
+    } catch (err) {
+      return trapped(stepIndex, goal, null, err instanceof Error ? err.message : String(err));
+    }
+    return { outcome: 'escaped', pressesUsed: counter.used, pressBudget: PRESS_BUDGET };
+  };
+
+  const result = await attempt();
+  // Stay on the last moment so a visitor sees where the ghost stopped.
+  await hold();
+  return result;
 }

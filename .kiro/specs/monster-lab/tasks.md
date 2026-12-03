@@ -71,7 +71,7 @@ Test sub-tasks are optional (marked `*`). Each Correctness Property from the des
     - _Requirements: 4.1, 4.2, 4.8, 3.2_
 
   - [x] 4.2 Implement the Ghost run
-    - `ghost/ghostUser.ts`: export `createTaskEngine` (fresh engine, budget 12, `scanSpeedMs` 600 set at the start of every run) and `runGhost(engine, homeScreenId)`
+    - `ghost/ghostUser.ts`: export `createTaskEngine` (fresh engine, budget 12, `scanSpeedMs` 1000 set at the start of every run) and `runGhost(engine, homeScreenId)`
     - Select "I am thirsty", then "Speak", through the Shared_Core `runSelectStep`; on failure build the Autopsy with `buildAutopsy` from observed facts only; on an unexpected error return a trapped result with a `note`
     - Return `GhostRunResult` (`outcome`, `pressesUsed`, `pressBudget`, `autopsy`)
     - _Requirements: 4.2, 4.3, 4.4, 5.7, 6.4, 9.2, 9.3_
@@ -119,7 +119,7 @@ Test sub-tasks are optional (marked `*`). Each Correctness Property from the des
     - Messages: "Pick a monster first"; "The ghost user is trying the task" (ignore a second release); card selection resets the result card and Press_Counter
     - "Show the fix" swaps in the Fixed_Variant, shows the Fix_Note, clears the card, resets the counter and starts a new run; "Try another monster" returns to no card chosen
     - Move Lab_Engine focus to "Show the fix" when trapped
-    - Space is one press with key repeat ignored and no page scroll; Switch_Area; install the Page_Hook on the Lab_Engine; keep the Lab_Engine scanning during a run
+    - Space is one press with key repeat ignored and no page scroll; Switch_Area; install the Page_Hook on the Lab_Engine; pause the Lab_Engine during a run and resume it on the result
     - 60-second guard that destroys the Task_Engine and shows "The ghost user stopped. Try again." with a "Try again" action
     - Install trees with the try/catch pattern from Talk Board's `installTree`
     - _Requirements: 1.3, 1.4, 1.5, 1.6, 2.1, 2.2, 2.3, 2.4, 2.5, 3.2, 6.1, 6.6, 7.1, 7.2, 7.3, 7.8, 8.1, 8.4, 8.5, 9.5, 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 11.1, 11.2, 11.7_
@@ -183,7 +183,7 @@ Test sub-tasks are optional (marked `*`). Each Correctness Property from the des
     - **Validates: Requirements 6.1, 8.1**
 
   - [x]* 7.14 Write property test for Trap_Report fields
-    - **Property 12: Trap_Report shows exactly its observed fields, with Shared_Core wording**
+    - **Property 12: Trap_Report shows exactly its observed facts, in plain English, Reason first**
     - **Validates: Requirements 6.2, 6.3, 6.4**
 
   - [x]* 7.15 Write property test for displayed press numbers
@@ -203,7 +203,7 @@ Test sub-tasks are optional (marked `*`). Each Correctness Property from the des
     - **Validates: Requirements 10.6**
 
   - [x]* 7.19 Write property test for continuous Lab_Engine scanning
-    - **Property 20: Lab_Engine never stops scanning during a Ghost_Run**
+    - **Property 20: Lab_Engine waits during a Ghost_Run, and the run always ends by itself**
     - **Validates: Requirements 10.7**
 
   - [x]* 7.20 Write property test for Scan_Item size
