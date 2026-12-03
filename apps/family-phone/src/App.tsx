@@ -1,0 +1,350 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { Ref } from 'react';
+import type { ScanEngine, ScanTreeSpec } from '@nevertrapped/scan-core';
+import { ScanGroupView, type ScanItemView } from './components/ScanGroupView';
+import { ScreenShell, type ScreenName } from './components/ScreenShell';
+import { SwitchArea } from './components/SwitchArea';
+import { isWebAudioAvailable, startCalmMusic, type CalmMusicHandle } from './audio/calmMusic';
+import { appEventLog } from './eventLog';
+import { loadSettings } from './settings/settingsStore';
+import { SettingsScreen, type SwitchKeyChoice } from './screens/SettingsScreen';
+
+export interface AppProps {
+  /** The one engine, already started by main.tsx. */
+  engine: ScanEngine;
+  /** Called after Save when the Switch_Key changed; the host swaps in an engine that uses it. */
+  onSwitchKeyChange?: (key: SwitchKeyChoice) => void;
+}
+
+export const START_TEXT = 'Press SPACE to start';
+
+/** Screens that are not the Home_Screen need their own route home. */
+const HOME_SCREENS: ReadonlySet<ScreenName> = new Set(['start', 'home']);
+
+/**
+ * Reads the real controls from the screen, in page order, so the scan tree
+ * always matches what is on screen. Item ids are the part of `data-scan-id`
+ * after the group id.
+ */
+export function buildSpec(content: HTMLElement, screen: ScreenName): ScanTreeSpec {
+  const groups = Array.from(content.querySelectorAll<HTMLElement>('[data-scan-group]')).map((groupEl) => {
+    const groupId = groupEl.dataset.scanGroup!;
+    const items = Array.from(groupEl.querySelectorAll<HTMLElement>('[data-scan-id]')).map((el) => {
+      const localId = el.dataset.scanId!.slice(groupId.length + 1);
+      return localId === 'home' && !HOME_SCREENS.has(screen)
+        ? { id: localId, element: el, kind: 'home' as const }
+        : { id: localId, element: el };
+    });
+    return { id: groupId, element: groupEl, items };
+  });
+  return { screenId: screen, isHome: HOME_SCREENS.has(screen), groups };
+}
+
+
+export const NO_CALL_LINK_TEXT = 'No call link yet. Ask your family to add one in Settings.';
+
+export function callQuestion(contactName: string): string {
+  return `Call ${contactName} now?`;
+}
+
+export function callingText(contactName: string): string {
+  return `Calling ${contactName}...`;
+}
+
+/** Reads the dialog's controls into a dialog tree spec. */
+function buildDialogSpec(dialogEl: HTMLElement): ScanTreeSpec {
+  const spec = buildSpec(dialogEl, 'home');
+  return { ...spec, screenId: 'call-dialog', isHome: true };
+}
+
+/** The Call_Dialog. It has its own Switch_Area and sits above the Home_Screen. */
+function CallDialog({
+  engine,
+  dialogRef,
+  contactName,
+  hasLink,
+  onCallNow,
+}: {
+  engine: ScanEngine;
+  dialogRef: Ref<HTMLDivElement>;
+  contactName: string;
+  hasLink: boolean;
+  onCallNow: () => void;
+}) {
+  const items: ScanItemView[] = hasLink ? [{ id: 'call-now', label: 'Call now', onSelect: onCallNow }] : [];
+  return (
+    <div className="dialog" role="dialog" aria-modal="true" data-screen="call-dialog" ref={dialogRef}>
+      <p className="dialog-text">{hasLink ? callQuestion(contactName) : NO_CALL_LINK_TEXT}</p>
+      <ScanGroupView id="main" items={items} />
+      <SwitchArea engine={engine} />
+    </div>
+  );
+}
+
+/** The Call_Screen: opens the call link once and says who is being called. */
+function CallScreen({ contactName, callLink, goHome }: { contactName: string; callLink: string; goHome: () => void }) {
+  const text = callingText(contactName);
+  useEffect(() => {
+    appEventLog.record(text);
+    if (callLink) window.open(callLink, '_blank', 'noopener');
+    // Runs once, when the screen shows.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const items: ScanItemView[] = [{ id: 'home', label: 'Home', onSelect: goHome }];
+  return (
+    <>
+      <h1>{text}</h1>
+      <ScanGroupView id="main" items={items} />
+    </>
+  );
+}
+
+export const MUSIC_PLAYING_TEXT = 'Music playing';
+export const MUSIC_STOPPED_TEXT = 'Music stopped';
+export const NO_SOUND_TEXT = 'Sound is not available on this device.';
+
+/**
+ * The Music_Screen. Scan order is Stop, Home, then the engine's Pause and Back,
+ * so Stop comes before Back. Sound stops on Stop and on any unmount.
+ */
+function MusicScreen({ goHome }: { goHome: () => void }) {
+  const [available] = useState(() => isWebAudioAvailable());
+  const [playing, setPlaying] = useState(false);
+  const handleRef = useRef<CalmMusicHandle | null>(null);
+
+  const stopSound = useCallback(() => {
+    const handle = handleRef.current;
+    handleRef.current = null;
+    if (handle) handle.stop();
+  }, []);
+
+  useEffect(() => {
+    if (!available) {
+      appEventLog.record(NO_SOUND_TEXT);
+      return undefined;
+    }
+    try {
+      handleRef.current = startCalmMusic();
+      setPlaying(true);
+      appEventLog.record(MUSIC_PLAYING_TEXT);
+    } catch (err) {
+      console.error('Family Phone: the music could not start.', err);
+      appEventLog.record(NO_SOUND_TEXT);
+    }
+    return stopSound;
+  }, [available, stopSound]);
+
+  const onStop = () => {
+    stopSound();
+    setPlaying(false);
+    appEventLog.record(MUSIC_STOPPED_TEXT);
+  };
+
+  const items: ScanItemView[] = [];
+  if (available) items.push({ id: 'stop', label: 'Stop', onSelect: onStop });
+  items.push({ id: 'home', label: 'Home', onSelect: () => goHome() });
+
+  let text = NO_SOUND_TEXT;
+  if (available) text = playing ? MUSIC_PLAYING_TEXT : MUSIC_STOPPED_TEXT;
+  return (
+    <>
+      <h1>{text}</h1>
+      <ScanGroupView id="main" items={items} />
+    </>
+  );
+}
+
+export const NO_PHONE_TEXT = 'No phone number yet. Ask your family to add one in Settings.';
+
+/** Keeps only the characters a `tel:` link needs. Calls are never placed in code. */
+function telHref(phoneNumber: string): string {
+  const digits = phoneNumber.replace(/[^\d+*#,;]/g, '');
+  return digits ? `tel:${digits}` : '';
+}
+
+/**
+ * The Emergency_Screen. Shows the contact in large text. The phone number is a
+ * real `tel:` link, so the device decides how to place the call.
+ */
+function EmergencyScreen({ goHome }: { goHome: () => void }) {
+  const [info] = useState(() => {
+    const s = loadSettings();
+    return { contactName: s.contactName, phoneNumber: s.phoneNumber.trim() };
+  });
+  const href = telHref(info.phoneNumber);
+  useEffect(() => {
+    appEventLog.record(href ? `${info.contactName} ${info.phoneNumber}` : NO_PHONE_TEXT);
+    // Runs once, when the screen shows.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const items: ScanItemView[] = [];
+  if (href) items.push({ id: 'phone', label: info.phoneNumber, onSelect: () => undefined, href, className: 'emergency-text' });
+  items.push({ id: 'home', label: 'Home', onSelect: goHome });
+  return (
+    <>
+      <h1>Emergency contact</h1>
+      <p className="emergency-text">{info.contactName}</p>
+      {href ? null : <p className="emergency-text">{NO_PHONE_TEXT}</p>}
+      <ScanGroupView id="main" items={items} />
+    </>
+  );
+}
+
+export function App({ engine, onSwitchKeyChange }: AppProps) {
+  const [screen, setScreen] = useState<ScreenName>('start');
+  const [callDialogOpen, setCallDialogOpen] = useState(false);
+  const [callInfo, setCallInfo] = useState(() => {
+    const s = loadSettings();
+    return { contactName: s.contactName, callLink: s.callLink };
+  });
+  const contentRef = useRef<HTMLElement | null>(null);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const dialogOpenRef = useRef(false);
+  const screenRef = useRef<ScreenName>('start');
+  const shownRef = useRef(false);
+
+  const goTo = useCallback((next: ScreenName) => {
+    screenRef.current = next;
+    setScreen(next);
+  }, []);
+  const goHome = useCallback(() => goTo('home'), [goTo]);
+
+  /**
+   * Installs the tree for the current screen. If the build fails, the engine
+   * keeps the previous screen. `setTree` leaves the engine Paused, so
+   * `resume` continues scanning at once.
+   */
+  const installTree = useCallback(
+    (resume: boolean) => {
+      const content = contentRef.current;
+      if (!content) return;
+      try {
+        engine.setTree(buildSpec(content, screenRef.current));
+        if (resume) engine.resume();
+      } catch (err) {
+        console.error('Family Phone: the screen could not be set up.', err);
+      }
+    },
+    [engine],
+  );
+
+  // New screen: install its tree. Scanning stays paused on first load only.
+  useLayoutEffect(() => {
+    const first = !shownRef.current;
+    shownRef.current = true;
+    installTree(!first);
+  }, [screen, installTree]);
+
+  // The first press on the Start_Screen resumes the engine; that moves on to Home.
+  // Back inside the Call_Dialog closes it (the engine restores focus to Video call).
+  useEffect(() => {
+    return engine.onEvent((e) => {
+      if (e.type === 'resume' && screenRef.current === 'start') goTo('home');
+      if (e.type === 'back' && dialogOpenRef.current) {
+        dialogOpenRef.current = false;
+        setCallDialogOpen(false);
+      }
+    });
+  }, [engine, goTo]);
+
+  // The dialog is on screen: hand it the scan focus and record what it says.
+  useLayoutEffect(() => {
+    if (!callDialogOpen || !dialogRef.current) return;
+    try {
+      engine.openDialog(buildDialogSpec(dialogRef.current));
+      appEventLog.record(callInfo.callLink ? callQuestion(callInfo.contactName) : NO_CALL_LINK_TEXT);
+    } catch (err) {
+      console.error('Family Phone: the call dialog could not be set up.', err);
+      dialogOpenRef.current = false;
+      setCallDialogOpen(false);
+    }
+  }, [callDialogOpen, engine, callInfo]);
+
+  const openCallDialog = () => {
+    const s = loadSettings();
+    setCallInfo({ contactName: s.contactName, callLink: s.callLink });
+    dialogOpenRef.current = true;
+    setCallDialogOpen(true);
+  };
+
+  const callNow = () => {
+    dialogOpenRef.current = false;
+    setCallDialogOpen(false);
+    goTo('call-screen');
+  };
+
+  if (screen === 'start') {
+    const items: ScanItemView[] = [{ id: 'start', label: START_TEXT, onSelect: goHome }];
+    return (
+      <ScreenShell screen="start" engine={engine} contentRef={contentRef}>
+        <h1>Family Phone</h1>
+        <ScanGroupView id="main" items={items} />
+      </ScreenShell>
+    );
+  }
+
+  if (screen === 'home') {
+    const actions: ScanItemView[] = [
+      { id: 'call', label: 'Video call family', onSelect: openCallDialog },
+      { id: 'music', label: 'Calm music', onSelect: () => goTo('music') },
+      { id: 'emergency', label: 'Emergency contact', onSelect: () => goTo('emergency') },
+    ];
+    const settings: ScanItemView[] = [
+      { id: 'settings', label: 'Settings', onSelect: () => goTo('settings') },
+    ];
+    return (
+      <>
+        <ScreenShell screen="home" engine={engine} contentRef={contentRef} hideSwitchArea={callDialogOpen}>
+          <h1>Family Phone</h1>
+          <ScanGroupView id="actions" items={actions} />
+          <ScanGroupView id="settings" items={settings} />
+          <p>Family Phone is a communication aid prototype.</p>
+        </ScreenShell>
+        {callDialogOpen ? (
+          <CallDialog
+            engine={engine}
+            dialogRef={dialogRef}
+            contactName={callInfo.contactName}
+            hasLink={callInfo.callLink !== ''}
+            onCallNow={callNow}
+          />
+        ) : null}
+      </>
+    );
+  }
+
+  if (screen === 'call-screen') {
+    return (
+      <ScreenShell screen={screen} engine={engine} contentRef={contentRef}>
+        <CallScreen contactName={callInfo.contactName} callLink={callInfo.callLink} goHome={goHome} />
+      </ScreenShell>
+    );
+  }
+
+  if (screen === 'music') {
+    return (
+      <ScreenShell screen={screen} engine={engine} contentRef={contentRef}>
+        <MusicScreen goHome={goHome} />
+      </ScreenShell>
+    );
+  }
+
+  if (screen === 'emergency') {
+    return (
+      <ScreenShell screen={screen} engine={engine} contentRef={contentRef}>
+        <EmergencyScreen goHome={goHome} />
+      </ScreenShell>
+    );
+  }
+
+  return (
+    <ScreenShell screen={screen} engine={engine} contentRef={contentRef}>
+      <SettingsScreen
+        engine={engine}
+        goHome={goHome}
+        onSwitchKeyChange={onSwitchKeyChange}
+        onPauseScanning={() => installTree(false)}
+      />
+    </ScreenShell>
+  );
+}
