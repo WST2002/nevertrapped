@@ -7,7 +7,8 @@
   "types": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./page-hook": "./src/pageHook.ts"
+    "./page-hook": "./src/pageHook.ts",
+    "./shared-core": "./src/shared/index.ts"
   },
   "bin": {
     "nevertrapped-journeys": "src/cli/index.ts"

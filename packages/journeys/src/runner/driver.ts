@@ -4,23 +4,13 @@
  * eval in tests) plus the press choke point.
  */
 import type { ScanEvent } from '@nevertrapped/scan-core';
+import type { SelectDriver } from '../shared/driverContract';
 import type { PageState } from './expect';
 import { eventsSinceJs, findOnPageJs, PAGE_STATE_JS, READ_VIEW_JS } from './pageScripts';
 import { press, SWITCH_KEY, type Clock, type PageLike, type PressCounter } from './press';
 import type { EngineView, PageLookup } from './types';
 
-export interface ScanDriver {
-  read(): Promise<EngineView | null>;
-  eventsSince(seq: number): Promise<ScanEvent[]>;
-  lookup(query: string): Promise<PageLookup>;
-  pageState(): Promise<PageState>;
-  /** One switch press. Throws PressBudgetExceededError when over budget. */
-  press(): Promise<void>;
-  readonly counter: PressCounter;
-  msSinceLastPress(): number;
-  now(): number;
-  wait(ms: number): Promise<void>;
-}
+export type ScanDriver = SelectDriver;
 
 export interface DriverParts {
   evaluate(js: string): Promise<unknown>;
