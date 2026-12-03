@@ -1,0 +1,705 @@
+{
+  "pbtResults": {
+    "2.3 Write property tests for appending and undo": {
+      "status": "passed",
+      "lastRunTimestamp": 1796209069494
+    },
+    "2.6 Write property test for loading stored settings": {
+      "status": "passed",
+      "lastRunTimestamp": 1796209073459
+    },
+    "2.8 Write unit and property tests for speech": {
+      "status": "passed",
+      "lastRunTimestamp": 1796209094310
+    },
+    "4.4 Write property tests for sentence building in the UI": {
+      "status": "passed",
+      "lastRunTimestamp": 1796210139107
+    },
+    "4.7 Write property tests for speaking and the page hook": {
+      "status": "passed",
+      "lastRunTimestamp": 1796210520862
+    },
+    "4.10 Write property tests for settings behaviour": {
+      "status": "passed",
+      "lastRunTimestamp": 1796212534535
+    },
+    "6.1 Write tests for Back, Home and reachability": {
+      "status": "passed",
+      "lastRunTimestamp": 1796215675906
+    }
+  },
+  "executionHistory": {
+    "1.1 Create the `apps/talk-board` package skeleton": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208041008
+      },
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208050960
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208799755
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208807503
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208845196
+      }
+    ],
+    "2.1 Implement phrase data and sentence helpers": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208041136
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208799853
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208850528
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208986885
+      }
+    ],
+    "2.2 Write unit tests for sentence building": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208041328
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208799950
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208991865
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796209120720
+      }
+    ],
+    "2.3 Write property test for appending": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208041477
+      }
+    ],
+    "2.4 Implement the settings store": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208041619
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208800150
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208850804
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208987346
+      }
+    ],
+    "2.5 Write unit tests for settings persistence and speed steps": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208041746
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208800244
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208993486
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796209122520
+      }
+    ],
+    "2.6 Write property test for loading stored settings": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208041881
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208800334
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208994112
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796209123117
+      }
+    ],
+    "2.7 Implement the speech service": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208042025
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208800431
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208851144
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208987961
+      }
+    ],
+    "2.8 Write unit tests for speech": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208042154
+      }
+    ],
+    "3. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208042285
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208800609
+      }
+    ],
+    "4.1 Add theme and shared components": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208042446
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208800702
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796209132772
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796209236568
+      }
+    ],
+    "4.2 Implement the app shell, Start screen and Home screen": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208042544
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208800837
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796209240871
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796209479410
+      }
+    ],
+    "4.3 Write Testing Library tests for the Start and Home screens": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208042654
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208800918
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796209483317
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796209759337
+      }
+    ],
+    "4.4 Write property tests for sentence building in the UI": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208042778
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208801001
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796209484015
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796210153059
+      }
+    ],
+    "4.5 Wire Speak, Caption, Last_Spoken and the page hook": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208042926
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208801095
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796210157199
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796210343146
+      }
+    ],
+    "4.6 Write Testing Library tests for speech and the page hook": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208043065
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208801211
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796210349161
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796210721164
+      }
+    ],
+    "4.7 Write property tests for speaking and the page hook": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208043196
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208801309
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796210349469
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796210721760
+      }
+    ],
+    "4.8 Implement the Settings screen, persistence and key change": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208043314
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208801401
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796210726130
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796211354143
+      }
+    ],
+    "4.9 Write Testing Library tests for the Settings screen": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208043447
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208801492
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796211358791
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796213038870
+      }
+    ],
+    "4.10 Write property tests for settings behaviour": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208043584
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208801588
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796211359444
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796213039887
+      }
+    ],
+    "5. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208043699
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208801711
+      }
+    ],
+    "6.1 Write tests for Back, Home and reachability": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208043852
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208801817
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796213049699
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796215852777
+      }
+    ],
+    "6.2 Write tests for size, contrast and layout": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208044004
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208801933
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796213051274
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796215853665
+      }
+    ],
+    "6.3 Write tests for wording, network use and scan order": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208044125
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208802056
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796213052965
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796215854698
+      }
+    ],
+    "7.1 Create the three journey files": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208044279
+      }
+    ],
+    "7.2 Write a test that validates the journey files": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208044377
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208802308
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796216188928
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796217202805
+      }
+    ],
+    "8. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208044486
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208802431
+      }
+    ],
+    "9.1 Run the root tests": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208044596
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208802625
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796217210268
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796219148798
+      }
+    ],
+    "9.2 Build the Talk Board app": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208044702
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208802735
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796219150447
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796219253633
+      }
+    ],
+    "9.3 Run the journeys": [
+      {
+        "executionId": "26dd71ca-7946-436a-b6cf-f4ad450003ea",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208044804
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208802885
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796219254379
+      }
+    ],
+    "2.3 Write property tests for appending and undo": [
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208800047
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208992874
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796209121681
+      }
+    ],
+    "2.8 Write unit and property tests for speech": [
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208800521
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208994489
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796209123553
+      }
+    ],
+    "7.1 Create the five journey files": [
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208802184
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796215861609
+      },
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796216187526
+      }
+    ],
+    "1. Set up the package": [
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796208845491
+      }
+    ],
+    "2. Build the pure modules and test them": [
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796209123746
+      }
+    ],
+    "4. Build the screens and wire the scan engine": [
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796213040393
+      }
+    ],
+    "6. Check every screen against the one-switch rules": [
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796215855428
+      }
+    ],
+    "7. Add the journeys": [
+      {
+        "executionId": "4dcd7f3f-30b9-496c-adc8-0aa43308326b",
+        "chatSessionId": "sess_d2a3d462-26e4-4803-a9e6-54073277922c",
+        "timestamp": 1796217204392
+      }
+    ]
+  }
+}
