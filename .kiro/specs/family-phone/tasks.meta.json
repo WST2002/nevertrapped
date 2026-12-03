@@ -1,0 +1,160 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create the package files": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214714809
+      },
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214735978
+      },
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214828405
+      }
+    ],
+    "1.2 Install and confirm the workspace runs": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214715684
+      },
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214836367
+      }
+    ],
+    "2.1 Implement `src/settings/settingsStore.ts`": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214716946
+      }
+    ],
+    "2.2 Write unit tests for Settings_Store (required)": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214717636
+      }
+    ],
+    "3.1 Implement the event log and hook": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214718235
+      }
+    ],
+    "3.2 Write unit tests for the event log and hook (required)": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214718881
+      }
+    ],
+    "4.1 Implement `src/audio/calmMusic.ts`": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214719390
+      }
+    ],
+    "4.2 Write unit tests with a mocked AudioContext (required)": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214720173
+      }
+    ],
+    "5.1 Implement the SwitchArea component": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214720701
+      }
+    ],
+    "5.2 Write unit tests for the Switch_Area (required)": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214721274
+      }
+    ],
+    "6.1 Implement `App.tsx`, Start_Screen, and Home_Screen": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214721785
+      }
+    ],
+    "6.2 Implement Call_Dialog and Call_Screen": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214722252
+      }
+    ],
+    "6.3 Implement Music_Screen": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214722812
+      }
+    ],
+    "6.4 Implement Emergency_Screen": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214723503
+      }
+    ],
+    "6.5 Implement Settings_Screen": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214724002
+      }
+    ],
+    "6.6 Write unit tests for the screens (required)": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214724682
+      }
+    ],
+    "7.1 Write `src/styles.css`": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214725152
+      }
+    ],
+    "8.1 Write three journey files in `apps/family-phone/journeys/`": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214725736
+      }
+    ],
+    "8.2 Build and run the journeys": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214726485
+      }
+    ],
+    "10. Final checkpoint": [
+      {
+        "executionId": "2cc3c176-0e94-44e2-b009-7eded72b8487",
+        "chatSessionId": "sess_df76f61f-cea7-486d-8e60-682488000f5e",
+        "timestamp": 1796214727158
+      }
+    ]
+  }
+}
