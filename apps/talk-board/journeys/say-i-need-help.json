@@ -1,0 +1,10 @@
+{
+  "name": "Say I need help",
+  "app": "talk-board",
+  "maxPresses": 12,
+  "steps": [
+    { "select": "I need help" },
+    { "select": "Speak" },
+    { "expect": { "spoken": "I need help" } }
+  ]
+}

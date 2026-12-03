@@ -1,0 +1,10 @@
+{
+  "name": "Say I am thirsty",
+  "app": "talk-board",
+  "maxPresses": 12,
+  "steps": [
+    { "select": "I am thirsty" },
+    { "select": "Speak" },
+    { "expect": { "spoken": "I am thirsty" } }
+  ]
+}

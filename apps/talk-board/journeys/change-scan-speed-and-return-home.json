@@ -1,0 +1,12 @@
+{
+  "name": "Change scan speed and return home",
+  "app": "talk-board",
+  "maxPresses": 12,
+  "steps": [
+    { "select": "Settings" },
+    { "select": "Slower" },
+    { "expect": { "text": "1.2 seconds" } },
+    { "select": "Home" },
+    { "expect": { "testId": "sentence" } }
+  ]
+}

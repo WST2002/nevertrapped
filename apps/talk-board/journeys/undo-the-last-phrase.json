@@ -1,0 +1,12 @@
+{
+  "name": "Undo the last phrase",
+  "app": "talk-board",
+  "maxPresses": 12,
+  "steps": [
+    { "select": "I am thirsty" },
+    { "select": "I am hungry" },
+    { "select": "Undo" },
+    { "select": "Speak" },
+    { "expect": { "spoken": "I am thirsty" } }
+  ]
+}

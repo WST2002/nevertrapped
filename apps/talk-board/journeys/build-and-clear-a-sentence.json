@@ -1,0 +1,12 @@
+{
+  "name": "Build and clear a sentence",
+  "app": "talk-board",
+  "maxPresses": 12,
+  "steps": [
+    { "select": "I am thirsty" },
+    { "select": "I am hungry" },
+    { "expect": { "text": "I am thirsty I am hungry" } },
+    { "select": "Clear" },
+    { "expect": { "text": "Your sentence will show here" } }
+  ]
+}
