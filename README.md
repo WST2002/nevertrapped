@@ -64,7 +64,7 @@ npm run hooks:install                       # optional: journey gate before ever
 
 ## Numbers
 
-- **901 tests** in 156 test files, unit and property-based, all passing (`npm test`):
+- **914 tests** in 160 test files, unit and property-based, all passing (`npm test`):
 
   | Part | Test files | Tests |
   |---|---|---|
@@ -72,7 +72,7 @@ npm run hooks:install                       # optional: journey gate before ever
   | journeys (ghost user and autopsy) | 38 | 246 |
   | Talk Board | 26 | 197 |
   | Family Phone | 28 | 108 |
-  | Monster Lab | 33 | 101 |
+  | Monster Lab | 37 | 114 |
   | Visual check | 1 | 5 |
   | Hook scripts | 9 | 58 |
 
