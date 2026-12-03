@@ -102,6 +102,7 @@ Every screen and dialog includes a Switch_Area, a wide bar at the bottom of the 
 1. WHEN the user selects the Calm music item, THE Family_Phone SHALL show the Music_Screen and start Calm_Music.
 2. WHILE Calm_Music plays, THE Music_Screen SHALL show the text "Music playing" and the items Stop first and Back second.
 3. WHEN the user selects Stop, THE Family_Phone SHALL stop all sound.
+3a. WHEN the user selects Stop, THE Music_Screen SHALL show the text "Music stopped" and turn the Stop item into a Play item in the same place; WHEN the user selects Play, THE Family_Phone SHALL start Calm_Music again and show "Music playing" with the Stop item.
 4. WHEN the user leaves the Music_Screen by any route, THE Family_Phone SHALL stop all sound.
 5. IF the Web Audio API is unavailable, THEN THE Music_Screen SHALL show the text "Sound is not available on this device." with a Back item.
 6. THE Family_Phone SHALL generate Calm_Music without audio files, and the build output SHALL contain no audio files.

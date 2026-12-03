@@ -127,8 +127,10 @@ export const MUSIC_STOPPED_TEXT = 'Music stopped';
 export const NO_SOUND_TEXT = 'Sound is not available on this device.';
 
 /**
- * The Music_Screen. Scan order is Stop, Home, then the engine's Pause and Back,
- * so Stop comes before Back. Sound stops on Stop and on any unmount.
+ * The Music_Screen. Scan order is Play/Stop, Home, then the engine's Pause and
+ * Back, so Stop comes before Back. The first item is one control that says
+ * Stop while the music plays and Play when it is stopped, so the music can be
+ * started again. Sound stops on Stop and on any unmount.
  */
 function MusicScreen({ goHome }: { goHome: () => void }) {
   const [available] = useState(() => isWebAudioAvailable());
@@ -141,11 +143,7 @@ function MusicScreen({ goHome }: { goHome: () => void }) {
     if (handle) handle.stop();
   }, []);
 
-  useEffect(() => {
-    if (!available) {
-      appEventLog.record(NO_SOUND_TEXT);
-      return undefined;
-    }
+  const play = useCallback(() => {
     try {
       handleRef.current = startCalmMusic();
       setPlaying(true);
@@ -154,8 +152,16 @@ function MusicScreen({ goHome }: { goHome: () => void }) {
       console.error('Family Phone: the music could not start.', err);
       appEventLog.record(NO_SOUND_TEXT);
     }
+  }, []);
+
+  useEffect(() => {
+    if (!available) {
+      appEventLog.record(NO_SOUND_TEXT);
+      return undefined;
+    }
+    play();
     return stopSound;
-  }, [available, stopSound]);
+  }, [available, play, stopSound]);
 
   const onStop = () => {
     stopSound();
@@ -164,7 +170,13 @@ function MusicScreen({ goHome }: { goHome: () => void }) {
   };
 
   const items: ScanItemView[] = [];
-  if (available) items.push({ id: 'stop', label: 'Stop', onSelect: onStop });
+  if (available) {
+    items.push(
+      playing
+        ? { id: 'play-stop', label: 'Stop', onSelect: onStop }
+        : { id: 'play-stop', label: 'Play', onSelect: play },
+    );
+  }
   items.push({ id: 'home', label: 'Home', onSelect: () => goHome() });
 
   let text = NO_SOUND_TEXT;

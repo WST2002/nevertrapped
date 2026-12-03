@@ -173,7 +173,7 @@ describe('Music_Screen', () => {
     expect(contexts).toHaveLength(1);
     expect(contexts[0].oscillators.length).toBeGreaterThan(0);
     expect(lastRamp(contexts[0])?.[0]).not.toBe(0);
-    expect(ids()).toContain('main/stop');
+    expect(ids()).toContain('main/play-stop');
     expect(ids()).toContain('main/home');
     expect(events()).toContain('Music playing');
   });
