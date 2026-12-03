@@ -1,0 +1,485 @@
+{
+  "pbtResults": {
+    "1.2 Write property test for token contrast": {
+      "status": "passed",
+      "lastRunTimestamp": 1796288722603
+    },
+    "2.3 Write property test for build ordering and failure short-circuit": {
+      "status": "passed",
+      "lastRunTimestamp": 1796289419308
+    },
+    "4.2 Write property test for icons": {
+      "status": "passed",
+      "lastRunTimestamp": 1796291061209
+    },
+    "5.3 Write property test for scrolling": {
+      "status": "passed",
+      "lastRunTimestamp": 1796293797014
+    },
+    "6.3 Write property tests for the switch bar": {
+      "status": "passed",
+      "lastRunTimestamp": 1796298586326
+    }
+  },
+  "executionHistory": {
+    "1.1 Scaffold `packages/ui-theme` and wire it into the apps": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288406934
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288416347
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288653410
+      }
+    ],
+    "2.1 Add the shared Build_Step and use it in the journey gate": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288407077
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288416849
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288653913
+      }
+    ],
+    "2.2 Make `scripts/hooks/ghost-user-check.mjs` build before journeys": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288407178
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288663716
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796289122942
+      }
+    ],
+    "2.3 Write property test for build ordering and failure short-circuit": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288407308
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796289130341
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796290708155
+      }
+    ],
+    "3.1 Update Talk Board `theme.css`": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288407397
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288663972
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796289123174
+      }
+    ],
+    "3.2 Update Family Phone `styles.css`": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288407485
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288664519
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796289123460
+      }
+    ],
+    "4.1 Add icons to phrase groups and tiles": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288407574
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796289130870
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796290709022
+      }
+    ],
+    "5.1 Talk Board: smooth scroll honouring reduced motion": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288407666
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796290716074
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796292913930
+      }
+    ],
+    "5.2 Family Phone: add the same scroll behaviour": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288407752
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796289131127
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796290709462
+      }
+    ],
+    "6.1 Talk Board `SwitchArea` and test updates": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288407895
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796292915204
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796296969201
+      }
+    ],
+    "6.2 Family Phone `SwitchArea` and test updates": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288407984
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796290716528
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796292365524
+      }
+    ],
+    "7.1 Talk Board start screen, home line and sentence bar": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288408086
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796296981889
+      },
+      {
+        "executionId": "bf194bfe-0114-4cbe-aa19-d924dd77ef0a",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796299563389
+      },
+      {
+        "executionId": "23efc0ba-abbc-4227-92ca-1f7e37147a36",
+        "chatSessionId": "sess_b61b4e9a-bf04-46eb-987e-0268d2346f92",
+        "timestamp": 1796300841034
+      },
+      {
+        "executionId": "23efc0ba-abbc-4227-92ca-1f7e37147a36",
+        "chatSessionId": "sess_b61b4e9a-bf04-46eb-987e-0268d2346f92",
+        "timestamp": 1796300846209
+      }
+    ],
+    "7.2 Family Phone start screen and home line": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288408176
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796292915850
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796296969687
+      }
+    ],
+    "8.1 Set titles and inline SVG favicons": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288408264
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796289131330
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796290709744
+      }
+    ],
+    "9.1 Create `packages/visual-check`": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288408355
+      },
+      {
+        "executionId": "23efc0ba-abbc-4227-92ca-1f7e37147a36",
+        "chatSessionId": "sess_b61b4e9a-bf04-46eb-987e-0268d2346f92",
+        "timestamp": 1796300841192
+      },
+      {
+        "executionId": "23efc0ba-abbc-4227-92ca-1f7e37147a36",
+        "chatSessionId": "sess_b61b4e9a-bf04-46eb-987e-0268d2346f92",
+        "timestamp": 1796301588785
+      }
+    ],
+    "9.2 Add the root `test:visual` script and ignore rule": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288408451
+      },
+      {
+        "executionId": "23efc0ba-abbc-4227-92ca-1f7e37147a36",
+        "chatSessionId": "sess_b61b4e9a-bf04-46eb-987e-0268d2346f92",
+        "timestamp": 1796300841286
+      },
+      {
+        "executionId": "23efc0ba-abbc-4227-92ca-1f7e37147a36",
+        "chatSessionId": "sess_b61b4e9a-bf04-46eb-987e-0268d2346f92",
+        "timestamp": 1796301835075
+      }
+    ],
+    "10. Checkpoint - Ensure all tests pass": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288408543
+      },
+      {
+        "executionId": "23efc0ba-abbc-4227-92ca-1f7e37147a36",
+        "chatSessionId": "sess_b61b4e9a-bf04-46eb-987e-0268d2346f92",
+        "timestamp": 1796300841381
+      },
+      {
+        "executionId": "23efc0ba-abbc-4227-92ca-1f7e37147a36",
+        "chatSessionId": "sess_b61b4e9a-bf04-46eb-987e-0268d2346f92",
+        "timestamp": 1796301883984
+      }
+    ],
+    "11.1 Rebuild both apps and record build sizes": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288408676
+      },
+      {
+        "executionId": "23efc0ba-abbc-4227-92ca-1f7e37147a36",
+        "chatSessionId": "sess_b61b4e9a-bf04-46eb-987e-0268d2346f92",
+        "timestamp": 1796300841474
+      },
+      {
+        "executionId": "23efc0ba-abbc-4227-92ca-1f7e37147a36",
+        "chatSessionId": "sess_b61b4e9a-bf04-46eb-987e-0268d2346f92",
+        "timestamp": 1796302385342
+      }
+    ],
+    "11.2 Run all journeys and the root tests": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288408760
+      },
+      {
+        "executionId": "23efc0ba-abbc-4227-92ca-1f7e37147a36",
+        "chatSessionId": "sess_b61b4e9a-bf04-46eb-987e-0268d2346f92",
+        "timestamp": 1796300841621
+      },
+      {
+        "executionId": "23efc0ba-abbc-4227-92ca-1f7e37147a36",
+        "chatSessionId": "sess_b61b4e9a-bf04-46eb-987e-0268d2346f92",
+        "timestamp": 1796302712266
+      }
+    ],
+    "11.3 Run the visual test and write the final report": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288408859
+      },
+      {
+        "executionId": "23efc0ba-abbc-4227-92ca-1f7e37147a36",
+        "chatSessionId": "sess_b61b4e9a-bf04-46eb-987e-0268d2346f92",
+        "timestamp": 1796300841723
+      },
+      {
+        "executionId": "23efc0ba-abbc-4227-92ca-1f7e37147a36",
+        "chatSessionId": "sess_b61b4e9a-bf04-46eb-987e-0268d2346f92",
+        "timestamp": 1796304099593
+      }
+    ],
+    "1. Create the shared theme package": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288653573
+      }
+    ],
+    "1.2 Write property test for token contrast": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796288663524
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796289122639
+      }
+    ],
+    "3. Apply the theme to both apps (CSS only)": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796289123580
+      }
+    ],
+    "3.3 Write property tests for shipped CSS": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796289130563
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796290708646
+      }
+    ],
+    "2. Fix the ghost-user check to build first": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796290708415
+      }
+    ],
+    "4. Group icons on Talk Board": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796290709216
+      }
+    ],
+    "8. Titles and favicons": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796290709922
+      }
+    ],
+    "4.2 Write property test for icons": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796290715103
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796292365045
+      }
+    ],
+    "5. Scroll the highlight into view": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796292914177
+      }
+    ],
+    "5.3 Write property test for scrolling": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796292914684
+      },
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796296968884
+      }
+    ],
+    "6. Key-aware switch bar and start labels": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796296969402
+      }
+    ],
+    "6.3 Write property tests for the switch bar": [
+      {
+        "executionId": "dc16a482-a204-474f-95be-ed19f2e4faff",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796296981649
+      },
+      {
+        "executionId": "bf194bfe-0114-4cbe-aa19-d924dd77ef0a",
+        "chatSessionId": "sess_0addf972-bc1c-4823-a4b1-694a4082425a",
+        "timestamp": 1796299554618
+      }
+    ]
+  }
+}
