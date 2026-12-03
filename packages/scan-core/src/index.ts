@@ -77,7 +77,9 @@ export class ScanEngine extends CoreScanEngine {
         const item = g.items.find((i) => i.id === e.targetId);
         if (item) {
           this.lastItemElement = item.element;
-          const target: HighlightTarget = { element: item.element, groupElement: g.element };
+          const groupSteps = g.items.flatMap((i) => (i.kind === 'back' || i.kind === 'pause' ? [i.kind] : []));
+          const target: HighlightTarget = { element: item.element, groupElement: g.element, groupSteps };
+          if (item.kind === 'back' || item.kind === 'pause') target.step = item.kind;
           a11y.highlight(target);
           return;
         }

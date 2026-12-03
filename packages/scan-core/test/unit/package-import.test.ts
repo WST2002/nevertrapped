@@ -150,6 +150,55 @@ describe('wiring: real keydown to activation', () => {
     root.remove();
   });
 
+  it('shows Pause and Back on screen while a group is open, and no stale button stays focused', () => {
+    const { sched, root, group, a, engine } = build();
+    const overlay = document.querySelector<HTMLElement>('[data-scan-highlight]')!;
+    const live = document.querySelector<HTMLElement>('[data-scan-live]')!;
+    const step = (kind: string) => group.querySelector<HTMLElement>(`[data-scan-step="${kind}"]`);
+    expect(step('back')).toBeNull();
+
+    pressKey(sched); // resume
+    pressKey(sched); // enter the group: Hello
+    expect(document.activeElement).toBe(a.el);
+    expect(step('pause')?.textContent).toBe('Pause scanning');
+    expect(step('back')?.textContent).toBe('Back');
+
+    sched.advanceBy(1000);
+    expect(engine.getFocusId()).toBe('g1/__pause');
+    expect(document.activeElement).not.toBe(a.el);
+    expect(step('pause')!.hasAttribute('data-scan-step-on')).toBe(true);
+    expect(live.textContent).toBe('Pause scanning.');
+
+    sched.advanceBy(1000);
+    expect(engine.getFocusId()).toBe('g1/__back');
+    expect(step('back')!.hasAttribute('data-scan-step-on')).toBe(true);
+    expect(live.textContent).toBe('Back.');
+    expect(overlay.style.display).toBe('block');
+
+    // Pressing Back returns to the group: the markers go and nothing stays focused.
+    pressKey(sched);
+    expect(engine.getFocusId()).toBe('g1');
+    expect(step('back')).toBeNull();
+    expect(step('pause')).toBeNull();
+    expect(group.contains(document.activeElement)).toBe(false);
+    expect(a.clicks()).toBe(0);
+    engine.destroy();
+    root.remove();
+  });
+
+  it('after a choice the highlight returns to the group with no button still focused', () => {
+    const { sched, root, group, a, engine } = build();
+    pressKey(sched);
+    pressKey(sched);
+    pressKey(sched); // choose Hello
+    expect(a.clicks()).toBe(1);
+    sched.advanceBy(1000); // post-select delay ends
+    expect(engine.getFocusId()).toBe('g1');
+    expect(group.contains(document.activeElement)).toBe(false);
+    engine.destroy();
+    root.remove();
+  });
+
   it('ignores a held key: auto-repeat does not press again', () => {
     const { sched, root, a, engine } = build();
     sched.advanceBy(10);
