@@ -14,6 +14,13 @@ export function formatSeconds(ms: number): string {
   return `${(ms / 1000).toFixed(1)} seconds`;
 }
 
+/** Under the call link: which link works with one switch, and who must open it. */
+export function callLinkHint(contactName: string): string {
+  const name = contactName.trim();
+  const who = name ? `${name} must` : 'The other person must';
+  return `Use a link that joins straight away. ${who} open the same link.`;
+}
+
 function clampSpeed(ms: number): number {
   return Math.min(MAX_SCAN_SPEED_MS, Math.max(MIN_SCAN_SPEED_MS, ms));
 }
@@ -119,12 +126,16 @@ export function SettingsScreen({ engine, goHome, onSwitchKeyChange, onPauseScann
           <input
             type="text"
             name="callLink"
+            aria-describedby="call-link-hint"
             value={callLink}
             onChange={(e) => change(setCallLink)(e.target.value)}
             onKeyDown={keepKeysInField}
             onKeyUp={keepKeysInField}
           />
         </label>
+        <p className="settings-hint" id="call-link-hint">
+          {callLinkHint(contactName)}
+        </p>
       </div>
       <ScanGroupView id="speed" label={`Scan speed: ${formatSeconds(speedMs)}`} items={speedItems} />
       <ScanGroupView id="options" label="Switch key and pause" items={keyItems} />

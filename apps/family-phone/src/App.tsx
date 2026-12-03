@@ -52,8 +52,32 @@ export function callQuestion(contactName: string): string {
   return `Call ${contactName} now?`;
 }
 
+/** The new tab may still need a moment, so the screen says the call is opening. */
 export function callingText(contactName: string): string {
-  return `Calling ${contactName}...`;
+  const name = contactName.trim();
+  return name ? `Opening video call with ${name}...` : 'Opening video call...';
+}
+
+/** The name the other person sees for this phone in a Jitsi call. */
+export const CALLER_DISPLAY_NAME = 'Family Phone';
+
+/**
+ * Jitsi (meet.jit.si) shows a pre-join page with a name box and a join button
+ * that a switch user cannot reach in the new tab. These link settings skip it.
+ * Every other link is opened exactly as saved.
+ */
+export function callLinkToOpen(link: string, displayName: string): string {
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    return link;
+  }
+  if (url.hostname !== 'meet.jit.si' || !/^https?:$/.test(url.protocol)) return link;
+  const extra = `config.prejoinConfig.enabled=false&userInfo.displayName=${encodeURIComponent(JSON.stringify(displayName))}`;
+  const hashAt = link.indexOf('#');
+  if (hashAt < 0) return `${link}#${extra}`;
+  return hashAt === link.length - 1 ? `${link}${extra}` : `${link}&${extra}`;
 }
 
 /** Reads the dialog's controls into a dialog tree spec. */
@@ -100,7 +124,7 @@ function CallDialog({
 export const NEW_TAB_TEXT = 'The call opens in a new tab. A helper can close it.';
 
 /**
- * The Call_Screen: opens the call link once and says who is being called.
+ * The Call_Screen: opens the call link once and says whose call is opening.
  * The new tab takes the keyboard, so the screen says a helper closes it;
  * Home stays here for when the switch works on this page again.
  */
@@ -108,7 +132,7 @@ function CallScreen({ contactName, callLink, goHome }: { contactName: string; ca
   const text = callingText(contactName);
   useEffect(() => {
     appEventLog.record(text);
-    if (callLink) window.open(callLink, '_blank', 'noopener');
+    if (callLink) window.open(callLinkToOpen(callLink, CALLER_DISPLAY_NAME), '_blank', 'noopener');
     // Runs once, when the screen shows.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

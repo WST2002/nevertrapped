@@ -134,7 +134,7 @@ describe('Calling screen', () => {
     openCallDialog();
     act(() => engine.press());
     act(() => engine.press()); // Call now
-    expect(screen.getByText('Calling Asha...')).toBeTruthy();
+    expect(screen.getByText('Opening video call with Asha...')).toBeTruthy();
     expect(NEW_TAB_TEXT).toBe('The call opens in a new tab. A helper can close it.');
     expect(screen.getByText(NEW_TAB_TEXT)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Home' })).toBeTruthy();

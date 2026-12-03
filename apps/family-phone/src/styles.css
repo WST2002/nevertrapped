@@ -295,3 +295,8 @@ input:focus-visible {
     font-size: min(1em, 9vw);
   }
 }
+/* A short help line under a Settings field. */
+.settings-hint {
+  margin: -8px 0 0;
+  font-size: 28px;
+}

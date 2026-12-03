@@ -23,7 +23,7 @@ Every screen and dialog includes a Switch_Area, a wide bar at the bottom of the 
 - **Start_Screen**: The first screen, which shows "Press SPACE to start".
 - **Home_Screen**: The screen with the main choices: Video call family, Calm music, Emergency contact, and Settings.
 - **Call_Dialog**: The dialog opened by the Video call item, which asks whether to call or tells the user that no call link exists.
-- **Call_Screen**: The screen shown after Call now, with the text "Calling <Contact_Name>...".
+- **Call_Screen**: The screen shown after Call now, with the text "Opening video call with <Contact_Name>...".
 - **Music_Screen**: The screen that plays Calm_Music and shows "Music playing".
 - **Calm_Music**: A soft steady chord of a few gentle sine tones, generated with the Web Audio API, fading in over 1 second and fading out over 1 second, using no audio files.
 - **Emergency_Screen**: The screen that shows the Contact_Name and Phone_Number.
@@ -88,7 +88,8 @@ Every screen and dialog includes a Switch_Area, a wide bar at the bottom of the 
 
 1. WHEN the user selects the Video call family item, THE Family_Phone SHALL open the Call_Dialog and move scan focus into the Call_Dialog.
 2. WHERE a Call_Link is stored, THE Call_Dialog SHALL show the question "Call <Contact_Name> now?" with the items "Call now" and "Back".
-3. WHEN the user selects "Call now", THE Family_Phone SHALL open the Call_Link with `window.open` in a new browser tab and show the Call_Screen with the text "Calling <Contact_Name>..." and a Back item.
+3. WHEN the user selects "Call now", THE Family_Phone SHALL open the Call_Link with `window.open` in a new browser tab (for a meet.jit.si link, with the link settings that skip the pre-join page and set the display name "Family Phone"; every other link unchanged) and show the Call_Screen with the text "Opening video call with <Contact_Name>..." and a Back item.
+3a. THE Settings_Screen SHALL show, under the Call_Link field, the hint "Use a link that joins straight away. <Contact_Name> must open the same link."
 4. IF no Call_Link is stored, THEN THE Call_Dialog SHALL show the text "No call link yet. Ask your family to add one in Settings." with only the Back item.
 5. WHEN the user selects Back in the Call_Dialog or the Call_Screen, THE Family_Phone SHALL return to the Home_Screen.
 6. WHEN the Call_Dialog closes, THE Scan_Engine SHALL return scan focus to the Video call family item.

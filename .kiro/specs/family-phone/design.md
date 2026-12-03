@@ -81,7 +81,7 @@ Dependencies: `@nevertrapped/scan-core` and `@nevertrapped/journeys` (for `@neve
 | `StartScreen.tsx` | "Press SPACE to start"; its own tiny home tree |
 | `HomeScreen.tsx` | The four-item/one-settings-group tree; renders Switch_Area |
 | `CallDialog.tsx` | Built and opened via `engine.openDialog`; renders Switch_Area |
-| `CallScreen.tsx` | "Calling `<Contact_Name>`..."; calls `window.open`; renders Switch_Area |
+| `CallScreen.tsx` | "Opening video call with `<Contact_Name>`..."; calls `window.open`; renders Switch_Area |
 | `MusicScreen.tsx` | Starts/stops Calm_Music; renders Switch_Area |
 | `EmergencyScreen.tsx` | Shows contact/phone or fallback; renders Switch_Area |
 | `SettingsScreen.tsx` | Edits `FamilySettings`; Save calls `settingsStore.saveSettings` |
@@ -470,9 +470,9 @@ export function installFamilyPhoneHook(engine: ScanEngine): void {
 }
 ```
 
-Per `packages/journeys/README.md`, the journey runner's `expect: { text: ... }` step reads `document.body.innerText` (see `PAGE_STATE_JS` in `pageScripts.ts`), not an app-defined event log. So Requirement 10's App_Event_Log is an **app-level** record (for the "tester" story and any future autopsy tooling) that is separate from, and does not replace, the plain visible text each screen already renders — a journey's `{ "expect": { "text": "Calling Mum..." } }` step passes because `CallScreen` renders that literal text in the DOM, exactly like the `speaks` fixture renders `said.textContent`. Each screen calls `appEventLog.record(text)` with the exact text it also renders, at the moment it becomes visible:
+Per `packages/journeys/README.md`, the journey runner's `expect: { text: ... }` step reads `document.body.innerText` (see `PAGE_STATE_JS` in `pageScripts.ts`), not an app-defined event log. So Requirement 10's App_Event_Log is an **app-level** record (for the "tester" story and any future autopsy tooling) that is separate from, and does not replace, the plain visible text each screen already renders — a journey's `{ "expect": { "text": "Opening video call with Mum..." } }` step passes because `CallScreen` renders that literal text in the DOM, exactly like the `speaks` fixture renders `said.textContent`. Each screen calls `appEventLog.record(text)` with the exact text it also renders, at the moment it becomes visible:
 - `CallDialog` records the dialog's shown text (the question or the "No call link yet…" fallback) when it mounts.
-- `CallScreen` records `"Calling <Contact_Name>..."` when it mounts.
+- `CallScreen` records `"Opening video call with <Contact_Name>..."` when it mounts.
 - `MusicScreen` records `"Music playing"` once playback starts.
 - `EmergencyScreen` records its shown text (contact name + phone number, or the "No phone number yet…" fallback) when it mounts.
 
@@ -493,7 +493,7 @@ Per `packages/journeys/README.md`, the journey runner's `expect: { text: ... }` 
 - Start_Screen shows "Press SPACE to start"; one Switch_Key press shows Home_Screen.
 - Home_Screen's scan order is exactly call → music → emergency, then a separate settings group.
 - Call_Dialog: with a stored Call_Link shows "Call <Contact_Name> now?" / Call now / Back; without one shows the fallback text with only Back (Requirement 12.1).
-- Call_Screen: selecting "Call now" calls a mocked `window.open` with the exact stored link and shows "Calling <Contact_Name>...".
+- Call_Screen: selecting "Call now" calls a mocked `window.open` with the exact stored link and shows "Opening video call with <Contact_Name>...".
 - Music_Screen: starting shows "Music playing"; Stop and unmount each stop all sound (mocked `AudioContext`, Requirement 12.2); Web-Audio-unavailable fallback text.
 - Settings round trip across a reload (construct store, save, reload module/state, read back) (Requirement 12.3).
 - Switch_Area exists on every screen/dialog and its stylesheet rule sets `min-height: 20vh` (Requirement 12.4) — asserted via `getComputedStyle` in jsdom with the app's real CSS loaded, or by asserting the CSS custom property/class is present if jsdom cannot compute `vh` reliably.
