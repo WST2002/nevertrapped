@@ -30,7 +30,7 @@ const probe = { engine: () => currentProbe().engine() };
 describe('wording (Requirements 8.12, 8.13)', () => {
   it('shows plain text on every screen: no developer words, no claims', () => {
     const texts = collectScreenTexts();
-    expect(texts.start).toContain('Press SPACE to start');
+    expect(texts.start).toContain('Press SPACE or tap here to start');
     expect(texts.home).toContain('communication aid prototype');
     expect(texts.homeSpoken).toContain('Sound is not available on this device.');
     expect(texts.settingsFastest).toContain('This is the fastest speed');

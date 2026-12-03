@@ -48,10 +48,10 @@ function renderHome() {
 }
 
 describe('Start screen', () => {
-  it('shows "Press SPACE to start" and waits, paused, until the first press', () => {
+  it('shows "Press SPACE or tap here to start" and waits, paused, until the first press', () => {
     render(<App />);
     const engine = probe.engine();
-    expect(screen.getByTestId('switch-area')).toHaveTextContent('Press SPACE to start');
+    expect(screen.getByTestId('switch-area').textContent).toBe('Press SPACE or tap here to start');
     expect(engine.getState()).toBe('Paused');
     expect(engine.getFocusId()).toBe('start');
     advance(10_000);
@@ -148,13 +148,13 @@ describe('Start screen', () => {
 });
 
 describe('Home screen', () => {
-  it('shows the four phrase groups in order, then the actions in order Speak, Undo, Clear, Settings', () => {
+  it('shows the actions (Speak, Undo, Clear, Settings) above the four phrase groups in order', () => {
     renderHome();
     const ids = Array.from(document.querySelectorAll<HTMLElement>('[data-scan-group]')).map((g) => g.dataset.scanGroup);
-    expect(ids).toEqual(['needs', 'feelings', 'people', 'quick-replies', 'actions']);
+    expect(ids).toEqual(['actions', 'needs', 'feelings', 'people', 'quick-replies']);
     for (const group of PHRASE_GROUPS) {
       const el = document.querySelector<HTMLElement>(`[data-scan-group="${group.id}"]`)!;
-      const labels = Array.from(el.querySelectorAll('button')).map((b) => b.textContent);
+      const labels = Array.from(el.querySelectorAll('button')).map((b) => b.getAttribute('aria-label'));
       expect(labels).toEqual(group.phrases);
     }
     const actions = document.querySelector<HTMLElement>('[data-scan-group="actions"]')!;
@@ -235,7 +235,7 @@ describe('Home screen', () => {
       const engine = renderHome();
       const area = screen.getByTestId('switch-area');
       expect(area).toHaveAttribute('data-variant', 'bar');
-      expect(area).toHaveTextContent('Tap here');
+      expect(area.textContent).toBe('Tap here or press SPACE');
       expect(area).not.toHaveAttribute('data-scan-id');
       expect(area).not.toHaveAttribute('tabindex');
       expect(switchAreaPercent('bar')).toBeGreaterThanOrEqual(20);

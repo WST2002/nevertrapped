@@ -1,4 +1,6 @@
-export const SENTENCE_PLACEHOLDER = 'Your sentence will show here';
+import { SENTENCE_PLACEHOLDER } from '../data/text';
+
+export { SENTENCE_PLACEHOLDER };
 
 export function SentenceBar({ sentence }: { sentence: string }) {
   return (

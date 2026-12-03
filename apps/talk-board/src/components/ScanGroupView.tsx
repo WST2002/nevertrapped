@@ -11,11 +11,13 @@ export interface ScanGroupViewProps {
   id: string;
   /** Optional visible heading. */
   label?: string;
+  /** Optional decorative emoji shown before each item label. */
+  icon?: string;
   items: readonly ScanItemView[];
 }
 
 /** One group of controls. Each control carries `data-scan-id="group/item"`. */
-export function ScanGroupView({ id, label, items }: ScanGroupViewProps) {
+export function ScanGroupView({ id, label, icon, items }: ScanGroupViewProps) {
   return (
     <div className="scan-group" data-scan-group={id} role="group" aria-label={label ?? id}>
       {label ? <p className="scan-group-label">{label}</p> : null}
@@ -25,8 +27,14 @@ export function ScanGroupView({ id, label, items }: ScanGroupViewProps) {
           type="button"
           className="scan-item"
           data-scan-id={`${id}/${item.id}`}
+          aria-label={icon ? item.label : undefined}
           onClick={item.onSelect}
         >
+          {icon ? (
+            <span className="item-icon" aria-hidden="true">
+              {icon}
+            </span>
+          ) : null}
           {item.label}
         </button>
       ))}

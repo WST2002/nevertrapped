@@ -5,7 +5,7 @@ import { ScanGroupView, type ScanItemView } from './components/ScanGroupView';
 import { ScreenShell, type ScreenName } from './components/ScreenShell';
 import { SentenceBar } from './components/SentenceBar';
 import { PHRASE_GROUPS, slugify } from './data/phrases';
-import { CHOOSE_PHRASE_FIRST } from './data/text';
+import { CHOOSE_PHRASE_FIRST, START_NOTE_TEXT, START_WHO_FOR_TEXT } from './data/text';
 import { appendPhrase, formatSentence, undoPhrase } from './state/sentenceStore';
 import {
   MAX_SPEED_MS,
@@ -17,6 +17,7 @@ import {
   type SwitchKey,
 } from './state/settingsStore';
 import { createSpeechService, type SpeechService } from './speech/speechService';
+import { HOW_IT_WORKS_LINE } from '@nevertrapped/ui-theme';
 import { installNeverTrappedHook } from '@nevertrapped/journeys/page-hook';
 
 /** Press_Budget: the most presses any control may need. */
@@ -38,6 +39,11 @@ function buildSpec(content: HTMLElement, screen: ScreenName): ScanTreeSpec {
     });
     return { id: groupId, element: groupEl, items };
   });
+  // On Home the Action_Row sits above the phrases on screen, but the highlight
+  // still visits the phrase groups first and the actions last, as before.
+  if (screen === 'home') {
+    groups.sort((a, b) => Number(a.id === 'actions') - Number(b.id === 'actions'));
+  }
   return { screenId: screen, isHome: screen !== 'settings', groups };
 }
 
@@ -118,7 +124,10 @@ export function App() {
           const group = tree.groups.find((g) => g.id === e.targetId);
           const item = group ? null : tree.groups.flatMap((g) => g.items).find((i) => i.id === e.targetId);
           const el = group ? group.element : item?.element;
-          if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest' });
+          if (el && typeof el.scrollIntoView === 'function') {
+            const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+            el.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+          }
         }
       });
     },
@@ -226,8 +235,10 @@ export function App() {
   if (screen === 'start') {
     const items: ScanItemView[] = [{ id: 'begin', label: 'Start', onSelect: () => goTo('home') }];
     return (
-      <ScreenShell screen="start" onSwitchPress={press} contentRef={contentRef}>
+      <ScreenShell screen="start" onSwitchPress={press} contentRef={contentRef} engine={engineRef.current}>
         <h1>Talk Board</h1>
+        <p className="start-who">{START_WHO_FOR_TEXT}</p>
+        <p className="start-note">{START_NOTE_TEXT}</p>
         <ScanGroupView id="start" items={items} />
       </ScreenShell>
     );
@@ -248,7 +259,7 @@ export function App() {
       { id: 'pause-scanning', label: 'Pause scanning', onSelect: onPauseScanning },
     ];
     return (
-      <ScreenShell screen="settings" onSwitchPress={press} contentRef={contentRef}>
+      <ScreenShell screen="settings" onSwitchPress={press} contentRef={contentRef} engine={engineRef.current}>
         <h1>Settings</h1>
         <ScanGroupView id="nav" items={navItems} />
         <p data-testid="speed">Scan speed: {formatSeconds(speedMs)}</p>
@@ -268,22 +279,30 @@ export function App() {
   ];
 
   return (
-    <ScreenShell screen="home" onSwitchPress={press} contentRef={contentRef}>
-      <h1>Talk Board</h1>
-      <SentenceBar sentence={sentence} />
-      {PHRASE_GROUPS.map((g) => (
-        <ScanGroupView
-          key={g.id}
-          id={g.id}
-          label={g.label}
-          items={g.phrases.map((text) => ({
-            id: slugify(text),
-            label: text,
-            onSelect: () => onSelectPhrase(text),
-          }))}
-        />
-      ))}
-      <ScanGroupView id="actions" label="Actions" items={actions} />
+    <ScreenShell screen="home" onSwitchPress={press} contentRef={contentRef} engine={engineRef.current}>
+      <div className="home-header">
+        <h1>Talk Board</h1>
+        <p className="how-it-works">{HOW_IT_WORKS_LINE}</p>
+      </div>
+      <div className="home-top">
+        <SentenceBar sentence={sentence} />
+        <ScanGroupView id="actions" label="Actions" items={actions} />
+      </div>
+      <div className="phrase-grid">
+        {PHRASE_GROUPS.map((g) => (
+          <ScanGroupView
+            key={g.id}
+            id={g.id}
+            label={g.label}
+            icon={g.icon}
+            items={g.phrases.map((text) => ({
+              id: slugify(text),
+              label: text,
+              onSelect: () => onSelectPhrase(text),
+            }))}
+          />
+        ))}
+      </div>
       <Caption caption={caption} />
       <p>Talk Board is a communication aid prototype.</p>
     </ScreenShell>

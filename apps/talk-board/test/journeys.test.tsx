@@ -86,7 +86,8 @@ function collectLabels(): Set<string> {
     const { unmount } = render(<App />);
     openScreen(probe.engine(), name);
     document.querySelectorAll('[data-scan-id]').forEach((el) => {
-      const text = el.textContent?.trim();
+      // Same rule as the journey runner: the accessible name first, then the text.
+      const text = (el.getAttribute('aria-label') || el.textContent)?.trim();
       if (text) found.add(text);
     });
     unmount();

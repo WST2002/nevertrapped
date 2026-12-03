@@ -170,7 +170,8 @@ describe('Settings screen', () => {
       const engine = renderSettings();
       pressOn(engine, 'pause-group');
       pressOn(engine, 'pause-group/pause-scanning');
-      expect(screen.getByText('Scanning is paused. Press to start again.')).toBeInTheDocument();
+      expect(screen.getByTestId('paused-note').textContent).toBe('Scanning is paused. Press to start again.');
+      expect(screen.getByTestId('switch-area').textContent).toBe('Scanning is paused. Press to start again.');
       expect(engine.getState()).toBe('Paused');
       expect(engine.getFocusId()).toBe('nav');
       advance(10_000);
@@ -212,7 +213,7 @@ describe('Settings screen', () => {
       probe = probeEngine();
       render(<App />);
       expect(probe.engine().getState()).toBe('Paused');
-      expect(screen.getByTestId('switch-area')).toHaveTextContent('Press SPACE to start');
+      expect(screen.getByTestId('switch-area').textContent).toBe('Press SPACE or tap here to start');
     });
   });
 
@@ -221,7 +222,7 @@ describe('Settings screen', () => {
       const engine = renderSettings();
       const area = screen.getByTestId('switch-area');
       expect(area).toHaveAttribute('data-variant', 'bar');
-      expect(area).toHaveTextContent('Tap here');
+      expect(area.textContent).toBe('Tap here or press SPACE');
       expect(area).not.toHaveAttribute('data-scan-id');
       expect(area).not.toHaveAttribute('tabindex');
       expect(switchAreaPercent('bar')).toBeGreaterThanOrEqual(20);
