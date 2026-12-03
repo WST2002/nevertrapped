@@ -11,14 +11,19 @@ export interface ScreenShellProps {
   contentRef?: Ref<HTMLElement>;
 }
 
+/** Required wording (spec: Monster Lab requirement 11.8). */
 export const DISCLAIMER = 'Monster Lab is a communication aid prototype demo.';
+/** Who the page is for. */
+export const AUDIENCE = 'It is made for developers. It is not a medical device.';
 
 /** Content area (scrolls vertically) above the Switch_Area row. */
 export function ScreenShell({ screen, onSwitchPress, children, contentRef }: ScreenShellProps) {
   return (
     <div className="shell" data-screen={screen}>
       <main className="content" ref={contentRef}>
-        <p className="disclaimer">{DISCLAIMER}</p>
+        <p className="disclaimer">
+          <span>{DISCLAIMER}</span> <span>{AUDIENCE}</span>
+        </p>
         {children}
       </main>
       <SwitchArea variant={screen === 'start' ? 'start' : 'bar'} onPress={onSwitchPress} />
