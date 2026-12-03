@@ -1,0 +1,21 @@
+:root {
+  --background: #ffffff;
+  --surface: #f1f1f1;
+  --text: #000000;
+  --muted: #4a4a4a;
+  --accent: #00306e;
+  --highlight: #000000;
+  --highlight-bg: #ffd400;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #000000;
+    --surface: #1c1c1c;
+    --text: #ffffff;
+    --muted: #b8b8b8;
+    --accent: #ffd54a;
+    --highlight: #000000;
+    --highlight-bg: #ffe066;
+  }
+}
