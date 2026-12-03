@@ -62,21 +62,32 @@ function buildDialogSpec(dialogEl: HTMLElement): ScanTreeSpec {
   return { ...spec, screenId: 'call-dialog', isHome: true };
 }
 
-/** The Call_Dialog. It has its own Switch_Area and sits above the Home_Screen. */
+/**
+ * The Call_Dialog. It covers the Home_Screen, has its own Switch_Area and
+ * always shows a way back: "Back" next to "Call now", or "Go back" when no
+ * call link is saved.
+ */
 function CallDialog({
   engine,
   dialogRef,
   contactName,
   hasLink,
   onCallNow,
+  onClose,
 }: {
   engine: ScanEngine;
   dialogRef: Ref<HTMLDivElement>;
   contactName: string;
   hasLink: boolean;
   onCallNow: () => void;
+  onClose: () => void;
 }) {
-  const items: ScanItemView[] = hasLink ? [{ id: 'call-now', label: 'Call now', onSelect: onCallNow }] : [];
+  const items: ScanItemView[] = hasLink
+    ? [
+        { id: 'call-now', label: 'Call now', onSelect: onCallNow },
+        { id: 'back', label: 'Back', onSelect: onClose },
+      ]
+    : [{ id: 'go-back', label: 'Go back', onSelect: onClose }];
   return (
     <div className="dialog" role="dialog" aria-modal="true" data-screen="call-dialog" ref={dialogRef}>
       <p className="dialog-text">{hasLink ? callQuestion(contactName) : NO_CALL_LINK_TEXT}</p>
@@ -86,7 +97,13 @@ function CallDialog({
   );
 }
 
-/** The Call_Screen: opens the call link once and says who is being called. */
+export const NEW_TAB_TEXT = 'The call opens in a new tab. A helper can close it.';
+
+/**
+ * The Call_Screen: opens the call link once and says who is being called.
+ * The new tab takes the keyboard, so the screen says a helper closes it;
+ * Home stays here for when the switch works on this page again.
+ */
 function CallScreen({ contactName, callLink, goHome }: { contactName: string; callLink: string; goHome: () => void }) {
   const text = callingText(contactName);
   useEffect(() => {
@@ -99,7 +116,8 @@ function CallScreen({ contactName, callLink, goHome }: { contactName: string; ca
   return (
     <>
       <h1>{text}</h1>
-      <ScanGroupView id="main" items={items} />
+      {callLink ? <p className="screen-note">{NEW_TAB_TEXT}</p> : null}
+      <ScanGroupView id="main" items={items} big />
     </>
   );
 }
@@ -154,7 +172,7 @@ function MusicScreen({ goHome }: { goHome: () => void }) {
   return (
     <>
       <h1>{text}</h1>
-      <ScanGroupView id="main" items={items} />
+      <ScanGroupView id="main" items={items} big />
     </>
   );
 }
@@ -165,6 +183,12 @@ export const NO_PHONE_TEXT = 'No phone number yet. Ask your family to add one in
 function telHref(phoneNumber: string): string {
   const digits = phoneNumber.replace(/[^\d+*#,;]/g, '');
   return digits ? `tel:${digits}` : '';
+}
+
+/** "Call Riya: " before the number; just "Call " when no name is saved. */
+function callPrefix(contactName: string): string {
+  const name = contactName.trim();
+  return name ? `Call ${name}: ` : 'Call ';
 }
 
 /**
@@ -183,7 +207,20 @@ function EmergencyScreen({ goHome }: { goHome: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const items: ScanItemView[] = [];
-  if (href) items.push({ id: 'phone', label: info.phoneNumber, onSelect: () => undefined, href, className: 'emergency-text' });
+  if (href) {
+    items.push({
+      id: 'phone',
+      label: (
+        <>
+          {callPrefix(info.contactName)}
+          <span className="emergency-number">{info.phoneNumber}</span>
+        </>
+      ),
+      onSelect: () => undefined,
+      href,
+      className: 'emergency-text emergency-call',
+    });
+  }
   items.push({ id: 'home', label: 'Home', onSelect: goHome });
   return (
     <>
@@ -288,6 +325,12 @@ export function App({ engine, onSwitchKeyChange }: AppProps) {
     setCallDialogOpen(true);
   };
 
+  const closeCallDialog = () => {
+    dialogOpenRef.current = false;
+    engine.closeDialog();
+    setCallDialogOpen(false);
+  };
+
   const callNow = () => {
     dialogOpenRef.current = false;
     setCallDialogOpen(false);
@@ -331,6 +374,7 @@ export function App({ engine, onSwitchKeyChange }: AppProps) {
             contactName={callInfo.contactName}
             hasLink={callInfo.callLink !== ''}
             onCallNow={callNow}
+            onClose={closeCallDialog}
           />
         ) : null}
       </>

@@ -37,6 +37,8 @@ body,
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   font-size: 32px;
   line-height: 1.3;
+  /* Scrolling to a highlighted control stops above the fixed switch bar. */
+  scroll-padding-bottom: var(--switch-area-height);
 }
 
 h1 {
@@ -107,6 +109,11 @@ a {
   cursor: pointer;
 }
 
+.scan-item,
+.scan-group {
+  scroll-margin-bottom: 24px;
+}
+
 /* The scan highlight: real focus plus the overlay that scan-core draws. */
 .scan-item:focus,
 .scan-item:focus-visible,
@@ -130,7 +137,11 @@ input:focus-visible {
   overflow-wrap: anywhere;
 }
 
+/* The call dialog covers the whole page and scrolls on its own, above its own switch bar. */
 .dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
   max-width: 100%;
   min-width: 0;
   margin: 0;
@@ -139,6 +150,34 @@ input:focus-visible {
   background: var(--bg);
   border: 6px solid var(--item-border);
   overflow-x: hidden;
+  overflow-y: auto;
+  scroll-padding-bottom: var(--switch-area-height);
+}
+
+/* Screens with only a few choices: big buttons in the middle. */
+.shell[data-screen='music'] .screen,
+.shell[data-screen='call-screen'] .screen {
+  text-align: center;
+}
+
+.scan-group-big {
+  justify-content: center;
+}
+
+.scan-group-big .scan-item {
+  flex: 0 1 420px;
+  min-height: calc(2 * var(--item-min-size));
+  font-size: 40px;
+}
+
+/* "Call Riya:" above or beside the number; the number never breaks. */
+.emergency-call {
+  flex-wrap: wrap;
+  column-gap: 0.3em;
+}
+
+.emergency-number {
+  white-space: nowrap;
 }
 
 .dialog-text {
@@ -248,5 +287,11 @@ input:focus-visible {
   }
   .emergency-text {
     font-size: 64px;
+  }
+  .emergency-call {
+    font-size: 48px;
+  }
+  .emergency-number {
+    font-size: min(1em, 9vw);
   }
 }
