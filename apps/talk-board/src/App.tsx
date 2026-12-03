@@ -298,6 +298,7 @@ export function App() {
             items={g.phrases.map((text) => ({
               id: slugify(text),
               label: text,
+              icon: g.phraseIcons[text],
               onSelect: () => onSelectPhrase(text),
             }))}
           />

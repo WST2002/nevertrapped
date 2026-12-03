@@ -4,6 +4,8 @@ export interface ScanItemView {
   /** Visible label. Also the accessible name. */
   label: string;
   onSelect: () => void;
+  /** Optional decorative emoji for this item; overrides the group icon. */
+  icon?: string;
 }
 
 export interface ScanGroupViewProps {
@@ -19,25 +21,33 @@ export interface ScanGroupViewProps {
 /** One group of controls. Each control carries `data-scan-id="group/item"`. */
 export function ScanGroupView({ id, label, icon, items }: ScanGroupViewProps) {
   return (
-    <div className="scan-group" data-scan-group={id} role="group" aria-label={label ?? id}>
+    <div
+      className="scan-group"
+      data-scan-group={id}
+      role="group"
+      aria-label={label ?? id}
+    >
       {label ? <p className="scan-group-label">{label}</p> : null}
-      {items.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          className="scan-item"
-          data-scan-id={`${id}/${item.id}`}
-          aria-label={icon ? item.label : undefined}
-          onClick={item.onSelect}
-        >
-          {icon ? (
-            <span className="item-icon" aria-hidden="true">
-              {icon}
-            </span>
-          ) : null}
-          {item.label}
-        </button>
-      ))}
+      {items.map((item) => {
+        const itemIcon = item.icon ?? icon;
+        return (
+          <button
+            key={item.id}
+            type="button"
+            className="scan-item"
+            data-scan-id={`${id}/${item.id}`}
+            aria-label={itemIcon ? item.label : undefined}
+            onClick={item.onSelect}
+          >
+            {itemIcon ? (
+              <span className="item-icon" aria-hidden="true">
+                {itemIcon}
+              </span>
+            ) : null}
+            {item.label}
+          </button>
+        );
+      })}
     </div>
   );
 }
