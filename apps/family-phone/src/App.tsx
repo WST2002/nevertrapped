@@ -227,6 +227,12 @@ function callPrefix(contactName: string): string {
   return name ? `Call ${name}: ` : 'Call ';
 }
 
+/** Shown after the number is chosen: a desktop may open nothing, so say what should happen. */
+export function phoneOpeningText(contactName: string, phoneNumber: string): string {
+  const who = contactName.trim() || phoneNumber.trim();
+  return `Opening your phone app to call ${who}...`;
+}
+
 /**
  * The Emergency_Screen. Shows the contact in large text. The phone number is a
  * real `tel:` link, so the device decides how to place the call.
@@ -237,6 +243,13 @@ function EmergencyScreen({ goHome }: { goHome: () => void }) {
     return { contactName: s.contactName, phoneNumber: s.phoneNumber.trim() };
   });
   const href = telHref(info.phoneNumber);
+  const [opening, setOpening] = useState(false);
+  const openingRef = useRef<HTMLParagraphElement | null>(null);
+  const openingText = phoneOpeningText(info.contactName, info.phoneNumber);
+  // The line sits below the buttons: keep it above the switch bar.
+  useEffect(() => {
+    if (opening) openingRef.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [opening]);
   useEffect(() => {
     appEventLog.record(href ? `${info.contactName} ${info.phoneNumber}` : NO_PHONE_TEXT);
     // Runs once, when the screen shows.
@@ -252,7 +265,10 @@ function EmergencyScreen({ goHome }: { goHome: () => void }) {
           <span className="emergency-number">{info.phoneNumber}</span>
         </>
       ),
-      onSelect: () => undefined,
+      onSelect: () => {
+        setOpening(true);
+        appEventLog.record(openingText);
+      },
       href,
       className: 'emergency-text emergency-call',
     });
@@ -264,6 +280,9 @@ function EmergencyScreen({ goHome }: { goHome: () => void }) {
       <p className="emergency-text">{info.contactName}</p>
       {href ? null : <p className="emergency-text">{NO_PHONE_TEXT}</p>}
       <ScanGroupView id="main" items={items} />
+      <p className="screen-note" data-testid="phone-opening" aria-live="polite" ref={openingRef}>
+        {opening ? openingText : ''}
+      </p>
     </>
   );
 }

@@ -116,6 +116,7 @@ Every screen and dialog includes a Switch_Area, a wide bar at the bottom of the 
 
 1. WHEN the user selects the Emergency contact item, THE Family_Phone SHALL show the Emergency_Screen with the Contact_Name and Phone_Number in text of at least 64 px.
 2. WHERE a Phone_Number is stored, THE Emergency_Screen SHALL offer a `tel:` link for the Phone_Number as a Scan_Item.
+2a. WHEN the user selects the `tel:` link, THE Emergency_Screen SHALL show the text "Opening your phone app to call <Contact_Name>..." so that a device without a phone app still gives feedback; the link and the Home item SHALL use the same text size.
 3. IF no Phone_Number is stored, THEN THE Emergency_Screen SHALL show the text "No phone number yet. Ask your family to add one in Settings."
 4. WHEN the user selects Back on the Emergency_Screen, THE Family_Phone SHALL return to the Home_Screen.
 5. THE Family_Phone SHALL place calls to emergency services only through the device's own handling of the `tel:` link and SHALL not dial emergency services itself.

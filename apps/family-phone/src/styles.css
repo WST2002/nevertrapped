@@ -106,6 +106,7 @@ a {
   background: var(--item-bg);
   border: 2px solid var(--item-border);
   border-radius: var(--tile-radius);
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -168,6 +169,11 @@ input:focus-visible {
   flex: 0 1 420px;
   min-height: calc(2 * var(--item-min-size));
   font-size: 40px;
+}
+
+/* The number and Home are one group, so they share one size. */
+.shell[data-screen='emergency'] .scan-item {
+  font-size: 64px;
 }
 
 /* "Call Riya:" above or beside the number; the number never breaks. */
@@ -288,13 +294,14 @@ input:focus-visible {
   .emergency-text {
     font-size: 64px;
   }
-  .emergency-call {
+  .shell[data-screen='emergency'] .scan-item {
     font-size: 48px;
   }
   .emergency-number {
     font-size: min(1em, 9vw);
   }
 }
+
 /* A short help line under a Settings field. */
 .settings-hint {
   margin: -8px 0 0;
