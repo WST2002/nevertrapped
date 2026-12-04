@@ -88,7 +88,7 @@ npm run hooks:install                       # optional: journey gate before ever
   | Family Phone | Start a video call | 5 of 12 |
   | Family Phone | Play and stop calm music | 11 of 12 |
   | Family Phone | Show emergency contact and go home | 5 of 12 |
-  | Monster Lab | Run the control and see ESCAPED | 5 of 12 |
+  | Monster Lab | Run the control and see ESCAPED | 4 of 12 |
 
 ## License
 
