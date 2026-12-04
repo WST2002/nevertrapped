@@ -11,3 +11,10 @@ export const REPAIR_HINTS: Readonly<Record<FailureReason, string>> = Object.free
   'press budget exceeded':
     'Move this control earlier in the scan order, or split the screen so it takes fewer presses.',
 });
+/** What the autopsy says when a modal dialog on screen is not managed by the scan engine. */
+export const UNMANAGED_DIALOG_NOTE =
+  'A dialog is on screen that the scan engine does not manage, so it has no Back item that closes it.';
+
+/** The fixed hint for an unmanaged dialog, given in place of the reason's own hint. */
+export const UNMANAGED_DIALOG_HINT =
+  'Open the dialog with engine.openDialog(...) so it gets a Back item that closes it and returns focus.';

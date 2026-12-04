@@ -67,8 +67,11 @@ describe('final gate: a trapped app blocks the run', () => {
     expect(r.code, r.stderr).toBe(1);
     expect(r.stdout).toContain('PASS  Say: I am thirsty (clean-pass)');
     expect(r.stdout).toContain('FAIL  Open the note, then say hello (dialog-trap)');
+    expect(r.stdout).toContain('  [FAIL]    1. select "Open note" (focus lost / no route back)');
+    expect(r.stdout).toContain('  What happened: A dialog is on screen that the scan engine does not manage, so it has no Back item that closes it.');
+    expect(r.stdout).toContain('  Dialog: Note');
     expect(r.stdout).toContain('  Reason: focus lost / no route back');
-    expect(r.stdout).toContain('  Hint: ');
+    expect(r.stdout).toContain('  Hint: Open the dialog with engine.openDialog(...) so it gets a Back item that closes it and returns focus.');
     expect(r.stdout).toContain('1 of 2 journeys passed.');
 
     expect(readFileSync(join(dir, '.journeys', 'last-pass'), 'utf8')).toBe(previous);
@@ -87,14 +90,15 @@ describe('final gate: a trapped app blocks the run', () => {
       expect(j.pressesUsed).toBeGreaterThan(0);
     }
     const trap = report.journeys[1]!;
-    expect(trap.steps.map((s) => s.status)).toEqual(['passed', 'passed', 'failed', 'not-run']);
-    expect(trap.steps[2]!.reason).toBe('focus lost / no route back');
+    expect(trap.steps.map((s) => s.status)).toEqual(['failed', 'not-run', 'not-run', 'not-run']);
+    expect(trap.steps[0]!.reason).toBe('focus lost / no route back');
     expect(trap.autopsy).toMatchObject({
       journeyName: 'Open the note, then say hello',
       app: 'dialog-trap',
-      stepIndex: 2,
+      stepIndex: 0,
       screenId: 'note',
-      target: 'Say hello',
+      dialogName: 'Note',
+      target: 'Open note',
       failureReason: 'focus lost / no route back',
       pressBudget: 12,
       pressesUsed: trap.pressesUsed,

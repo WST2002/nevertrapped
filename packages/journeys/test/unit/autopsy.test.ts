@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { buildAutopsy } from '../../src/autopsy/autopsyBuilder';
 import { getChangedFiles, nodeGit } from '../../src/autopsy/gitDiff';
-import { REPAIR_HINTS } from '../../src/autopsy/repairHints';
+import { REPAIR_HINTS, UNMANAGED_DIALOG_HINT, UNMANAGED_DIALOG_NOTE } from '../../src/autopsy/repairHints';
 import { renderAutopsyText } from '../../src/autopsy/renderText';
 import { FAILURE_REASONS } from '../../src/runner/types';
 
@@ -21,7 +21,7 @@ describe('repair hint table', () => {
   });
 
   it('makes no medical, legal or certification claims', () => {
-    const all = Object.values(REPAIR_HINTS).join(' ').toLowerCase();
+    const all = [...Object.values(REPAIR_HINTS), UNMANAGED_DIALOG_HINT, UNMANAGED_DIALOG_NOTE].join(' ').toLowerCase();
     for (const word of ['medical', 'certif', 'legal', 'therapy', 'clinical', 'approved']) expect(all).not.toContain(word);
   });
 });

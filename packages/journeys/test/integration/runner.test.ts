@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { describe, expect, it, vi } from 'vitest';
-import { REPAIR_HINTS } from '../../src/autopsy/repairHints';
+import { UNMANAGED_DIALOG_HINT, UNMANAGED_DIALOG_NOTE } from '../../src/autopsy/repairHints';
 import type { Journey } from '../../src/loader/journeySchema';
 import { DEFAULT_TIMING, HOOK_TIMEOUT_MS, runApp, TEST_SCAN_SPEED_MS, type RunTiming } from '../../src/runner/runner';
 import { serveDist } from '../../src/runner/serve';
@@ -70,21 +70,23 @@ describe('runner against the fixtures (short timing)', () => {
     expect(speed).toBe(700);
   }, T);
 
-  it('dialog-trap: fails with "focus lost / no route back"', async () => {
+  it('dialog-trap: fails with "focus lost / no route back" at the step that opens the unmanaged dialog', async () => {
     const [r] = await run('dialog-trap');
-    expect(r!.steps.map((s) => s.status)).toEqual(['passed', 'passed', 'failed', 'not-run']);
-    expect(r!.steps[2]!.reason).toBe('focus lost / no route back');
+    expect(r!.steps.map((s) => s.status)).toEqual(['failed', 'not-run', 'not-run', 'not-run']);
+    expect(r!.steps[0]!.reason).toBe('focus lost / no route back');
     expect(r!.autopsy).toMatchObject({
       journeyName: 'Open the note, then say hello',
       app: 'dialog-trap',
-      stepIndex: 2,
-      step: { select: 'Say hello' },
+      stepIndex: 0,
+      step: { select: 'Open note' },
+      note: UNMANAGED_DIALOG_NOTE,
+      dialogName: 'Note',
       screenId: 'note',
-      target: 'Say hello',
+      target: 'Open note',
       failureReason: 'focus lost / no route back',
       pressesUsed: r!.pressesUsed,
       pressBudget: 12,
-      repairHint: REPAIR_HINTS['focus lost / no route back'],
+      repairHint: UNMANAGED_DIALOG_HINT,
       changedFiles: ['x.ts'],
     });
   }, T);
@@ -145,6 +147,57 @@ describe('runner against the fixtures (short timing)', () => {
     expect(results.map((r) => r.passed)).toEqual([true, true]);
     expect(results[0]!.pressesUsed).toBe(results[1]!.pressesUsed);
     expect(logs).toEqual([2, 2]);
+  }, T);
+});
+
+describe('modal dialogs the scan engine does not manage (unmanaged-dialog fixture)', () => {
+  const journey = (file: string): Journey =>
+    JSON.parse(readFileSync(join(fixtureDir('unmanaged-dialog'), 'journeys', `${file}.json`), 'utf8'));
+
+  it('fails at the step that opens it, even though Yes would finish the task', async () => {
+    const [r] = await run('unmanaged-dialog');
+    expect(r!.steps.map((s) => s.status)).toEqual(['failed', 'not-run', 'not-run']);
+    expect(r!.steps[0]!.reason).toBe('focus lost / no route back');
+    expect(r!.autopsy).toEqual({
+      journeyName: 'Clear through a confirm dialog the engine does not manage',
+      app: 'unmanaged-dialog',
+      stepIndex: 0,
+      step: { select: 'Clear' },
+      note: UNMANAGED_DIALOG_NOTE,
+      dialogName: 'Clear the sentence?',
+      screenId: 'confirm',
+      lastHighlightedGroupId: expect.any(String),
+      lastHighlightedItemId: 'main/clear',
+      target: 'Clear',
+      failureReason: 'focus lost / no route back',
+      pressesUsed: r!.pressesUsed,
+      pressBudget: 12,
+      repairHint: UNMANAGED_DIALOG_HINT,
+      changedFiles: ['x.ts'],
+    });
+  }, T);
+
+  it('passes a dialog opened with openDialog, while it is open and after it closes', async () => {
+    const [r] = await run('unmanaged-dialog', [journey('managed-dialog')]);
+    expect(r!.steps.map((s) => s.status)).toEqual(['passed', 'passed', 'passed', 'passed']);
+    expect(r!.autopsy).toBeUndefined();
+  }, T);
+
+  it('ignores a non-modal role="dialog" and modal dialogs that are hidden', async () => {
+    let dialogs: unknown;
+    const [r] = await run('unmanaged-dialog', [journey('non-modal-dialog')], {
+      inspect: async (evaluate) => {
+        dialogs = await evaluate('[...document.querySelectorAll("[role=dialog], [role=alertdialog], dialog")].map((d) => [d.getAttribute("aria-label"), d.hidden || !d.getClientRects().length])');
+      },
+    });
+    expect(r!.steps.map((s) => s.status)).toEqual(['passed', 'passed']);
+    expect(dialogs).toEqual([
+      ['Tips', false],
+      ['Clear the sentence?', true],
+      [null, true],
+      ['Saved', true],
+      ['Closed', true],
+    ]);
   }, T);
 });
 

@@ -1,5 +1,5 @@
 import type { ScanEvent, ScanEventType } from '@nevertrapped/scan-core';
-import type { ScanDriver } from './driver';
+import type { SelectDriver } from '../shared/driverContract';
 
 export const POLL_MS = 20;
 /** How long an expect step may take to show its value. */
@@ -9,7 +9,7 @@ export const STALL_FACTOR = 3;
 
 /** Polls `check` until it returns a value or `timeoutMs` passes. */
 export async function pollUntil<T>(
-  driver: Pick<ScanDriver, 'now' | 'wait'>,
+  driver: Pick<SelectDriver, 'now' | 'wait'>,
   check: () => Promise<T | undefined>,
   timeoutMs: number,
   pollMs = POLL_MS,
@@ -25,7 +25,7 @@ export async function pollUntil<T>(
 
 /** Waits for an event of `type` on `targetId` after `afterSeq`. */
 export async function waitForEvent(
-  driver: ScanDriver,
+  driver: SelectDriver,
   type: ScanEventType,
   targetId: string,
   afterSeq: number,

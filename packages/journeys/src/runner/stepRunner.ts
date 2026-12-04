@@ -9,12 +9,31 @@ export type { FailureFacts, SelectOptions, StepResult };
 export interface StepRunnerDeps {
   runSelectStep(step: SelectStep, index: number): Promise<StepResult>;
   runExpectStep(step: ExpectStep, index: number): Promise<StepResult>;
+  /** Checks the screen at the start and after each passed step. A failure here fails that step. */
+  checkScreen?(): Promise<StepResult | null>;
 }
 
-/** Runs steps in order and stops at the first failure; later steps are not run. */
+const stoppedWith = (err: unknown): StepResult => ({
+  status: 'failed',
+  note: `The step stopped with an error: ${err instanceof Error ? err.message : String(err)}`,
+});
+
+/**
+ * Runs steps in order and stops at the first failure; later steps are not
+ * run. A screen check that fails at the start fails the first step before it
+ * runs; one that fails after a step fails that step.
+ */
 export async function runSteps(steps: readonly Step[], deps: StepRunnerDeps): Promise<StepResult[]> {
+  const check = async (): Promise<StepResult | null> => {
+    try {
+      return (await deps.checkScreen?.()) ?? null;
+    } catch (err) {
+      return stoppedWith(err);
+    }
+  };
   const results: StepResult[] = [];
   let failed = false;
+  const atStart = await check();
   for (let i = 0; i < steps.length; i++) {
     if (failed) {
       results.push({ status: 'not-run' });
@@ -22,10 +41,14 @@ export async function runSteps(steps: readonly Step[], deps: StepRunnerDeps): Pr
     }
     const step = steps[i]!;
     let r: StepResult;
-    try {
-      r = isSelectStep(step) ? await deps.runSelectStep(step, i) : await deps.runExpectStep(step, i);
-    } catch (err) {
-      r = { status: 'failed', note: `The step stopped with an error: ${err instanceof Error ? err.message : String(err)}` };
+    if (i === 0 && atStart) r = atStart;
+    else {
+      try {
+        r = isSelectStep(step) ? await deps.runSelectStep(step, i) : await deps.runExpectStep(step, i);
+      } catch (err) {
+        r = stoppedWith(err);
+      }
+      if (r.status === 'passed') r = (await check()) ?? r;
     }
     results.push(r);
     if (r.status !== 'passed') failed = true;

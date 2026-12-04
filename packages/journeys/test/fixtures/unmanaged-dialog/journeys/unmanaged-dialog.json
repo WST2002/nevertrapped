@@ -1,0 +1,10 @@
+{
+  "name": "Clear through a confirm dialog the engine does not manage",
+  "app": "unmanaged-dialog",
+  "maxPresses": 12,
+  "steps": [
+    { "select": "Clear" },
+    { "select": "Yes" },
+    { "expect": { "text": "Cleared" } }
+  ]
+}

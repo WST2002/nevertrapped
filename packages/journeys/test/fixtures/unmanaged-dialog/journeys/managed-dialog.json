@@ -1,0 +1,11 @@
+{
+  "name": "Call through a dialog opened with openDialog",
+  "app": "unmanaged-dialog",
+  "maxPresses": 12,
+  "steps": [
+    { "select": "Call" },
+    { "expect": { "text": "Call Mum now?" } },
+    { "select": "Call now" },
+    { "expect": { "text": "Calling Mum" } }
+  ]
+}

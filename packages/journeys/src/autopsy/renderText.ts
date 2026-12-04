@@ -7,6 +7,7 @@ export const AUTOPSY_LABELS = {
   stepIndex: 'Step number',
   step: 'Step',
   note: 'What happened',
+  dialogName: 'Dialog',
   target: 'Target',
   failureReason: 'Reason',
   expectedKind: 'Expected kind',
@@ -41,6 +42,7 @@ export function renderAutopsyText(a: Autopsy): string {
   field(L.stepIndex, String(a.stepIndex + 1));
   field(L.step, JSON.stringify(a.step));
   if (a.note !== undefined) field(L.note, showValue(a.note));
+  if (a.dialogName !== undefined) field(L.dialogName, showValue(a.dialogName));
   if (a.target !== undefined) field(L.target, showValue(a.target));
   if (a.failureReason !== undefined) field(L.failureReason, a.failureReason);
   if (a.expectedKind !== undefined) field(L.expectedKind, a.expectedKind);

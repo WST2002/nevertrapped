@@ -15,7 +15,7 @@ More and more interfaces are now written by coding agents. The agent checks that
 NeverTrapped is a skeleton for building one-switch web apps, plus a guard that runs inside Kiro. The one-switch rules become a check that runs on every commit, not a checklist read at the end.
 
 - **scan-core**: a one-switch scanning engine in plain TypeScript. The highlight moves group by group, then item by item. Every group gets a Back item. Every screen that is not the home screen must have a Home item in its first group, or the engine refuses to load it. Dialogs take the scan focus and give it back when they close. Space never scrolls the page, key repeat is ignored, and hidden or disabled controls are never highlighted.
-- **Switch-only journeys**: a ghost user that opens the built app in a real headless browser and does real tasks, such as "Say I am thirsty", using nothing but the switch key. It waits for the highlight like a person does, then presses. Each journey has a press budget.
+- **Switch-only journeys**: a ghost user that opens the built app in a real headless browser and does real tasks, such as "Say I am thirsty", using nothing but the switch key. It waits for the highlight like a person does, then presses. Each journey has a press budget. After every step it also checks that any modal dialog on screen was opened through the engine, so it has a Back item; a dialog the engine does not manage fails the journey, even when the task could still be finished inside it.
 - **The trap autopsy**: when the ghost user gets stuck, it reports the screen, the control it could not reach, the reason, the presses it used against the budget, a repair hint, and the files changed since the last passing run. Nothing is guessed: the failure comes from the run, the changed files come from git, and the hint is a fixed one for each kind of failure.
 - **The guard in Kiro**: Kiro hooks run the journeys when the agent finishes its turn and before every `git commit`. A change that breaks any switch-only journey is blocked, and the autopsy goes back to Kiro with one instruction: fix the app, and do not weaken, skip or delete any journey or test.
 
@@ -64,12 +64,12 @@ npm run hooks:install                       # optional: journey gate before ever
 
 ## Numbers
 
-- **1,062 tests** in 177 test files, unit and property-based, all passing (`npm test`):
+- **1,083 tests** in 178 test files, unit and property-based, all passing (`npm test`):
 
   | Part | Test files | Tests |
   |---|---|---|
   | scan-core | 21 | 213 |
-  | journeys (ghost user and autopsy) | 38 | 246 |
+  | journeys (ghost user and autopsy) | 39 | 267 |
   | Talk Board | 31 | 233 |
   | Family Phone | 37 | 151 |
   | Monster Lab | 40 | 156 |

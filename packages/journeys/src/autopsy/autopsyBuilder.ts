@@ -1,6 +1,6 @@
 import type { ExpectKind, Step } from '../loader/journeySchema';
 import type { FailureReason } from '../runner/types';
-import { REPAIR_HINTS } from './repairHints';
+import { REPAIR_HINTS, UNMANAGED_DIALOG_HINT, UNMANAGED_DIALOG_NOTE } from './repairHints';
 
 export type ChangedFiles = string[] | { note: string };
 
@@ -12,6 +12,8 @@ export interface Autopsy {
   screenId?: string;
   lastHighlightedGroupId?: string;
   lastHighlightedItemId?: string;
+  /** Accessible name of a modal dialog the scan engine does not manage. */
+  dialogName?: string;
   target?: string;
   failureReason?: FailureReason;
   pressesUsed?: number;
@@ -35,6 +37,8 @@ export interface AutopsyObservations {
   lastHighlightedItemId?: string;
   selectFailure?: { target: string; reason: FailureReason; pressesUsed: number; pressBudget: number };
   expectFailure?: { value: string; kind: ExpectKind };
+  /** A modal dialog was on screen after the step, and the engine did not open it. */
+  unmanagedDialog?: { name: string; target?: string; pressesUsed: number; pressBudget: number };
   changedFiles?: ChangedFiles;
   note?: string;
 }
@@ -56,6 +60,14 @@ export function buildAutopsy(obs: AutopsyObservations): Autopsy {
     a.pressesUsed = obs.selectFailure.pressesUsed;
     a.pressBudget = obs.selectFailure.pressBudget;
     a.repairHint = REPAIR_HINTS[obs.selectFailure.reason];
+  } else if (obs.unmanagedDialog) {
+    const d = obs.unmanagedDialog;
+    if (d.name) a.dialogName = d.name;
+    if (d.target !== undefined) a.target = d.target;
+    a.failureReason = 'focus lost / no route back';
+    a.pressesUsed = d.pressesUsed;
+    a.pressBudget = d.pressBudget;
+    a.repairHint = UNMANAGED_DIALOG_HINT;
   } else if (obs.expectFailure) {
     a.expectedValue = obs.expectFailure.value;
     a.expectedKind = obs.expectFailure.kind;
@@ -64,6 +76,7 @@ export function buildAutopsy(obs: AutopsyObservations): Autopsy {
     if (Array.isArray(obs.changedFiles)) a.changedFiles = [...obs.changedFiles];
     else a.changedFilesNote = obs.changedFiles.note;
   }
-  if (obs.note !== undefined) a.note = obs.note;
+  if (obs.unmanagedDialog) a.note = UNMANAGED_DIALOG_NOTE;
+  else if (obs.note !== undefined) a.note = obs.note;
   return a;
 }

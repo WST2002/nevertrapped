@@ -9,6 +9,7 @@ import { chromium, type Browser } from 'playwright';
 import { buildAutopsy, type AutopsyObservations, type ChangedFiles } from '../autopsy/autopsyBuilder';
 import type { Journey } from '../loader/journeySchema';
 import type { JourneyRunResult, StepRecord } from '../report/types';
+import { checkForUnmanagedDialog } from './dialogCheck';
 import { createDriver } from './driver';
 import { HAS_HOOK_JS, setScanSpeedJs } from './pageScripts';
 import { PressBudgetExceededError, realClock, type PressCounter } from './press';
@@ -106,7 +107,14 @@ function toResult(input: JourneyInput, app: string, results: StepResult[], count
     const f = results[idx] as Extract<StepResult, { status: 'failed' }>;
     const step = journey.steps[idx]!;
     const obs: AutopsyObservations = { journeyName: journey.name, app, stepIndex: idx, step, ...(f.facts ?? {}) };
-    if (f.reason) {
+    if (f.unmanagedDialog) {
+      obs.unmanagedDialog = {
+        name: f.unmanagedDialog.name,
+        ...('select' in step ? { target: step.select } : {}),
+        pressesUsed: counter.used,
+        pressBudget: counter.budget,
+      };
+    } else if (f.reason) {
       obs.selectFailure = {
         target: f.target ?? ('select' in step ? step.select : ''),
         reason: f.reason,
@@ -167,6 +175,7 @@ async function runOne(browser: Browser, url: string, input: JourneyInput, opts: 
           ...(timing.highlightTimeoutMs !== undefined ? { highlightTimeoutMs: timing.highlightTimeoutMs } : {}),
         }),
       runExpectStep: (s) => runExpectStep(driver, s, timing.expectTimeoutMs),
+      checkScreen: () => checkForUnmanagedDialog(driver),
     });
     if (opts.inspect) await opts.inspect(evaluate, journey);
     return toResult(input, opts.appName, results, counter, opts.changedFiles);

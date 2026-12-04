@@ -6,11 +6,15 @@
 import type { ScanEvent } from '@nevertrapped/scan-core';
 import type { SelectDriver } from '../shared/driverContract';
 import type { PageState } from './expect';
-import { eventsSinceJs, findOnPageJs, PAGE_STATE_JS, READ_VIEW_JS } from './pageScripts';
+import type { ModalDialog } from './dialogCheck';
+import { eventsSinceJs, findOnPageJs, MODAL_DIALOG_JS, PAGE_STATE_JS, READ_VIEW_JS } from './pageScripts';
 import { press, SWITCH_KEY, type Clock, type PageLike, type PressCounter } from './press';
 import type { EngineView, PageLookup } from './types';
 
-export type ScanDriver = SelectDriver;
+export interface ScanDriver extends SelectDriver {
+  /** The first visible modal dialog on the page, or null. */
+  modalDialog(): Promise<ModalDialog | null>;
+}
 
 export interface DriverParts {
   evaluate(js: string): Promise<unknown>;
@@ -29,6 +33,7 @@ export function createDriver(parts: DriverParts): ScanDriver {
     eventsSince: async (seq) => (await parts.evaluate(eventsSinceJs(seq))) as ScanEvent[],
     lookup: async (q) => (await parts.evaluate(findOnPageJs(q))) as PageLookup,
     pageState: async () => (await parts.evaluate(PAGE_STATE_JS)) as PageState,
+    modalDialog: async () => (await parts.evaluate(MODAL_DIALOG_JS)) as ModalDialog | null,
     press: async () => {
       await press(parts.page, key, parts.counter, parts.clock);
       lastPressAt = parts.clock.now();

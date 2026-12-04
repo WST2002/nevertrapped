@@ -14,6 +14,7 @@ function fakeDriver(over: Partial<ScanDriver> & { view?: EngineView; state?: (t:
     eventsSince: async () => [],
     lookup: async () => ({ exists: false }),
     pageState: async () => over.state!(t),
+    modalDialog: async () => null,
     press: async () => {},
     msSinceLastPress: () => Infinity,
     now: () => t,

@@ -1,0 +1,9 @@
+{
+  "name": "Show tips in a non-modal dialog",
+  "app": "unmanaged-dialog",
+  "maxPresses": 12,
+  "steps": [
+    { "select": "Tips" },
+    { "expect": { "text": "Press the switch when the item you want lights up." } }
+  ]
+}
