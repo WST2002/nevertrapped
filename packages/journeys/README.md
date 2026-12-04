@@ -110,10 +110,29 @@ A screen has a way home when it is the home screen the journey started on,
 when it is a dialog opened with `openDialog`, or when its first group has a
 usable Home item.
 
+## Unmanaged dialogs
+
+At the start of a journey and after every passed step, the runner looks for a
+visible modal dialog: an element matching `[role="dialog"][aria-modal="true"]`,
+`[role="alertdialog"]` or `dialog[open]`. When one is showing and the engine
+has no dialog open (`isDialogOpen()` is false), the dialog was not opened with
+`openDialog`, so it has no Back item that closes it. A switch user who opened
+it by mistake cannot say no or go back, even if the task can still be finished
+inside it. The step fails as a trap with the reason `focus lost / no route back`
+(the first step, when the dialog is there at the start). Hidden dialogs and a
+`role="dialog"` without `aria-modal="true"` are ignored.
+
+The autopsy says: "A dialog is on screen that the scan engine does not manage,
+so it has no Back item that closes it." It names the dialog (its `aria-label`,
+else its `aria-labelledby` text, else its first heading) and gives this hint in
+place of the reason's own hint: Open the dialog with engine.openDialog(...) so
+it gets a Back item that closes it and returns focus.
+
 ## The autopsy
 
-On a failure the autopsy lists the journey, app, step, screen, last
-highlighted group and item, the target, the reason, presses used and the press
+On a failure the autopsy lists the journey, app, step, what happened and the
+dialog's name (for an unmanaged dialog), screen, last highlighted group and
+item, the target, the reason, presses used and the press
 budget, the hint, and the files changed since the last passing run (tracked
 changes from `git diff --name-only` plus new untracked files). Each fact is on
 its own labeled line; a value with a quote or a line break is shown as a JSON
@@ -127,5 +146,5 @@ npm test --workspace packages/journeys -- --run
 
 The tests build small fixture pages in `test/fixtures` (a clean page, a trap
 dialog, a control outside every group, a press budget that is too low, a
-hidden target, a paused start, and a page that speaks) and run the real
-runner and CLI against them.
+hidden target, a paused start, a page that speaks, and dialogs the engine does
+and does not manage) and run the real runner and CLI against them.
