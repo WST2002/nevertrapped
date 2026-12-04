@@ -82,6 +82,29 @@ export const READ_VIEW_JS = String.raw`(() => {
   return view;
 })()`;
 
+/**
+ * The first visible modal dialog on the page, as `{ name }`, or null. A modal
+ * dialog is `[role="dialog"][aria-modal="true"]`, `[role="alertdialog"]` or
+ * `dialog[open]`. The name is its aria-label, else the text of the elements
+ * in aria-labelledby, else its first heading, else empty.
+ */
+export const MODAL_DIALOG_JS = String.raw`(() => {
+  ${HELPERS}
+  const textOf = (el) => ((el && el.textContent) || '').replace(/\s+/g, ' ').trim();
+  const nameOf = (d) => {
+    const label = (d.getAttribute('aria-label') || '').trim();
+    if (label) return label;
+    const ids = (d.getAttribute('aria-labelledby') || '').split(/\s+/).filter(Boolean);
+    const byIds = ids.map((id) => textOf(document.getElementById(id))).filter(Boolean).join(' ');
+    if (byIds) return byIds;
+    return textOf(d.querySelector('h1, h2, h3, h4, h5, h6'));
+  };
+  for (const d of document.querySelectorAll('[role="dialog"][aria-modal="true"], [role="alertdialog"], dialog[open]')) {
+    if (isVisible(d)) return { name: nameOf(d) };
+  }
+  return null;
+})()`;
+
 export const HAS_HOOK_JS = `(() => !!window.__neverTrapped)()`;
 
 export function setScanSpeedJs(ms: number): string {

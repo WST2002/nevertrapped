@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createDriver } from '../../src/runner/driver';
-import { eventsSinceJs, findOnPageJs, HAS_HOOK_JS, PAGE_STATE_JS, READ_VIEW_JS, setScanSpeedJs } from '../../src/runner/pageScripts';
+import { eventsSinceJs, findOnPageJs, HAS_HOOK_JS, MODAL_DIALOG_JS, PAGE_STATE_JS, READ_VIEW_JS, setScanSpeedJs } from '../../src/runner/pageScripts';
 
-const scripts = [READ_VIEW_JS, HAS_HOOK_JS, PAGE_STATE_JS, eventsSinceJs(3), findOnPageJs('Help'), setScanSpeedJs(600)];
+const scripts = [READ_VIEW_JS, HAS_HOOK_JS, PAGE_STATE_JS, MODAL_DIALOG_JS, eventsSinceJs(3), findOnPageJs('Help'), setScanSpeedJs(600)];
 
 describe('the runner only reads the page', () => {
   it('in-page scripts never click, focus, type, dispatch or change the DOM', () => {
@@ -39,7 +39,8 @@ describe('the runner only reads the page', () => {
     await d.pageState();
     await d.lookup('x');
     await d.eventsSince(0);
+    await d.modalDialog();
     await d.press();
-    expect(used).toEqual(['evaluate', 'evaluate', 'evaluate', 'evaluate', 'down', 'up']);
+    expect(used).toEqual(['evaluate', 'evaluate', 'evaluate', 'evaluate', 'evaluate', 'down', 'up']);
   });
 });

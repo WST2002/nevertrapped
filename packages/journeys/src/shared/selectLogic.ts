@@ -21,6 +21,8 @@ export type StepResult =
       expected?: { kind: ExpectKind; value: string };
       facts?: FailureFacts;
       note?: string;
+      /** Set when a modal dialog the engine does not manage was on screen after the step. */
+      unmanagedDialog?: { name: string };
     }
   | { status: 'not-run' };
 
