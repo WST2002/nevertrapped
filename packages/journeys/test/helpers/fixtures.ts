@@ -2,7 +2,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 
-export const FIXTURES = ['clean-pass', 'dialog-trap', 'outside-group', 'budget-too-low', 'hidden-target', 'paused-start', 'speaks'] as const;
+export const FIXTURES = ['clean-pass', 'dialog-trap', 'outside-group', 'budget-too-low', 'hidden-target', 'paused-start', 'speaks', 'unmanaged-dialog'] as const;
 export type FixtureName = (typeof FIXTURES)[number];
 
 export const FIXTURES_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'fixtures');

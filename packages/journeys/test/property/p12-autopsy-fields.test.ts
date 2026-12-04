@@ -2,11 +2,11 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { buildAutopsy } from '../../src/autopsy/autopsyBuilder';
-import { REPAIR_HINTS } from '../../src/autopsy/repairHints';
+import { REPAIR_HINTS, UNMANAGED_DIALOG_HINT, UNMANAGED_DIALOG_NOTE } from '../../src/autopsy/repairHints';
 import { arbObservations } from '../helpers/autopsyArb';
 
 describe('Property 12: Autopsy contains exactly the fields observed, shaped by step kind', () => {
-  it('keeps observed facts, adds the hint only for select failures, and omits the rest', () => {
+  it('keeps observed facts, adds the hint only for select failures and unmanaged dialogs, and omits the rest', () => {
     fc.assert(
       fc.property(arbObservations, (obs) => {
         const a = buildAutopsy(obs);
@@ -17,6 +17,7 @@ describe('Property 12: Autopsy contains exactly the fields observed, shaped by s
 
         const expectedKeys = new Set(['journeyName', 'app', 'stepIndex', 'step']);
         for (const k of ['screenId', 'lastHighlightedGroupId', 'lastHighlightedItemId', 'note'] as const) {
+          if (k === 'note' && obs.unmanagedDialog) continue;
           if (obs[k] !== undefined) {
             expectedKeys.add(k);
             expect(a[k]).toBe(obs[k]);
@@ -29,6 +30,23 @@ describe('Property 12: Autopsy contains exactly the fields observed, shaped by s
           expect(a.pressesUsed).toBe(obs.selectFailure.pressesUsed);
           expect(a.pressBudget).toBe(obs.selectFailure.pressBudget);
           expect(a.repairHint).toBe(REPAIR_HINTS[obs.selectFailure.reason]);
+        }
+        if (obs.unmanagedDialog) {
+          const d = obs.unmanagedDialog;
+          for (const k of ['note', 'failureReason', 'pressesUsed', 'pressBudget', 'repairHint']) expectedKeys.add(k);
+          expect(a.note).toBe(UNMANAGED_DIALOG_NOTE);
+          expect(a.failureReason).toBe('focus lost / no route back');
+          expect(a.pressesUsed).toBe(d.pressesUsed);
+          expect(a.pressBudget).toBe(d.pressBudget);
+          expect(a.repairHint).toBe(UNMANAGED_DIALOG_HINT);
+          if (d.name) {
+            expectedKeys.add('dialogName');
+            expect(a.dialogName).toBe(d.name);
+          }
+          if (d.target !== undefined) {
+            expectedKeys.add('target');
+            expect(a.target).toBe(d.target);
+          }
         }
         if (obs.expectFailure) {
           expectedKeys.add('expectedValue');

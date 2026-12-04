@@ -23,7 +23,9 @@ export const arbObservations: fc.Arbitrary<AutopsyObservations> = fc
     screenId: opt(arbTricky),
     lastHighlightedGroupId: opt(arbTricky),
     lastHighlightedItemId: opt(arbTricky),
-    kind: fc.constantFrom('select', 'expect', 'none'),
+    kind: fc.constantFrom('select', 'expect', 'dialog', 'none'),
+    dialogName: fc.oneof(fc.constant(''), arbTricky),
+    dialogTarget: opt(arbTricky),
     target: arbTricky,
     reason: fc.constantFrom(...FAILURE_REASONS),
     pressesUsed: fc.nat(50),
@@ -39,6 +41,10 @@ export const arbObservations: fc.Arbitrary<AutopsyObservations> = fc
     if (r.lastHighlightedGroupId !== undefined) o.lastHighlightedGroupId = r.lastHighlightedGroupId;
     if (r.lastHighlightedItemId !== undefined) o.lastHighlightedItemId = r.lastHighlightedItemId;
     if (r.kind === 'select') o.selectFailure = { target: r.target, reason: r.reason, pressesUsed: r.pressesUsed, pressBudget: r.pressBudget };
+    if (r.kind === 'dialog') {
+      o.unmanagedDialog = { name: r.dialogName, pressesUsed: r.pressesUsed, pressBudget: r.pressBudget };
+      if (r.dialogTarget !== undefined) o.unmanagedDialog.target = r.dialogTarget;
+    }
     if (r.kind === 'expect') o.expectFailure = { value: r.expectValue, kind: r.expectKind };
     if (r.changedFiles !== undefined) o.changedFiles = r.changedFiles;
     if (r.note !== undefined) o.note = r.note;
